@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
 import { Dispatcher } from '../dispatcher'
 import { Button } from '../lib/button'
+import { Ref } from '../lib/ref'
 
 interface IRepositoryAccountDialogProps {
   readonly repository: RepositoryWithGitHubRepository
@@ -50,6 +51,10 @@ export class RepositoryAccountDialog extends React.Component<
 
   private get endpoint() {
     return this.props.repository.gitHubRepository.endpoint
+  }
+
+  private get repositoryFullName() {
+    return this.props.repository.gitHubRepository.fullName
   }
 
   private get accounts() {
@@ -115,8 +120,8 @@ export class RepositoryAccountDialog extends React.Component<
     return (
       <>
         <p>
-          {this.props.repository.name} 已分配给 {friendlyEndpoint} 上的 @
-          {this.props.repository.login}。请登录以继续使用此账号。
+          <Ref>{this.repositoryFullName}</Ref> 已分配给 {friendlyEndpoint} 上的
+          @{this.props.repository.login}。请登录以继续使用此账号。
         </p>
         {this.accounts.length > 0 && (
           <Button onClick={this.onChooseAnotherAccount}>选择其他账号</Button>
@@ -129,8 +134,8 @@ export class RepositoryAccountDialog extends React.Component<
     return (
       <>
         <p>
-          选择要在 {friendlyEndpoint} 上为 {this.props.repository.name} 进行
-          GitHub API 请求和 HTTPS 认证的账号。这不会更改您的 Git
+          选择要在 {friendlyEndpoint} 上为 <Ref>{this.repositoryFullName}</Ref>{' '}
+          进行 GitHub API 请求和 HTTPS 认证的账号。这不会更改您的 Git
           作者姓名或邮箱。
         </p>
         <AccountPicker
