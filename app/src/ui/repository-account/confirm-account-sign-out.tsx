@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { t } from '../../lib/i18n'
 import { Account } from '../../models/account'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
@@ -44,23 +45,37 @@ export class ConfirmAccountSignOut extends React.Component<
     return (
       <Dialog
         id="confirm-account-sign-out"
-        title={`Sign out of @${account.login}?`}
+        title={t('Sign out of @{{login}}?', { login: account.login })}
         onSubmit={this.onSubmit}
         onDismissed={this.onDismissed}
       >
         <DialogContent>
           <p>
-            {repositoryCount}{' '}
-            {repositoryCount === 1 ? 'repository is' : 'repositories are'}{' '}
-            assigned to @{account.login} on {account.friendlyEndpoint}.
+            {repositoryCount === 1
+              ? t(
+                  '{{count}} repository is assigned to @{{login}} on {{endpoint}}.',
+                  {
+                    count: repositoryCount,
+                    login: account.login,
+                    endpoint: account.friendlyEndpoint,
+                  }
+                )
+              : t(
+                  '{{count}} repositories are assigned to @{{login}} on {{endpoint}}.',
+                  {
+                    count: repositoryCount,
+                    login: account.login,
+                    endpoint: account.friendlyEndpoint,
+                  }
+                )}
           </p>
           <p>
-            Keep these assignments to use this account when you sign in again,
-            or clear them to choose an account the next time you use these
-            repositories.
+            {t(
+              'Keep these assignments to use this account when you sign in again, or clear them to choose an account the next time you use these repositories.'
+            )}
           </p>
           <Checkbox
-            label="Clear repository account assignments"
+            label={t('Clear repository account assignments')}
             value={
               this.state.clearAssignments ? CheckboxValue.On : CheckboxValue.Off
             }
@@ -68,7 +83,7 @@ export class ConfirmAccountSignOut extends React.Component<
           />
         </DialogContent>
         <DialogFooter>
-          <OkCancelButtonGroup okButtonText="Sign out" />
+          <OkCancelButtonGroup okButtonText={t('Sign out')} />
         </DialogFooter>
       </Dialog>
     )

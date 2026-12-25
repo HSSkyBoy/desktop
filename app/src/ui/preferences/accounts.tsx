@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { t } from '../../lib/i18n'
 import { Account, isDotComAccount } from '../../models/account'
 import { IAvatarUser } from '../../models/avatar'
 import { lookupPreferredEmail } from '../../lib/email'
@@ -54,10 +55,11 @@ export class Accounts extends React.Component<IAccountsProps, {}> {
       <DialogContent className="accounts-tab">
         <div className="accounts-header">
           <div className="accounts-header-text">
-            <h2 id="accounts-heading">Accounts</h2>
+            <h2 id="accounts-heading">{t('Accounts')}</h2>
             <p className="accounts-description">
-              Sign in to GitHub.com or GitHub Enterprise to access your
-              repositories.
+              {t(
+                'Sign in to GitHub.com or GitHub Enterprise to access your repositories.'
+              )}
             </p>
           </div>
           <Button
@@ -66,13 +68,13 @@ export class Accounts extends React.Component<IAccountsProps, {}> {
             ariaHaspopup="menu"
           >
             <Octicon symbol={octicons.plus} />
-            {__DARWIN__ ? 'Add Account' : 'Add account'}
+            {t(__DARWIN__ ? 'Add Account' : 'Add account')}
             <Octicon symbol={octicons.triangleDown} />
           </Button>
         </div>
         {accounts.length === 0 ? (
           <div className="accounts-list accounts-empty">
-            You are not signed in to any accounts.
+            {t('You are not signed in to any accounts.')}
           </div>
         ) : (
           <ul className="accounts-list" aria-labelledby="accounts-heading">
@@ -128,7 +130,7 @@ export class Accounts extends React.Component<IAccountsProps, {}> {
         action: () => this.props.onDotComSignIn(),
       },
       {
-        label: 'GitHub Enterprise',
+        label: t('GitHub Enterprise'),
         action: () => this.props.onEnterpriseSignIn(),
       },
     ]
@@ -139,12 +141,14 @@ export class Accounts extends React.Component<IAccountsProps, {}> {
     return () => {
       const items: ReadonlyArray<IMenuItem> = [
         {
-          label: __DARWIN__ ? 'Manage Repositories…' : 'Manage repositories…',
+          label: t(
+            __DARWIN__ ? 'Manage Repositories…' : 'Manage repositories…'
+          ),
           action: () => this.props.onManageRepositories(account),
         },
         { type: 'separator' },
         {
-          label: __DARWIN__ ? 'Sign Out' : 'Sign out',
+          label: t(__DARWIN__ ? 'Sign Out' : 'Sign out'),
           action: () => this.props.onLogout(account),
         },
       ]

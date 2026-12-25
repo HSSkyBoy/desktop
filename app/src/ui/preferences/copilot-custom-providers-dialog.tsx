@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { t } from '../../lib/i18n'
 import { isLocalBaseUrl, type IBYOKProvider } from '../../lib/copilot/byok'
 import { Button } from '../lib/button'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
@@ -29,7 +30,7 @@ export class CopilotCustomProvidersDialog extends React.Component<ICopilotCustom
       <Dialog
         id="copilot-custom-providers-dialog"
         className="copilot-settings-dialog"
-        title={__DARWIN__ ? 'Custom Providers' : 'Custom providers'}
+        title={t(__DARWIN__ ? 'Custom Providers' : 'Custom providers')}
         onSubmit={this.props.onDismissed}
         onDismissed={this.props.onDismissed}
       >
@@ -37,13 +38,13 @@ export class CopilotCustomProvidersDialog extends React.Component<ICopilotCustom
           <div className="copilot-section">
             {this.renderProviders()}
             <Button onClick={this.onAddProviderClick}>
-              {__DARWIN__ ? 'Add Provider…' : 'Add provider…'}
+              {t(__DARWIN__ ? 'Add Provider…' : 'Add provider…')}
             </Button>
           </div>
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText="Done"
+            okButtonText={t('Done')}
             cancelButtonVisible={false}
           />
         </DialogFooter>
@@ -55,8 +56,9 @@ export class CopilotCustomProvidersDialog extends React.Component<ICopilotCustom
     if (this.props.providers.length === 0) {
       return (
         <p className="copilot-byok-empty">
-          Add a custom provider to use your own API keys with OpenAI-compatible
-          endpoints, Azure, Anthropic, or local providers like Ollama.
+          {t(
+            'Add a custom provider to use your own API keys with OpenAI-compatible endpoints, Azure, Anthropic, or local providers like Ollama.'
+          )}
         </p>
       )
     }
@@ -79,7 +81,7 @@ export class CopilotCustomProvidersDialog extends React.Component<ICopilotCustom
           <div className="copilot-byok-entry-title">
             <span>{provider.name}</span>
             {isLocal && (
-              <span className="copilot-byok-provider-badge">Local</span>
+              <span className="copilot-byok-provider-badge">{t('Local')}</span>
             )}
           </div>
           <span className="copilot-byok-entry-meta">
@@ -107,7 +109,7 @@ export class CopilotCustomProvidersDialog extends React.Component<ICopilotCustom
   private formatProviderType(provider: IBYOKProvider): string {
     switch (provider.type) {
       case 'openai':
-        return 'OpenAI-compatible'
+        return t('OpenAI-compatible')
       case 'azure':
         return 'Azure'
       case 'anthropic':

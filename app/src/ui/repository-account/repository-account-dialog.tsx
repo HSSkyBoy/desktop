@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { t, tNodes } from '../../lib/i18n'
 import memoizeOne from 'memoize-one'
 import { SignInResult } from '../../lib/stores/sign-in-store'
 import {
@@ -120,13 +121,19 @@ export class RepositoryAccountDialog extends React.Component<
     return (
       <>
         <p>
-          <Ref>{this.repositoryFullName}</Ref> is assigned to @
-          {this.props.repository.login} on {friendlyEndpoint}. Sign in to
-          continue using this account.
+          {tNodes(
+            '<repo>{{name}}</repo> is assigned to @{{login}} on {{endpoint}}. Sign in to continue using this account.',
+            { repo: text => <Ref>{text}</Ref> },
+            {
+              name: this.repositoryFullName,
+              login: this.props.repository.login ?? '',
+              endpoint: friendlyEndpoint,
+            }
+          )}
         </p>
         {this.accounts.length > 0 && (
           <Button onClick={this.onChooseAnotherAccount}>
-            Choose another account
+            {t('Choose another account')}
           </Button>
         )}
       </>
@@ -137,10 +144,14 @@ export class RepositoryAccountDialog extends React.Component<
     return (
       <>
         <p>
-          Choose the account to use for GitHub API requests and HTTPS
-          authentication for <Ref>{this.repositoryFullName}</Ref> on{' '}
-          {friendlyEndpoint}. This does not change your Git author name or
-          email.
+          {tNodes(
+            'Choose the account to use for GitHub API requests and HTTPS authentication for <repo>{{name}}</repo> on {{endpoint}}. This does not change your Git author name or email.',
+            { repo: text => <Ref>{text}</Ref> },
+            {
+              name: this.repositoryFullName,
+              endpoint: friendlyEndpoint,
+            }
+          )}
         </p>
         <AccountPicker
           accounts={this.accounts}
@@ -158,7 +169,7 @@ export class RepositoryAccountDialog extends React.Component<
     return (
       <Dialog
         id="repository-account"
-        title="Repository account"
+        title={t('Repository account')}
         onDismissed={this.onDismissed}
         onSubmit={this.onSubmit}
       >
@@ -169,7 +180,7 @@ export class RepositoryAccountDialog extends React.Component<
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText={requiresSignIn ? 'Sign in' : 'Use account'}
+            okButtonText={requiresSignIn ? t('Sign in') : t('Use account')}
             okButtonDisabled={
               !requiresSignIn && this.state.selectedAccount === null
             }

@@ -4,7 +4,14 @@ import { MenuEvent } from './menu-event'
 import { truncateWithEllipsis } from '../../lib/truncate-with-ellipsis'
 import { getLogDirectoryPath } from '../../lib/logging/get-log-path'
 import { openInBrowser, UNSAFE_openDirectory } from '../shell'
-import { localizeGitHubDocsUrl, t } from '../../lib/i18n'
+import { getCurrentLocale, localizeGitHubDocsUrl, t } from '../../lib/i18n'
+
+function tMenu(darwinLabel: string, winLabel: string = darwinLabel): string {
+  if (getCurrentLocale() === 'en') {
+    return __DARWIN__ ? darwinLabel : winLabel
+  }
+  return t(darwinLabel)
+}
 import { MenuLabelsEvent } from '../../models/menu-labels'
 import * as ipcWebContents from '../ipc-webcontents'
 import { mkdir } from 'fs/promises'
@@ -72,20 +79,20 @@ export function buildDefaultMenuTemplate({
       label: 'GitHub Desktop',
       submenu: [
         {
-          label: 'About GitHub Desktop',
+          label: t('About GitHub Desktop'),
           click: emit('show-about'),
           id: 'about',
         },
         separator,
         {
-          label: 'Settings…',
+          label: t('Settings…'),
           id: 'preferences',
           accelerator: 'CmdOrCtrl+,',
           click: emit('show-preferences'),
         },
         separator,
         {
-          label: 'Install Command Line Tool…',
+          label: t('Install Command Line Tool…'),
           id: 'install-cli',
           click: emit('install-darwin-cli'),
         },
@@ -105,23 +112,23 @@ export function buildDefaultMenuTemplate({
   }
 
   const fileMenu: Electron.MenuItemConstructorOptions = {
-    label: __DARWIN__ ? 'File' : '&File',
+    label: tMenu('File', '&File'),
     submenu: [
       {
-        label: __DARWIN__ ? 'New Repository…' : 'New &repository…',
+        label: tMenu('New Repository…', 'New &repository…'),
         id: 'new-repository',
         click: emit('create-repository'),
         accelerator: 'CmdOrCtrl+N',
       },
       separator,
       {
-        label: __DARWIN__ ? 'Add Local Repository…' : 'Add &local repository…',
+        label: tMenu('Add Local Repository…', 'Add &local repository…'),
         id: 'add-local-repository',
         accelerator: 'CmdOrCtrl+O',
         click: emit('add-local-repository'),
       },
       {
-        label: __DARWIN__ ? 'Clone Repository…' : 'Clo&ne repository…',
+        label: tMenu('Clone Repository…', 'Clo&ne repository…'),
         id: 'clone-repository',
         accelerator: 'CmdOrCtrl+Shift+O',
         click: emit('clone-repository'),
@@ -136,7 +143,7 @@ export function buildDefaultMenuTemplate({
     fileItems.push(
       separator,
       {
-        label: '&Options…',
+        label: tMenu('Options…', '&Options…'),
         id: 'preferences',
         accelerator: 'CmdOrCtrl+,',
         click: emit('show-preferences'),
@@ -144,7 +151,7 @@ export function buildDefaultMenuTemplate({
       separator,
       {
         role: 'quit',
-        label: 'E&xit',
+        label: tMenu('Exit', 'E&xit'),
         accelerator: exitAccelerator,
       }
     )
@@ -153,23 +160,23 @@ export function buildDefaultMenuTemplate({
   template.push(fileMenu)
 
   template.push({
-    label: __DARWIN__ ? 'Edit' : '&Edit',
+    label: tMenu('Edit', '&Edit'),
     submenu: [
-      { role: 'undo', label: __DARWIN__ ? 'Undo' : '&Undo' },
-      { role: 'redo', label: __DARWIN__ ? 'Redo' : '&Redo' },
+      { role: 'undo', label: tMenu('Undo', '&Undo') },
+      { role: 'redo', label: tMenu('Redo', '&Redo') },
       separator,
-      { role: 'cut', label: __DARWIN__ ? 'Cut' : 'Cu&t' },
-      { role: 'copy', label: __DARWIN__ ? 'Copy' : '&Copy' },
-      { role: 'paste', label: __DARWIN__ ? 'Paste' : '&Paste' },
+      { role: 'cut', label: tMenu('Cut', 'Cu&t') },
+      { role: 'copy', label: tMenu('Copy', '&Copy') },
+      { role: 'paste', label: tMenu('Paste', '&Paste') },
       {
-        label: __DARWIN__ ? 'Select All' : 'Select &all',
+        label: tMenu('Select All', 'Select &all'),
         accelerator: 'CmdOrCtrl+A',
         click: emit('select-all'),
       },
       separator,
       {
         id: 'find',
-        label: __DARWIN__ ? 'Find' : '&Find',
+        label: tMenu('Find', '&Find'),
         accelerator: 'CmdOrCtrl+F',
         click: emit('find-text'),
       },
@@ -177,41 +184,41 @@ export function buildDefaultMenuTemplate({
   })
 
   template.push({
-    label: __DARWIN__ ? 'View' : '&View',
+    label: tMenu('View', '&View'),
     submenu: [
       {
-        label: __DARWIN__ ? 'Show Changes' : '&Changes',
+        label: tMenu('Show Changes', '&Changes'),
         id: 'show-changes',
         accelerator: 'CmdOrCtrl+1',
         click: emit('show-changes'),
       },
       {
-        label: __DARWIN__ ? 'Show History' : '&History',
+        label: tMenu('Show History', '&History'),
         id: 'show-history',
         accelerator: 'CmdOrCtrl+2',
         click: emit('show-history'),
       },
       {
-        label: __DARWIN__ ? 'Show Repository List' : 'Repository &list',
+        label: tMenu('Show Repository List', 'Repository &list'),
         id: 'show-repository-list',
         accelerator: 'CmdOrCtrl+T',
         click: emit('choose-repository'),
       },
       {
-        label: __DARWIN__ ? 'Show Branches List' : '&Branches list',
+        label: tMenu('Show Branches List', '&Branches list'),
         id: 'show-branches-list',
         accelerator: 'CmdOrCtrl+B',
         click: emit('show-branches'),
       },
       {
-        label: __DARWIN__ ? 'Show Worktrees List' : 'Wor&ktrees list',
+        label: tMenu('Show Worktrees List', 'Wor&ktrees list'),
         id: 'show-worktrees-list',
         accelerator: 'CmdOrCtrl+Alt+W',
         click: emit('show-worktrees'),
       },
       separator,
       {
-        label: __DARWIN__ ? 'Go to Summary' : 'Go to &Summary',
+        label: tMenu('Go to Summary', 'Go to &Summary'),
         id: 'go-to-commit-message',
         accelerator: 'CmdOrCtrl+G',
         click: emit('go-to-commit-message'),
@@ -235,22 +242,22 @@ export function buildDefaultMenuTemplate({
         click: emit('toggle-changes-filter'),
       },
       {
-        label: __DARWIN__ ? 'Toggle Full Screen' : 'Toggle &full screen',
+        label: tMenu('Toggle Full Screen', 'Toggle &full screen'),
         role: 'togglefullscreen',
       },
       separator,
       {
-        label: __DARWIN__ ? 'Reset Zoom' : 'Reset zoom',
+        label: tMenu('Reset Zoom', 'Reset zoom'),
         accelerator: 'CmdOrCtrl+0',
         click: zoom(ZoomDirection.Reset),
       },
       {
-        label: __DARWIN__ ? 'Zoom In' : 'Zoom in',
+        label: tMenu('Zoom In', 'Zoom in'),
         accelerator: 'CmdOrCtrl+=',
         click: zoom(ZoomDirection.In),
       },
       {
-        label: __DARWIN__ ? 'Zoom Out' : 'Zoom out',
+        label: tMenu('Zoom Out', 'Zoom out'),
         accelerator: 'CmdOrCtrl+-',
         click: zoom(ZoomDirection.Out),
       },
@@ -311,7 +318,7 @@ export function buildDefaultMenuTemplate({
   const pushEventType = isForcePushForCurrentRepository ? 'force-push' : 'push'
 
   template.push({
-    label: __DARWIN__ ? 'Repository' : '&Repository',
+    label: tMenu('Repository', '&Repository'),
     id: 'repository',
     submenu: [
       {
@@ -322,13 +329,13 @@ export function buildDefaultMenuTemplate({
       },
       {
         id: 'pull',
-        label: __DARWIN__ ? 'Pull' : 'Pu&ll',
+        label: tMenu('Pull', 'Pu&ll'),
         accelerator: 'CmdOrCtrl+Shift+P',
         click: emit('pull'),
       },
       {
         id: 'fetch',
-        label: __DARWIN__ ? 'Fetch' : '&Fetch',
+        label: tMenu('Fetch', '&Fetch'),
         accelerator: 'CmdOrCtrl+Shift+T',
         click: emit('fetch'),
       },
@@ -341,46 +348,57 @@ export function buildDefaultMenuTemplate({
       separator,
       {
         id: 'view-repository-on-github',
-        label: __DARWIN__ ? 'View on GitHub' : '&View on GitHub',
+        label: tMenu('View on GitHub', '&View on GitHub'),
         accelerator: 'CmdOrCtrl+Shift+G',
         click: emit('view-repository-on-github'),
       },
       {
-        label: __DARWIN__
-          ? `Open in ${selectedShell ?? 'Shell'}`
-          : `O&pen in ${selectedShell ?? 'shell'}`,
+        label:
+          getCurrentLocale() === 'en'
+            ? __DARWIN__
+              ? `Open in ${selectedShell ?? 'Shell'}`
+              : `O&pen in ${selectedShell ?? 'shell'}`
+            : t('Open in {{app}}', {
+                app: selectedShell ?? t('Shell'),
+              }),
         id: 'open-in-shell',
         accelerator: 'Ctrl+`',
         click: emit('open-in-shell'),
       },
       {
-        label: __DARWIN__
-          ? 'Show in Finder'
-          : __WIN32__
-          ? 'Show in E&xplorer'
-          : 'Show in your File Manager',
+        label: tMenu(
+          __DARWIN__
+            ? 'Show in Finder'
+            : __WIN32__
+            ? 'Show in Explorer'
+            : 'Show in your File Manager',
+          __WIN32__ ? 'Show in E&xplorer' : 'Show in your File Manager'
+        ),
         id: 'open-working-directory',
         accelerator: 'CmdOrCtrl+Shift+F',
         click: emit('open-working-directory'),
       },
       {
-        label: __DARWIN__
-          ? `Open in ${selectedExternalEditor ?? 'External Editor'}`
-          : `&Open in ${selectedExternalEditor ?? 'external editor'}`,
+        label:
+          getCurrentLocale() === 'en'
+            ? __DARWIN__
+              ? `Open in ${selectedExternalEditor ?? 'External Editor'}`
+              : `&Open in ${selectedExternalEditor ?? 'external editor'}`
+            : t('Open in {{app}}', {
+                app: selectedExternalEditor ?? t('External Editor'),
+              }),
         id: 'open-external-editor',
         accelerator: 'CmdOrCtrl+Shift+A',
         click: emit('open-external-editor'),
       },
       {
-        label: __DARWIN__
-          ? 'Open in GitHub Copilot'
-          : 'Open in GitHub &Copilot',
+        label: tMenu('Open in GitHub Copilot', 'Open in GitHub &Copilot'),
         id: 'open-in-copilot-app',
         accelerator: 'CmdOrCtrl+Shift+J',
         click: emit('open-in-copilot-app'),
       },
       {
-        label: __DARWIN__ ? 'Open With…' : 'Open &with…',
+        label: tMenu('Open With…', 'Open &with…'),
         id: 'open-with-external-editor',
         accelerator: 'CmdOrCtrl+Shift+Alt+A',
         click: emit('open-with-external-editor'),
@@ -388,22 +406,20 @@ export function buildDefaultMenuTemplate({
       separator,
       {
         id: 'create-issue-in-repository-on-github',
-        label: __DARWIN__
-          ? 'Create Issue on GitHub'
-          : 'Create &issue on GitHub',
+        label: tMenu('Create Issue on GitHub', 'Create &issue on GitHub'),
         accelerator: 'CmdOrCtrl+I',
         click: emit('create-issue-in-repository-on-github'),
       },
       separator,
       {
         id: 'create-worktree',
-        label: __DARWIN__ ? 'New Worktree…' : 'New work&tree…',
+        label: tMenu('New Worktree…', 'New work&tree…'),
         click: emit('create-worktree'),
         accelerator: 'CmdOrCtrl+Shift+W',
       },
       separator,
       {
-        label: __DARWIN__ ? 'Repository Settings…' : 'Repository &settings…',
+        label: tMenu('Repository Settings…', 'Repository &settings…'),
         id: 'show-repository-settings',
         click: emit('show-repository-settings'),
       },
@@ -412,26 +428,26 @@ export function buildDefaultMenuTemplate({
 
   const branchSubmenu = [
     {
-      label: __DARWIN__ ? 'New Branch…' : 'New &branch…',
+      label: tMenu('New Branch…', 'New &branch…'),
       id: 'create-branch',
       accelerator: 'CmdOrCtrl+Shift+N',
       click: emit('create-branch'),
     },
     {
-      label: __DARWIN__ ? 'Rename…' : '&Rename…',
+      label: tMenu('Rename…', '&Rename…'),
       id: 'rename-branch',
       accelerator: 'CmdOrCtrl+Shift+R',
       click: emit('rename-branch'),
     },
     {
-      label: __DARWIN__ ? 'Delete…' : '&Delete…',
+      label: tMenu('Delete…', '&Delete…'),
       id: 'delete-branch',
       accelerator: 'CmdOrCtrl+Shift+D',
       click: emit('delete-branch'),
     },
     separator,
     {
-      label: __DARWIN__ ? 'Discard All Changes…' : 'Discard all changes…',
+      label: tMenu('Discard All Changes…', 'Discard all changes…'),
       id: 'discard-all-changes',
       accelerator: 'CmdOrCtrl+Shift+Backspace',
       click: emit('discard-all-changes'),
@@ -446,50 +462,54 @@ export function buildDefaultMenuTemplate({
     },
     separator,
     {
-      label: __DARWIN__
-        ? `Update from ${contributionTargetDefaultBranch}`
-        : `&Update from ${contributionTargetDefaultBranch}`,
+      label:
+        getCurrentLocale() === 'en'
+          ? __DARWIN__
+            ? `Update from ${contributionTargetDefaultBranch}`
+            : `&Update from ${contributionTargetDefaultBranch}`
+          : t('Update from {{branch}}', {
+              branch: contributionTargetDefaultBranch,
+            }),
       id: 'update-branch-with-contribution-target-branch',
       accelerator: 'CmdOrCtrl+Shift+U',
       click: emit('update-branch-with-contribution-target-branch'),
     },
     {
-      label: __DARWIN__ ? 'Compare to Branch' : '&Compare to branch',
+      label: tMenu('Compare to Branch', '&Compare to branch'),
       id: 'compare-to-branch',
       accelerator: 'CmdOrCtrl+Shift+B',
       click: emit('compare-to-branch'),
     },
     {
-      label: __DARWIN__
-        ? 'Merge into Current Branch…'
-        : '&Merge into current branch…',
+      label: tMenu('Merge into Current Branch…', '&Merge into current branch…'),
       id: 'merge-branch',
       accelerator: 'CmdOrCtrl+Shift+M',
       click: emit('merge-branch'),
     },
     {
-      label: __DARWIN__
-        ? 'Squash and Merge into Current Branch…'
-        : 'Squas&h and merge into current branch…',
+      label: tMenu(
+        'Squash and Merge into Current Branch…',
+        'Squas&h and merge into current branch…'
+      ),
       id: 'squash-and-merge-branch',
       accelerator: 'CmdOrCtrl+Shift+H',
       click: emit('squash-and-merge-branch'),
     },
     {
-      label: __DARWIN__ ? 'Rebase Current Branch…' : 'R&ebase current branch…',
+      label: tMenu('Rebase Current Branch…', 'R&ebase current branch…'),
       id: 'rebase-branch',
       accelerator: 'CmdOrCtrl+Shift+E',
       click: emit('rebase-branch'),
     },
     separator,
     {
-      label: __DARWIN__ ? 'Compare on GitHub' : 'Compare on &GitHub',
+      label: tMenu('Compare on GitHub', 'Compare on &GitHub'),
       id: 'compare-on-github',
       accelerator: 'CmdOrCtrl+Shift+C',
       click: emit('compare-on-github'),
     },
     {
-      label: __DARWIN__ ? 'View Branch on GitHub' : 'View branch on GitHub',
+      label: tMenu('View Branch on GitHub', 'View branch on GitHub'),
       id: 'branch-on-github',
       accelerator: 'CmdOrCtrl+Alt+B',
       click: emit('branch-on-github'),
@@ -497,7 +517,7 @@ export function buildDefaultMenuTemplate({
   ]
 
   branchSubmenu.push({
-    label: __DARWIN__ ? 'Preview Pull Request' : 'Preview pull request',
+    label: tMenu('Preview Pull Request', 'Preview pull request'),
     id: 'preview-pull-request',
     accelerator: 'CmdOrCtrl+Alt+P',
     click: emit('preview-pull-request'),
@@ -511,7 +531,7 @@ export function buildDefaultMenuTemplate({
   })
 
   template.push({
-    label: __DARWIN__ ? 'Branch' : '&Branch',
+    label: tMenu('Branch', '&Branch'),
     id: 'branch',
     submenu: branchSubmenu,
   })
@@ -567,11 +587,14 @@ export function buildDefaultMenuTemplate({
     },
   }
 
-  const showLogsLabel = __DARWIN__
-    ? 'Show Logs in Finder'
-    : __WIN32__
-    ? 'S&how logs in Explorer'
-    : 'S&how logs in your File Manager'
+  const showLogsLabel = tMenu(
+    __DARWIN__
+      ? 'Show Logs in Finder'
+      : __WIN32__
+      ? 'Show Logs in Explorer'
+      : 'Show Logs in your File Manager',
+    __WIN32__ ? 'S&how logs in Explorer' : 'S&how logs in your File Manager'
+  )
 
   const showLogsItem: Electron.MenuItemConstructorOptions = {
     label: showLogsLabel,
@@ -600,12 +623,12 @@ export function buildDefaultMenuTemplate({
     })
   } else {
     template.push({
-      label: '&Help',
+      label: tMenu('Help', '&Help'),
       submenu: [
         ...helpItems,
         separator,
         {
-          label: '&About GitHub Desktop',
+          label: tMenu('About GitHub Desktop', '&About GitHub Desktop'),
           click: emit('show-about'),
           id: 'about',
         },
@@ -623,14 +646,14 @@ function getPushLabel(
   askForConfirmationOnForcePush: boolean
 ): string {
   if (!isForcePushForCurrentRepository) {
-    return __DARWIN__ ? 'Push' : 'P&ush'
+    return tMenu('Push', 'P&ush')
   }
 
   if (askForConfirmationOnForcePush) {
-    return __DARWIN__ ? 'Force Push…' : 'Force P&ush…'
+    return tMenu('Force Push…', 'Force P&ush…')
   }
 
-  return __DARWIN__ ? 'Force Push' : 'Force P&ush'
+  return tMenu('Force Push', 'Force P&ush')
 }
 
 function getStashedChangesLabel(isStashedChangesVisible: boolean): string {

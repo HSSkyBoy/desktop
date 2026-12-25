@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { t } from '../../lib/i18n'
 import type { IBYOKProvider } from '../../lib/copilot/byok'
 import { isGHES } from '../../lib/endpoint-capabilities'
 import {
@@ -119,7 +120,7 @@ export class CopilotPreferences extends React.Component<ICopilotPreferencesProps
           <div className="copilot-section copilot-account-snapshot-groups">
             {this.renderAccountSnapshotCardGroup('GitHub.com', dotComAccounts)}
             {this.renderAccountSnapshotCardGroup(
-              'GitHub Enterprise',
+              t('GitHub Enterprise'),
               enterpriseAccounts
             )}
           </div>
@@ -133,7 +134,7 @@ export class CopilotPreferences extends React.Component<ICopilotPreferencesProps
     return (
       <div className="copilot-tab-footer">
         <LinkButton uri="https://gh.io/disable-copilot-in-github-desktop">
-          How to disable Copilot in GitHub Desktop
+          {t('How to disable Copilot in GitHub Desktop')}
         </LinkButton>
       </div>
     )

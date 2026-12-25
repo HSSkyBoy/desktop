@@ -1,31 +1,39 @@
-export const CopyFilePathLabel = __DARWIN__
-  ? 'Copy File Path'
-  : 'Copy file path'
+import { t } from '../../lib/i18n'
 
-export const CopyRelativeFilePathLabel = __DARWIN__
-  ? 'Copy Relative File Path'
-  : 'Copy relative file path'
+export const CopyFilePathLabel = t(
+  __DARWIN__ ? 'Copy File Path' : 'Copy file path'
+)
 
-export const CopySelectedPathsLabel = __DARWIN__ ? 'Copy Paths' : 'Copy paths'
+export const CopyRelativeFilePathLabel = t(
+  __DARWIN__ ? 'Copy Relative File Path' : 'Copy relative file path'
+)
 
-export const CopySelectedRelativePathsLabel = __DARWIN__
-  ? 'Copy Relative Paths'
-  : 'Copy relative paths'
+export const CopySelectedPathsLabel = t(
+  __DARWIN__ ? 'Copy Paths' : 'Copy paths'
+)
 
-export const DefaultEditorLabel = __DARWIN__
-  ? 'Open in External Editor'
-  : 'Open in external editor'
+export const CopySelectedRelativePathsLabel = t(
+  __DARWIN__ ? 'Copy Relative Paths' : 'Copy relative paths'
+)
 
-export const DefaultShellLabel = __DARWIN__ ? 'Open in Shell' : 'Open in shell'
+export const DefaultEditorLabel = t(
+  __DARWIN__ ? 'Open in External Editor' : 'Open in external editor'
+)
 
-export const RevealInFileManagerLabel = __DARWIN__
-  ? 'Reveal in Finder'
-  : __WIN32__
-  ? 'Show in Explorer'
-  : 'Show in your File Manager'
+export const DefaultShellLabel = t(
+  __DARWIN__ ? 'Open in Shell' : 'Open in shell'
+)
 
-export const TrashNameLabel = __WIN32__ ? 'Recycle Bin' : 'Trash'
+export const RevealInFileManagerLabel = t(
+  __DARWIN__
+    ? 'Reveal in Finder'
+    : __WIN32__
+    ? 'Show in Explorer'
+    : 'Show in your File Manager'
+)
 
-export const OpenWithDefaultProgramLabel = __DARWIN__
-  ? 'Open with Default Program'
-  : 'Open with default program'
+export const TrashNameLabel = t(__WIN32__ ? 'Recycle Bin' : 'Trash')
+
+export const OpenWithDefaultProgramLabel = t(
+  __DARWIN__ ? 'Open with Default Program' : 'Open with default program'
+)

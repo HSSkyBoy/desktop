@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { t } from '../../lib/i18n'
 import classNames from 'classnames'
 import {
   CopilotAnimation,
@@ -220,20 +221,24 @@ export class CopilotCommitPanel extends React.Component<
     if (state?.kind === 'error') {
       return (
         <div className="assisted-commit-error" role="alert">
-          <div className="title">Commit run stopped</div>
+          <div className="title">{t('Commit run stopped')}</div>
           <div className="description">
             {state.retry === 'recovery'
-              ? 'Recovery needs attention before you can continue.'
+              ? t('Recovery needs attention before you can continue.')
               : state.retry === 'refresh'
-              ? 'Refresh the repository before continuing.'
-              : 'Open Details for more information.'}
+              ? t('Refresh the repository before continuing.')
+              : t('Open Details for more information.')}
           </div>
           {state.settling && (
-            <div className="description">Finishing repository refresh…</div>
+            <div className="description">
+              {t('Finishing repository refresh…')}
+            </div>
           )}
           {state.selectionNeedsReview && (
             <div className="description">
-              Some selected changes moved or changed. Review and reselect them.
+              {t(
+                'Some selected changes moved or changed. Review and reselect them.'
+              )}
             </div>
           )}
           <div className="assisted-commit-actions">
@@ -243,8 +248,8 @@ export class CopilotCommitPanel extends React.Component<
                 disabled={state.settling}
               >
                 {state.retry === 'recovery'
-                  ? 'Retry rollback'
-                  : 'Retry refresh'}
+                  ? t('Retry rollback')
+                  : t('Retry refresh')}
               </Button>
             )}
             {state.retry === null && this.props.onDismissError !== undefined && (
@@ -252,11 +257,13 @@ export class CopilotCommitPanel extends React.Component<
                 onClick={this.props.onDismissError}
                 disabled={state.settling}
               >
-                Dismiss
+                {t('Dismiss')}
               </Button>
             )}
             {this.props.onErrorDetails !== undefined && (
-              <Button onClick={this.props.onErrorDetails}>Details</Button>
+              <Button onClick={this.props.onErrorDetails}>
+                {t('Details')}
+              </Button>
             )}
           </div>
         </div>
@@ -279,7 +286,7 @@ export class CopilotCommitPanel extends React.Component<
                   state.kind === 'closing'
                 }
               >
-                Cancel
+                {t('Cancel')}
               </Button>
             </div>
           )}
@@ -290,10 +297,11 @@ export class CopilotCommitPanel extends React.Component<
     if (isWorking) {
       return (
         <>
-          <div className="title working">Copilot is on it…</div>
+          <div className="title working">{t('Copilot is on it…')}</div>
           <div className="description">
-            Grouping your changes into one or more commits and writing a message
-            for each.
+            {t(
+              'Grouping your changes into one or more commits and writing a message for each.'
+            )}
           </div>
         </>
       )
@@ -302,9 +310,9 @@ export class CopilotCommitPanel extends React.Component<
     if (filesSelectedCount === 0 && allowEmptyCommit) {
       return (
         <>
-          <div className="title">Create an empty commit</div>
+          <div className="title">{t('Create an empty commit')}</div>
           <div className="description">
-            Create one commit without file changes or Copilot analysis.
+            {t('Create one commit without file changes or Copilot analysis.')}
           </div>
         </>
       )
@@ -319,7 +327,7 @@ export class CopilotCommitPanel extends React.Component<
 
     return (
       <>
-        <div className="title">Let Copilot write your commits</div>
+        <div className="title">{t('Let Copilot write your commits')}</div>
         <div className="description">{description}</div>
       </>
     )

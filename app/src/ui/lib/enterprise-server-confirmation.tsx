@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { t, tNodes } from '../../lib/i18n'
 import { getHTMLURL } from '../../lib/api'
 import { Ref } from './ref'
 import { Octicon } from '../octicons'
@@ -19,18 +20,19 @@ export class EnterpriseServerConfirmation extends React.Component<IEnterpriseSer
         id={enterpriseServerConfirmationDescriptionId}
         className="enterprise-server-confirmation"
       >
-        <p>Git is requesting permission to sign in to this server:</p>
+        <p>{t('Git is requesting permission to sign in to this server:')}</p>
         <p>
           <Ref>{getHTMLURL(this.props.endpoint)}</Ref>
         </p>
         <div className="enterprise-server-warning">
           <Octicon symbol={octicons.alert} />
           <p>
-            <strong>
-              Only continue if you recognize and trust this server.
-            </strong>{' '}
-            Confirm this address appears in your browser. Otherwise, cancel and
-            contact your repository administrator.
+            {tNodes(
+              '<strong>Only continue if you recognize and trust this server.</strong> Confirm this address appears in your browser. Otherwise, cancel and contact your repository administrator.',
+              {
+                strong: text => <strong>{text}</strong>,
+              }
+            )}
           </p>
         </div>
       </div>
