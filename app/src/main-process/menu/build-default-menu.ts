@@ -17,22 +17,6 @@ import * as ipcWebContents from '../ipc-webcontents'
 import { mkdir } from 'fs/promises'
 import { buildTestMenu } from './build-test-menu'
 
-const createPullRequestLabel = __DARWIN__
-  ? 'Create Pull Request'
-  : 'Create &pull request'
-const showPullRequestLabel = __DARWIN__
-  ? 'View Pull Request on GitHub'
-  : 'View &pull request on GitHub'
-const defaultBranchNameValue = __DARWIN__ ? 'Default Branch' : 'default branch'
-const confirmRepositoryRemovalLabel = __DARWIN__ ? 'Remove…' : '&Remove…'
-const repositoryRemovalLabel = __DARWIN__ ? 'Remove' : '&Remove'
-const confirmStashAllChangesLabel = __DARWIN__
-  ? 'Stash All Changes…'
-  : '&Stash all changes…'
-const stashAllChangesLabel = __DARWIN__
-  ? 'Stash All Changes'
-  : '&Stash all changes'
-
 enum ZoomDirection {
   Reset,
   In,
@@ -53,7 +37,7 @@ export function buildDefaultMenuTemplate({
   askForConfirmationOnForcePush,
   askForConfirmationOnRepositoryRemoval,
   hasCurrentPullRequest = false,
-  contributionTargetDefaultBranch = defaultBranchNameValue,
+  contributionTargetDefaultBranch = tMenu('Default Branch', 'default branch'),
   isForcePushForCurrentRepository = false,
   isStashedChangesVisible = false,
   askForConfirmationWhenStashingAllChanges = true,
@@ -65,12 +49,12 @@ export function buildDefaultMenuTemplate({
   )
 
   const removeRepoLabel = askForConfirmationOnRepositoryRemoval
-    ? confirmRepositoryRemovalLabel
-    : repositoryRemovalLabel
+    ? tMenu('Remove…', '&Remove…')
+    : tMenu('Remove', '&Remove')
 
   const pullRequestLabel = hasCurrentPullRequest
-    ? showPullRequestLabel
-    : createPullRequestLabel
+    ? tMenu('View Pull Request on GitHub', 'View &pull request on GitHub')
+    : tMenu('Create Pull Request', 'Create &pull request')
 
   const template = new Array<Electron.MenuItemConstructorOptions>()
 
@@ -232,11 +216,9 @@ export function buildDefaultMenuTemplate({
           : emit('show-stashed-changes'),
       },
       {
-        label: __DARWIN__
-          ? `${isChangesFilterVisible ? 'Hide' : 'Show'} Changes Filter`
-          : `${
-              isChangesFilterVisible ? 'Hide' : 'Show'
-            } Toggle Chan&ges Filter`,
+        label: isChangesFilterVisible
+          ? tMenu('Hide Changes Filter', 'Hide Toggle Chan&ges Filter')
+          : tMenu('Show Changes Filter', 'Show Toggle Chan&ges Filter'),
         id: 'toggle-changes-filter',
         accelerator: 'CmdOrCtrl+L',
         click: emit('toggle-changes-filter'),
@@ -262,17 +244,13 @@ export function buildDefaultMenuTemplate({
         click: zoom(ZoomDirection.Out),
       },
       {
-        label: __DARWIN__
-          ? 'Expand Active Resizable'
-          : 'Expand active resizable',
+        label: tMenu('Expand Active Resizable', 'Expand active resizable'),
         id: 'increase-active-resizable-width',
         accelerator: 'CmdOrCtrl+9',
         click: emit('increase-active-resizable-width'),
       },
       {
-        label: __DARWIN__
-          ? 'Contract Active Resizable'
-          : 'Contract active resizable',
+        label: tMenu('Contract Active Resizable', 'Contract active resizable'),
         id: 'decrease-active-resizable-width',
         accelerator: 'CmdOrCtrl+8',
         click: emit('decrease-active-resizable-width'),
@@ -295,9 +273,7 @@ export function buildDefaultMenuTemplate({
       },
       {
         id: 'show-devtools',
-        label: __DARWIN__
-          ? 'Toggle Developer Tools'
-          : '&Toggle developer tools',
+        label: tMenu('Toggle Developer Tools', '&Toggle developer tools'),
         accelerator: (() => {
           return __DARWIN__ ? 'Alt+Command+I' : 'Ctrl+Shift+I'
         })(),
@@ -454,8 +430,8 @@ export function buildDefaultMenuTemplate({
     },
     {
       label: askForConfirmationWhenStashingAllChanges
-        ? confirmStashAllChangesLabel
-        : stashAllChangesLabel,
+        ? tMenu('Stash All Changes…', '&Stash all changes…')
+        : tMenu('Stash All Changes', '&Stash all changes'),
       id: 'stash-all-changes',
       accelerator: 'CmdOrCtrl+Shift+S',
       click: emit('stash-all-changes'),
@@ -658,10 +634,10 @@ function getPushLabel(
 
 function getStashedChangesLabel(isStashedChangesVisible: boolean): string {
   if (isStashedChangesVisible) {
-    return __DARWIN__ ? 'Hide Stashed Changes' : 'H&ide stashed changes'
+    return tMenu('Hide Stashed Changes', 'H&ide stashed changes')
   }
 
-  return __DARWIN__ ? 'Show Stashed Changes' : 'Sho&w stashed changes'
+  return tMenu('Show Stashed Changes', 'Sho&w stashed changes')
 }
 
 type ClickHandler = (

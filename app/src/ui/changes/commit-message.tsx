@@ -524,7 +524,13 @@ export class CommitMessage extends React.Component<
       this.props.mostRecentLocalCommit !== null
     ) {
       this.setState({
-        isCommittingStatusMessage: `Committed Just now - ${this.props.mostRecentLocalCommit.summary} (Sha: ${this.props.mostRecentLocalCommit.shortSha})`,
+        isCommittingStatusMessage: t(
+          'Committed Just now - {{summary}} (Sha: {{shortSha}})',
+          {
+            summary: this.props.mostRecentLocalCommit.summary,
+            shortSha: this.props.mostRecentLocalCommit.shortSha,
+          }
+        ),
       })
     }
 

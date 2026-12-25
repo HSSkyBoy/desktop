@@ -5,7 +5,7 @@ import { isAttributableEmailFor } from '../../lib/email'
 import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
 import { AriaLiveContainer } from '../accessibility/aria-live-container'
-import { t } from '../../lib/i18n'
+import { localizeGitHubDocsUrl, t } from '../../lib/i18n'
 
 interface IGitEmailNotFoundWarningProps {
   /** The account the commit should be attributed to. */
@@ -32,7 +32,9 @@ export class GitEmailNotFoundWarning extends React.Component<IGitEmailNotFoundWa
     const learnMore = !isAttributableEmail ? (
       <LinkButton
         ariaLabel={t('Learn more about commit attribution')}
-        uri="https://docs.github.com/en/github/committing-changes-to-your-project/why-are-my-commits-linked-to-the-wrong-user"
+        uri={localizeGitHubDocsUrl(
+          'https://docs.github.com/en/github/committing-changes-to-your-project/why-are-my-commits-linked-to-the-wrong-user'
+        )}
       >
         {t('Learn more.')}
       </LinkButton>

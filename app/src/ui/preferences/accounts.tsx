@@ -112,9 +112,9 @@ export class Accounts extends React.Component<IAccountsProps, {}> {
         <Button
           className="account-actions-button"
           onClick={this.showAccountMenu(account)}
-          ariaLabel={`Actions for @${account.login}`}
+          ariaLabel={t('Actions for @{{login}}', { login: account.login })}
           ariaHaspopup="menu"
-          tooltip={`Actions for @${account.login}`}
+          tooltip={t('Actions for @{{login}}', { login: account.login })}
           applyTooltipAriaDescribedBy={false}
         >
           <Octicon symbol={octicons.kebabHorizontal} />
