@@ -30,7 +30,6 @@ import {
 import { MenuEvent, isTestMenuEvent } from '../main-process/menu'
 import {
   Repository,
-  getGitHubHtmlUrl,
   getNonForkGitHubRepository,
   isRepositoryWithGitHubRepository,
 } from '../models/repository'
@@ -3503,7 +3502,7 @@ export class App extends React.Component<IAppProps, IAppState> {
       return
     }
 
-    const url = getGitHubHtmlUrl(repository)
+    const url = repository.gitHubRepository?.htmlURL ?? null
 
     if (url) {
       this.props.dispatcher.openInBrowser(url)
