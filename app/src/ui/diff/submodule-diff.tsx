@@ -8,6 +8,7 @@ import { SuggestedAction } from '../suggested-actions'
 import { Ref } from '../lib/ref'
 import { CopyButton } from '../copy-button'
 import { shortenSHA } from '../../models/commit'
+import { t, tNodes } from '../../lib/i18n'
 
 type SubmoduleItemIcon =
   | {
@@ -54,7 +55,7 @@ export class SubmoduleDiff extends React.Component<ISubmoduleDiffProps> {
         <div className="content">
           <div className="interstitial-header">
             <div className="text">
-              <h1>Submodule changes</h1>
+              <h1>{t('Submodule changes')}</h1>
             </div>
           </div>
           {this.renderSubmoduleInfo()}
@@ -81,17 +82,24 @@ export class SubmoduleDiff extends React.Component<ISubmoduleDiffProps> {
         ? ''
         : ` (${repoIdentifier.hostname})`
 
+    const repoLabel = `${repoIdentifier.owner}/${repoIdentifier.name}${hostname}`
+
     return this.renderSubmoduleDiffItem(
       { octicon: octicons.info, className: 'info-icon' },
       <>
-        This is a submodule based on the repository{' '}
-        <LinkButton
-          uri={`https://${repoIdentifier.hostname}/${repoIdentifier.owner}/${repoIdentifier.name}`}
-        >
-          {repoIdentifier.owner}/{repoIdentifier.name}
-          {hostname}
-        </LinkButton>
-        .
+        {tNodes(
+          'This is a submodule based on the repository <link>{{repo}}</link>.',
+          {
+            link: text => (
+              <LinkButton
+                uri={`https://${repoIdentifier.hostname}/${repoIdentifier.owner}/${repoIdentifier.name}`}
+              >
+                {text}
+              </LinkButton>
+            ),
+          },
+          { repo: repoLabel }
+        )}
       </>
     )
   }
@@ -100,34 +108,48 @@ export class SubmoduleDiff extends React.Component<ISubmoduleDiffProps> {
     const { diff, readOnly } = this.props
     const { oldSHA, newSHA } = diff
 
-    const verb = readOnly ? 'was' : 'has been'
     const suffix = readOnly
       ? ''
-      : ' This change can be committed to the parent repository.'
+      : ` ${t('This change can be committed to the parent repository.')}`
 
     if (oldSHA !== null && newSHA !== null) {
       return this.renderSubmoduleDiffItem(
         { octicon: octicons.diffModified, className: 'modified-icon' },
         <>
-          This submodule changed its commit from{' '}
-          {this.renderCommitSHA(oldSHA, 'previous')} to{' '}
-          {this.renderCommitSHA(newSHA, 'new')}.{suffix}
+          {tNodes(
+            'This submodule changed its commit from <old></old> to <new></new>.',
+            {
+              old: () => this.renderCommitSHA(oldSHA, 'previous'),
+              new: () => this.renderCommitSHA(newSHA, 'new'),
+            }
+          )}
+          {suffix}
         </>
       )
     } else if (oldSHA === null && newSHA !== null) {
       return this.renderSubmoduleDiffItem(
         { octicon: octicons.diffAdded, className: 'added-icon' },
         <>
-          This submodule {verb} added pointing at commit{' '}
-          {this.renderCommitSHA(newSHA)}.{suffix}
+          {tNodes(
+            readOnly
+              ? 'This submodule was added pointing at commit <sha></sha>.'
+              : 'This submodule has been added pointing at commit <sha></sha>.',
+            { sha: () => this.renderCommitSHA(newSHA) }
+          )}
+          {suffix}
         </>
       )
     } else if (oldSHA !== null && newSHA === null) {
       return this.renderSubmoduleDiffItem(
         { octicon: octicons.diffRemoved, className: 'removed-icon' },
         <>
-          This submodule {verb} removed while it was pointing at commit{' '}
-          {this.renderCommitSHA(oldSHA)}.{suffix}
+          {tNodes(
+            readOnly
+              ? 'This submodule was removed while it was pointing at commit <sha></sha>.'
+              : 'This submodule has been removed while it was pointing at commit <sha></sha>.',
+            { sha: () => this.renderCommitSHA(oldSHA) }
+          )}
+          {suffix}
         </>
       )
     }
@@ -156,20 +178,16 @@ export class SubmoduleDiff extends React.Component<ISubmoduleDiffProps> {
       return null
     }
 
-    const changes =
+    const key =
       diff.status.untrackedChanges && diff.status.modifiedChanges
-        ? 'modified and untracked'
+        ? 'This submodule has modified and untracked changes. Those changes must be committed inside of the submodule before they can be part of the parent repository.'
         : diff.status.untrackedChanges
-        ? 'untracked'
-        : 'modified'
+        ? 'This submodule has untracked changes. Those changes must be committed inside of the submodule before they can be part of the parent repository.'
+        : 'This submodule has modified changes. Those changes must be committed inside of the submodule before they can be part of the parent repository.'
 
     return this.renderSubmoduleDiffItem(
       { octicon: octicons.fileDiff, className: 'untracked-icon' },
-      <>
-        This submodule has {changes} changes. Those changes must be committed
-        inside of the submodule before they can be part of the parent
-        repository.
-      </>
+      <>{t(key)}</>
     )
   }
 
@@ -196,9 +214,11 @@ export class SubmoduleDiff extends React.Component<ISubmoduleDiffProps> {
     return (
       <span>
         <SuggestedAction
-          title="Open this submodule on GitHub Desktop"
-          description="You can open this submodule on GitHub Desktop as a normal repository to manage and commit any changes in it."
-          buttonText={__DARWIN__ ? 'Open Repository' : 'Open repository'}
+          title={t('Open this submodule on GitHub Desktop')}
+          description={t(
+            'You can open this submodule on GitHub Desktop as a normal repository to manage and commit any changes in it.'
+          )}
+          buttonText={__DARWIN__ ? t('Open Repository') : t('Open repository')}
           type="primary"
           onClick={this.onOpenSubmoduleClick}
         />
