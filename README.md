@@ -60,7 +60,7 @@
 
 ## 自动更新
 
-更新服务器 [zetaloop/desktop-metadata](https://github.com/zetaloop/desktop-metadata) (GitHub Pages)
+更新服务器托管于本仓库的 `gh-pages` 分支：[https://hsskyboy.github.io/desktop](https://hsskyboy.github.io/desktop) (GitHub Pages)
 
 Windows：支持自动更新。<br>
 macOS：支持自动更新。<br>
