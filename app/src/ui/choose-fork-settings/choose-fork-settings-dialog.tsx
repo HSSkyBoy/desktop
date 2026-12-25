@@ -12,6 +12,7 @@ import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
 import { ForkContributionTarget } from '../../models/workflow-preferences'
 import { VerticalSegmentedControl } from '../lib/vertical-segmented-control'
 import { ForkSettingsDescription } from '../repository-settings/fork-contribution-target-description'
+import { t, tNodes } from '../../lib/i18n'
 
 interface IChooseForkSettingsProps {
   readonly dispatcher: Dispatcher
@@ -48,25 +49,27 @@ export class ChooseForkSettings extends React.Component<
   public render() {
     const items = [
       {
-        title: 'To contribute to the parent project',
+        title: t('To contribute to the parent project'),
         description: (
           <>
-            We will help you contribute to the{' '}
-            <strong>
-              {this.props.repository.gitHubRepository.parent.fullName}
-            </strong>{' '}
-            repository
+            {tNodes(
+              'We will help you contribute to the <strong>{{repo}}</strong> repository',
+              { strong: text => <strong>{text}</strong> },
+              { repo: this.props.repository.gitHubRepository.parent.fullName }
+            )}
           </>
         ),
         key: ForkContributionTarget.Parent,
       },
       {
-        title: 'For my own purposes',
+        title: t('For my own purposes'),
         description: (
           <>
-            We will help you contribute to the{' '}
-            <strong>{this.props.repository.gitHubRepository.fullName}</strong>{' '}
-            repository
+            {tNodes(
+              'We will help you contribute to the <strong>{{repo}}</strong> repository',
+              { strong: text => <strong>{text}</strong> },
+              { repo: this.props.repository.gitHubRepository.fullName }
+            )}
           </>
         ),
         key: ForkContributionTarget.Self,
@@ -76,14 +79,14 @@ export class ChooseForkSettings extends React.Component<
     return (
       <Dialog
         id="fork-settings"
-        title="How are you planning to use this fork?"
+        title={t('How are you planning to use this fork?')}
         onSubmit={this.onSubmit}
         onDismissed={this.props.onDismissed}
       >
         <DialogContent>
           <Row>
             <VerticalSegmentedControl
-              label="This repository is a fork. How do you plan to use it?"
+              label={t('This repository is a fork. How do you plan to use it?')}
               items={items}
               selectedKey={this.state.forkContributionTarget}
               onSelectionChanged={this.onSelectionChanged}
@@ -98,7 +101,7 @@ export class ChooseForkSettings extends React.Component<
         </DialogContent>
 
         <DialogFooter>
-          <OkCancelButtonGroup okButtonText="Continue" />
+          <OkCancelButtonGroup okButtonText={t('Continue')} />
         </DialogFooter>
       </Dialog>
     )

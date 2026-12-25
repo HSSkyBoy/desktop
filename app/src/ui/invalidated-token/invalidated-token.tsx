@@ -4,6 +4,7 @@ import { Dispatcher } from '../dispatcher'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
 import { Account } from '../../models/account'
 import { Ref } from '../lib/ref'
+import { t, tNodes } from '../../lib/i18n'
 
 interface IInvalidatedTokenProps {
   readonly dispatcher: Pick<Dispatcher, 'showAccountSignInDialog'>
@@ -23,19 +24,27 @@ export class InvalidatedToken extends React.Component<IInvalidatedTokenProps> {
       <Dialog
         id="invalidated-token"
         type="warning"
-        title={
+        title={t(
           __DARWIN__ ? 'Invalidated Account Token' : 'Invalidated account token'
-        }
+        )}
         onSubmit={this.onSubmit}
         onDismissed={this.props.onDismissed}
       >
         <DialogContent>
-          Your account token is no longer valid and you have been signed out
-          from your <Ref>{account.login}</Ref> account on{' '}
-          <Ref>{account.friendlyEndpoint}</Ref>. Do you want to sign in again?
+          {tNodes(
+            'Your account token is no longer valid and you have been signed out from your <login>{{login}}</login> account on <endpoint>{{endpoint}}</endpoint>. Do you want to sign in again?',
+            {
+              login: text => <Ref>{text}</Ref>,
+              endpoint: text => <Ref>{text}</Ref>,
+            },
+            { login: account.login, endpoint: account.friendlyEndpoint }
+          )}
         </DialogContent>
         <DialogFooter>
-          <OkCancelButtonGroup okButtonText="Yes" cancelButtonText="No" />
+          <OkCancelButtonGroup
+            okButtonText={t('Yes')}
+            cancelButtonText={t('No')}
+          />
         </DialogFooter>
       </Dialog>
     )

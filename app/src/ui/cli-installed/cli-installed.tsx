@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { Dialog, DialogContent, DefaultDialogFooter } from '../dialog'
 import { InstalledCLIPath } from '../lib/install-cli'
+import { t, tNodes } from '../../lib/i18n'
 
 interface ICLIInstalledProps {
   /** Called when the popup should be dismissed. */
@@ -12,21 +13,24 @@ export class CLIInstalled extends React.Component<ICLIInstalledProps, {}> {
   public render() {
     return (
       <Dialog
-        title={
+        title={t(
           __DARWIN__
             ? 'Command Line Tool Installed'
             : 'Command line tool installed'
-        }
+        )}
         onDismissed={this.props.onDismissed}
         onSubmit={this.props.onDismissed}
       >
         <DialogContent>
           <div>
-            The command line tool has been installed at{' '}
-            <strong>{InstalledCLIPath}</strong>.
+            {tNodes(
+              'The command line tool has been installed at <strong>{{path}}</strong>.',
+              { strong: text => <strong>{text}</strong> },
+              { path: InstalledCLIPath }
+            )}
           </div>
         </DialogContent>
-        <DefaultDialogFooter buttonText="Ok" />
+        <DefaultDialogFooter buttonText={t('Ok')} />
       </Dialog>
     )
   }

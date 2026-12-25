@@ -12,6 +12,7 @@ import { Dispatcher } from '../dispatcher'
 import { PathText } from '../lib/path-text'
 import { assertNever } from '../../lib/fatal-error'
 import { PopupType } from '../../models/popup'
+import { t } from '../../lib/i18n'
 
 interface ILocalChangesOverwrittenDialogProps {
   readonly repository: Repository
@@ -49,14 +50,20 @@ export class LocalChangesOverwrittenDialog extends React.Component<
   }
 
   public render() {
-    const overwrittenText =
+    const action = this.getRetryActionName()
+    const message =
       this.props.files.length > 0
-        ? ' The following files would be overwritten:'
-        : null
+        ? t(
+            'Unable to {{action}} when changes are present on your branch. The following files would be overwritten:',
+            { action }
+          )
+        : t('Unable to {{action}} when changes are present on your branch.', {
+            action,
+          })
 
     return (
       <Dialog
-        title="Error"
+        title={t('Error')}
         id="local-changes-overwritten"
         loading={this.state.stashing}
         disabled={this.state.stashing}
@@ -68,10 +75,7 @@ export class LocalChangesOverwrittenDialog extends React.Component<
       >
         <DialogContent>
           <div id="local-changes-error-description">
-            <p>
-              Unable to {this.getRetryActionName()} when changes are present on
-              your branch.{overwrittenText}
-            </p>
+            <p>{message}</p>
             {this.renderFiles()}
             {this.renderStashText()}
           </div>
@@ -113,7 +117,9 @@ export class LocalChangesOverwrittenDialog extends React.Component<
       return null
     }
 
-    return <p>You can stash your changes now and recover them afterwards.</p>
+    return (
+      <p>{t('You can stash your changes now and recover them afterwards.')}</p>
+    )
   }
 
   private renderFooter() {
@@ -124,13 +130,15 @@ export class LocalChangesOverwrittenDialog extends React.Component<
     return (
       <DialogFooter>
         <OkCancelButtonGroup
-          okButtonText={
+          okButtonText={t(
             __DARWIN__
               ? 'Stash Changes and Continue'
               : 'Stash changes and continue'
-          }
-          okButtonTitle="This will create a stash with your current changes. You can recover them by restoring the stash afterwards."
-          cancelButtonText="Close"
+          )}
+          okButtonTitle={t(
+            'This will create a stash with your current changes. You can recover them by restoring the stash afterwards.'
+          )}
+          cancelButtonText={t('Close')}
         />
       </DialogFooter>
     )
@@ -184,30 +192,30 @@ export class LocalChangesOverwrittenDialog extends React.Component<
   private getRetryActionName() {
     switch (this.props.retryAction.type) {
       case RetryActionType.Checkout:
-        return 'checkout'
+        return t('checkout')
       case RetryActionType.Pull:
-        return 'pull'
+        return t('pull')
       case RetryActionType.Merge:
-        return 'merge'
+        return t('merge')
       case RetryActionType.Rebase:
-        return 'rebase'
+        return t('rebase')
       case RetryActionType.Clone:
-        return 'clone'
+        return t('clone')
       case RetryActionType.Fetch:
-        return 'fetch'
+        return t('fetch')
       case RetryActionType.Push:
-        return 'push'
+        return t('push')
       case RetryActionType.CherryPick:
       case RetryActionType.CreateBranchForCherryPick:
-        return 'cherry-pick'
+        return t('cherry-pick')
       case RetryActionType.Squash:
-        return 'squash'
+        return t('squash')
       case RetryActionType.Reorder:
-        return 'reorder'
+        return t('reorder')
       case RetryActionType.DiscardChanges:
-        return 'discard changes'
+        return t('discard changes')
       case RetryActionType.PopStash:
-        return 'restore stashed changes'
+        return t('restore stashed changes')
       default:
         assertNever(
           this.props.retryAction,

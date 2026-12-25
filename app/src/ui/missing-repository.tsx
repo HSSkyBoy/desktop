@@ -10,6 +10,7 @@ import { LinkButton } from './lib/link-button'
 import { addSafeDirectory, getRepositoryType } from '../lib/git'
 import { Ref } from './lib/ref'
 import { Loading } from './lib/loading'
+import { t, tNodes } from '../lib/i18n'
 
 interface IMissingRepositoryProps {
   readonly dispatcher: Dispatcher
@@ -80,14 +81,14 @@ export class MissingRepository extends React.Component<
     if (!isPathUnsafe) {
       buttons.push(
         <Button key="locate" onClick={this.locate} type="submit">
-          Locate…
+          {t('Locate…')}
         </Button>
       )
 
       if (this.canCloneAgain()) {
         buttons.push(
           <Button key="clone-again" onClick={this.cloneAgain}>
-            Clone Again
+            {t('Clone Again')}
           </Button>
         )
       }
@@ -100,14 +101,14 @@ export class MissingRepository extends React.Component<
           disabled={this.state.isTrustingPath}
         >
           {this.state.isTrustingPath && <Loading />}
-          {__DARWIN__ ? 'Trust Repository' : 'Trust repository'}
+          {t(__DARWIN__ ? 'Trust Repository' : 'Trust repository')}
         </Button>
       )
     }
 
     buttons.push(
       <Button key="remove" onClick={this.remove}>
-        Remove
+        {t('Remove')}
       </Button>
     )
 
@@ -116,17 +117,22 @@ export class MissingRepository extends React.Component<
         <UiView id="missing-repository-view">
           <div className="title-container">
             <div className="title">
-              {this.props.repository.name} is potentially unsafe
+              {t('{{name}} is potentially unsafe', {
+                name: this.props.repository.name,
+              })}
             </div>
             <div className="details">
               <p>
-                The Git repository at <Ref>{unsafePath}</Ref> appears to be
-                owned by another user on your machine. Adding untrusted
-                repositories may automatically execute files in the repository.
+                {tNodes(
+                  'The Git repository at <ref>{{path}}</ref> appears to be owned by another user on your machine. Adding untrusted repositories may automatically execute files in the repository.',
+                  { ref: text => <Ref>{text}</Ref> },
+                  { path: unsafePath ?? '' }
+                )}
               </p>
               <p>
-                If you trust the owner of the directory you can add an exception
-                for this directory in order to continue.
+                {t(
+                  'If you trust the owner of the directory you can add an exception for this directory in order to continue.'
+                )}
               </p>
             </div>
           </div>
@@ -139,11 +145,20 @@ export class MissingRepository extends React.Component<
     return (
       <UiView id="missing-repository-view">
         <div className="title-container">
-          <div className="title">Can't find "{this.props.repository.name}"</div>
+          <div className="title">
+            {t('Can\'t find "{{name}}"', { name: this.props.repository.name })}
+          </div>
           <div className="details">
-            It was last seen at{' '}
-            <span className="path">{this.props.repository.path}</span>.{' '}
-            <LinkButton onClick={this.checkAgain}>Check&nbsp;again.</LinkButton>
+            {tNodes(
+              'It was last seen at <path>{{path}}</path>. <check>Check\u00a0again.</check>',
+              {
+                path: text => <span className="path">{text}</span>,
+                check: text => (
+                  <LinkButton onClick={this.checkAgain}>{text}</LinkButton>
+                ),
+              },
+              { path: this.props.repository.path }
+            )}
           </div>
         </div>
 

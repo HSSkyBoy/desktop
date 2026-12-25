@@ -2,6 +2,7 @@ import * as React from 'react'
 import { Ref } from './ref'
 import { LinkButton } from './link-button'
 import { unlink } from 'fs/promises'
+import { tNodes } from '../../lib/i18n'
 
 interface IConfigLockFileExistsProps {
   /**
@@ -41,17 +42,21 @@ export class ConfigLockFileExists extends React.Component<IConfigLockFileExistsP
     return (
       <div className="config-lock-file-exists-component">
         <p>
-          Failed to update Git configuration file. A lock file already exists at{' '}
-          <Ref>{this.props.lockFilePath}</Ref>.
+          {tNodes(
+            'Failed to update Git configuration file. A lock file already exists at <ref>{{path}}</ref>.',
+            { ref: text => <Ref>{text}</Ref> },
+            { path: this.props.lockFilePath }
+          )}
         </p>
         <p>
-          This can happen if another tool is currently modifying the Git
-          configuration or if a Git process has terminated earlier without
-          cleaning up the lock file. Do you want to{' '}
-          <LinkButton onClick={this.onDeleteLockFile}>
-            delete the lock file
-          </LinkButton>{' '}
-          and try again?
+          {tNodes(
+            'This can happen if another tool is currently modifying the Git configuration or if a Git process has terminated earlier without cleaning up the lock file. Do you want to <link>delete the lock file</link> and try again?',
+            {
+              link: text => (
+                <LinkButton onClick={this.onDeleteLockFile}>{text}</LinkButton>
+              ),
+            }
+          )}
         </p>
       </div>
     )
