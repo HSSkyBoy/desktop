@@ -1,34 +1,34 @@
 > [!TIP]
-> This is the community Chinese localized version of GitHub Desktop, please visit [desktop/desktop](https://github.com/desktop/desktop).<br>
-> 这是 GitHub Desktop 的社区汉化版，原版请访问 [desktop/desktop](https://github.com/desktop/desktop)。
+> This is a community Chinese localized fork of GitHub Desktop, upstream: [desktop/desktop](https://github.com/desktop/desktop), originally based on [zetaloop/desktop](https://github.com/zetaloop/desktop) and [PR #19](https://github.com/zetaloop/desktop/pull/19).<br>
+> 这是 GitHub Desktop 的社区汉化版（当前持续维护分支），原版请访问 [desktop/desktop](https://github.com/desktop/desktop)，汉化工作继承自 [zetaloop/desktop](https://github.com/zetaloop/desktop) 与 [PR #19](https://github.com/zetaloop/desktop/pull/19)。
 
 # GitHub Desktop 中文版
 
 一个开源的基于 [Electron](https://www.electronjs.org/) 的 Git 客户端。
 
-<picture>
-  <source
-    srcset="https://github.com/user-attachments/assets/558a42a5-d41a-4790-94db-b5f943025ee7"
-    media="(prefers-color-scheme: dark)"
-  />
-  <img
-    width="1072"
-    src="https://github.com/user-attachments/assets/a90d5aef-620d-49ab-9a72-3cd6e15a95ee"
-    alt="GitHub Desktop 软件截图，其中显示了两位协作者正在查看和准备提交一些改动"
-  />
-</picture>
+<img
+  width="1072"
+  src="docs/assets/screenshot-changes.png"
+  alt="GitHub Desktop 中文版文件改动与差异对比界面截图"
+/>
+
+<img
+  width="1072"
+  src="docs/assets/screenshot-history.jpg"
+  alt="GitHub Desktop 中文版历史提交与提交搜索界面截图"
+/>
 
 ## 安装
 
-请前往 [**最新发行版**](https://github.com/zetaloop/desktop/releases/latest) 中下载中文版安装包。
+请前往 [**最新发行版**](https://github.com/HSSkyBoy/desktop/releases/latest) 中下载中文版安装包。
 
-| 系统            | 下载哪个安装包                  | 说明           |
-| --------------- | ------------------------------- | -------------- |
-| Windows (x64)   | GitHubDesktop-Windows-x64.exe   | 一般请下载这个 |
-| Windows (ARM64) | GitHubDesktop-Windows-arm64.exe |                |
-| macOS (M)       | GitHubDesktop-macOS-arm64.zip   | 新款mac        |
-| macOS (Intel)   | GitHubDesktop-macOS-x64.zip     | 旧款mac        |
-| Linux           | 暂未汉化                        |                |
+| 系统            | 下载哪个安装包               | 说明           |
+| --------------- | ---------------------------- | -------------- |
+| Windows (x64)   | GitHubDesktopSetup-x64.exe   | 一般请下载这个 |
+| Windows (ARM64) | GitHubDesktopSetup-arm64.exe |                |
+| macOS (M)       | GitHub Desktop-arm64.zip     | 新款mac        |
+| macOS (Intel)   | GitHub Desktop-x64.zip       | 旧款mac        |
+| Linux           | 暂未汉化                     |                |
 
 \* macOS 安装后如提示损坏，请运行 `xattr -rd com.apple.quarantine "GitHub Desktop.app"`。
 
