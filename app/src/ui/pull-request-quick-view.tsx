@@ -10,6 +10,7 @@ import { Octicon } from './octicons'
 import * as octicons from './octicons/octicons.generated'
 import classNames from 'classnames'
 import { Emoji } from '../lib/emoji'
+import { t } from '../lib/i18n'
 
 /**
  * The max height of the visible quick view card is 556 (500 for scrollable
@@ -167,13 +168,13 @@ export class PullRequestQuickView extends React.Component<
     return (
       <header className="header">
         <Octicon symbol={octicons.listUnordered} />
-        <div className="action-needed">Review requested</div>
+        <div className="action-needed">{t('Review requested')}</div>
         <Button
           className="button-with-icon"
           onClick={this.onViewOnGitHub}
           role="link"
         >
-          View on GitHub
+          {t('View on GitHub')}
           <Octicon symbol={octicons.linkExternal} />
         </Button>
       </header>
@@ -189,7 +190,7 @@ export class PullRequestQuickView extends React.Component<
             isDraft ? octicons.gitPullRequestDraft : octicons.gitPullRequest
           }
         />
-        <span className="state">{isDraft ? 'Draft' : 'Open'}</span>
+        <span className="state">{isDraft ? t('Draft') : t('Open')}</span>
       </div>
     )
   }
@@ -200,7 +201,7 @@ export class PullRequestQuickView extends React.Component<
     const displayBody =
       body !== undefined && body !== null && body.trim() !== ''
         ? body
-        : '_No description provided._'
+        : t('_No description provided._')
 
     return (
       <div className="pull-request">
@@ -223,7 +224,7 @@ export class PullRequestQuickView extends React.Component<
           onMarkdownLinkClicked={this.onMarkdownLinkClicked}
           onMarkdownParsed={this.onMarkdownParsed}
           underlineLinks={this.props.underlineLinks}
-          title="Pull request markdown body"
+          title={t('Pull request markdown body')}
         />
       </div>
     )

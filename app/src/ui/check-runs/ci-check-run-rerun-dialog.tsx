@@ -15,6 +15,7 @@ import { Octicon } from '../octicons'
 import * as octicons from './../octicons/octicons.generated'
 import { encodePathAsUrl } from '../../lib/path'
 import { offsetFromNow } from '../../lib/offset-from'
+import { t, tNodes } from '../../lib/i18n'
 
 const BlankSlateImage = encodePathAsUrl(
   __dirname,
@@ -165,18 +166,17 @@ export class CICheckRunRerunDialog extends React.Component<
       return null
     }
 
-    const name =
-      this.props.checkRuns.length === 1 ? (
-        <strong>{this.props.checkRuns[0].name}</strong>
-      ) : (
-        'these workflows'
-      )
-    const dependentAdj = this.props.checkRuns.length === 1 ? 'its' : 'their'
-
     return (
       <div className="re-run-dependents-message">
-        A new attempt of {name} will be started, including all of {dependentAdj}{' '}
-        dependents:
+        {this.props.checkRuns.length === 1
+          ? tNodes(
+              'A new attempt of <strong>{{name}}</strong> will be started, including all of its dependents:',
+              { strong: text => <strong>{text}</strong> },
+              { name: this.props.checkRuns[0].name }
+            )
+          : t(
+              'A new attempt of these workflows will be started, including all of their dependents:'
+            )}
       </div>
     )
   }
@@ -189,42 +189,61 @@ export class CICheckRunRerunDialog extends React.Component<
       return null
     }
 
-    const pluralize = `check${this.state.nonRerunnable.length !== 1 ? 's' : ''}`
-    const verb = this.state.nonRerunnable.length !== 1 ? 'are' : 'is'
+    const count = this.state.nonRerunnable.length
     const warningPrefix =
       this.state.rerunnable.length === 0
-        ? `There are no ${
-            this.props.failedOnly ? 'failed ' : ''
-          }checks that can be re-run`
-        : `There ${verb} ${this.state.nonRerunnable.length} ${
-            this.props.failedOnly ? 'failed ' : ''
-          }${pluralize} that cannot be re-run`
+        ? this.props.failedOnly
+          ? t('There are no failed checks that can be re-run')
+          : t('There are no checks that can be re-run')
+        : this.props.failedOnly
+        ? count === 1
+          ? t('There is {{count}} failed check that cannot be re-run', {
+              count,
+            })
+          : t('There are {{count}} failed checks that cannot be re-run', {
+              count,
+            })
+        : count === 1
+        ? t('There is {{count}} check that cannot be re-run', { count })
+        : t('There are {{count}} checks that cannot be re-run', { count })
+
     return (
       <div className="non-re-run-info warning-helper-text">
         <Octicon symbol={octicons.alert} />
 
-        {`${warningPrefix}. A check run cannot be re-run if the check is more than one month old,
-          the check or its dependent has not completed, or the check is not configured to be
-          re-run.`}
+        {t(
+          '{{prefix}}. A check run cannot be re-run if the check is more than one month old, the check or its dependent has not completed, or the check is not configured to be re-run.',
+          { prefix: warningPrefix }
+        )}
       </div>
     )
   }
 
   public getTitle = (showDescriptor: boolean = true) => {
     const { checkRuns, failedOnly } = this.props
-    const s = checkRuns.length === 1 ? '' : 's'
-    const c = __DARWIN__ ? 'C' : 'c'
-
-    let descriptor = ''
-    if (showDescriptor && checkRuns.length === 1) {
-      descriptor = __DARWIN__ ? 'Single ' : 'single '
-    }
+    const isSingle = checkRuns.length === 1
 
     if (showDescriptor && failedOnly) {
-      descriptor = __DARWIN__ ? 'Failed ' : 'failed '
+      return isSingle
+        ? __DARWIN__
+          ? t('Re-run Failed Check')
+          : t('Re-run failed check')
+        : __DARWIN__
+        ? t('Re-run Failed Checks')
+        : t('Re-run failed checks')
     }
 
-    return `Re-run ${descriptor}${c}heck${s}`
+    if (showDescriptor && isSingle) {
+      return __DARWIN__ ? t('Re-run Single Check') : t('Re-run single check')
+    }
+
+    return isSingle
+      ? __DARWIN__
+        ? t('Re-run Check')
+        : t('Re-run check')
+      : __DARWIN__
+      ? t('Re-run Checks')
+      : t('Re-run checks')
   }
 
   private renderDialogContent = () => {
@@ -232,9 +251,9 @@ export class CICheckRunRerunDialog extends React.Component<
       return (
         <div className="loading-rerun-checks">
           <img src={BlankSlateImage} className="blankslate-image" alt="" />
-          <div className="title">Please wait</div>
+          <div className="title">{t('Please wait')}</div>
           <div className="call-to-action">
-            Determining which checks can be re-run.
+            {t('Determining which checks can be re-run.')}
           </div>
         </div>
       )

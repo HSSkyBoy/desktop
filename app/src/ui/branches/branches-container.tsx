@@ -177,7 +177,9 @@ export class BranchesContainer extends React.Component<
         <Button
           className="merge-button"
           onClick={this.onMergeClick}
-          tooltip={`Choose a branch to merge into ${currentBranch.name}`}
+          tooltip={t('Choose a branch to merge into {{branch}}', {
+            branch: currentBranch.name,
+          })}
         >
           <Octicon className="icon" symbol={octicons.gitMerge} />
           {tNodes(
@@ -354,7 +356,7 @@ export class BranchesContainer extends React.Component<
     // Thus, it doesn't have to be an actual branch name.
     dragAndDropManager.emitEnterDropTarget({
       type: DropTargetType.Branch,
-      branchName: 'a new branch',
+      branchName: t('a new branch'),
     })
   }
 

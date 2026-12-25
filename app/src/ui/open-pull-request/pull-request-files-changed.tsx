@@ -25,6 +25,7 @@ import { clamp } from '../../lib/clamp'
 import { getDotComAPIEndpoint } from '../../lib/api'
 import { createCommitURL } from '../../lib/commit-url'
 import { DiffOptions } from '../diff/diff-options'
+import { t } from '../../lib/i18n'
 
 interface IPullRequestFilesChangedProps {
   readonly repository: Repository
@@ -157,8 +158,8 @@ export class PullRequestFilesChanged extends React.Component<
       showContextualMenu([
         {
           label: __DARWIN__
-            ? 'File Does Not Exist on Disk'
-            : 'File does not exist on disk',
+            ? t('File Does Not Exist on Disk')
+            : t('File does not exist on disk'),
           enabled: false,
         },
       ])
@@ -170,7 +171,7 @@ export class PullRequestFilesChanged extends React.Component<
     const canOpenWithDefaultProgram = getDefaultFileAction(fullPath) === 'open'
     const openInExternalEditor =
       externalEditorLabel !== undefined
-        ? `Open in ${externalEditorLabel}`
+        ? t('Open in {{editor}}', { editor: externalEditorLabel })
         : DefaultEditorLabel
 
     const items: IMenuItem[] = [
@@ -207,7 +208,9 @@ export class PullRequestFilesChanged extends React.Component<
       gitHubRepository && gitHubRepository.endpoint !== getDotComAPIEndpoint()
 
     items.push({
-      label: `View on GitHub${isEnterprise ? ' Enterprise' : ''}`,
+      label: isEnterprise
+        ? t('View on GitHub Enterprise')
+        : t('View on GitHub'),
       action: () => this.onViewOnGitHub(file),
       enabled: nonLocalCommitSHA !== null && gitHubRepository !== null,
     })
@@ -235,7 +238,7 @@ export class PullRequestFilesChanged extends React.Component<
     return (
       <div className="files-changed-header">
         <div className="commits-displayed">
-          Showing changes from all commits
+          {t('Showing changes from all commits')}
         </div>
         <DiffOptions
           isInteractiveDiff={false}
@@ -259,7 +262,7 @@ export class PullRequestFilesChanged extends React.Component<
         maximumWidth={fileListWidth.max}
         onResize={this.onFileListResize}
         onReset={this.onFileListSizeReset}
-        description="Pull request file list"
+        description={t('Pull request file list')}
       >
         <FileList
           files={files}

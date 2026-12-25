@@ -15,6 +15,7 @@ import {
   formatLongPreciseDuration,
   formatPreciseDuration,
 } from '../format-duration'
+import { t } from '../i18n'
 
 /**
  * A Desktop-specific model closely related to a GitHub API Check Run.
@@ -86,26 +87,26 @@ export function getCheckRunConclusionAdjective(
   conclusion: APICheckConclusion | null
 ): string {
   if (conclusion === null) {
-    return 'In progress'
+    return t('In progress')
   }
 
   switch (conclusion) {
     case APICheckConclusion.ActionRequired:
-      return 'Action required'
+      return t('Action required')
     case APICheckConclusion.Canceled:
-      return 'Canceled'
+      return t('Canceled')
     case APICheckConclusion.TimedOut:
-      return 'Timed out'
+      return t('Timed out')
     case APICheckConclusion.Failure:
-      return 'Failed'
+      return t('Failed')
     case APICheckConclusion.Neutral:
-      return 'Neutral'
+      return t('Neutral')
     case APICheckConclusion.Success:
-      return 'Successful'
+      return t('Successful')
     case APICheckConclusion.Skipped:
-      return 'Skipped'
+      return t('Skipped')
     case APICheckConclusion.Stale:
-      return 'Marked as stale'
+      return t('Marked as stale')
   }
 }
 
@@ -129,7 +130,7 @@ function getCheckRunShortDescription(
   durationMs?: number
 ): string {
   if (status !== APICheckStatus.Completed || conclusion === null) {
-    return 'In progress'
+    return t('In progress')
   }
 
   const adjective = getCheckRunConclusionAdjective(conclusion)
@@ -146,10 +147,11 @@ function getCheckRunShortDescription(
     return adjective
   }
 
-  const preposition = conclusion === APICheckConclusion.Success ? 'in' : 'after'
-
   if (durationMs !== undefined && durationMs > 0) {
-    return `${adjective} ${preposition} ${formatPreciseDuration(durationMs)}`
+    const duration = formatPreciseDuration(durationMs)
+    return conclusion === APICheckConclusion.Success
+      ? t('{{status}} in {{duration}}', { status: adjective, duration })
+      : t('{{status}} after {{duration}}', { status: adjective, duration })
   }
 
   return adjective
