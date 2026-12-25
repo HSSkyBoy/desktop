@@ -35,13 +35,13 @@ jobs:
           import hashlib
           import json
           import os
+          import re
           import subprocess
-          import tempfile
           import urllib.request
 
           repo = os.environ['REPO']
           tag = os.environ['TAG']
-          version = tag.removeprefix('release-')
+          version = tag.removeprefix('release-').removeprefix('v')
           channel = 'beta' if 'beta' in version else 'production'
 
           raw = subprocess.check_output(
@@ -72,8 +72,8 @@ jobs:
               (
                   'x64',
                   [
-                      f'GitHubDesktop-{version}-full.nupkg',
                       f'GitHubDesktop-{version}-x64-full.nupkg',
+                      f'GitHubDesktop-{version}-full.nupkg',
                   ],
               ),
               (
@@ -85,6 +85,18 @@ jobs:
               ),
           ]:
               asset = next((assets[n] for n in candidates if n in assets), None)
+              if asset is None:
+                  pattern = re.compile(rf'^GitHubDesktop-.+-{arch}-full\.nupkg$')
+                  match_name = next((n for n in sorted(assets) if pattern.fullmatch(n)), None)
+                  if match_name is not None:
+                      asset = assets[match_name]
+              if asset is None:
+                  fallback_name = f'GitHubDesktop-{arch}-full.nupkg'
+                  if fallback_name in assets:
+                      print(
+                          f'::warning::Using unversioned {fallback_name}; Squirrel.Windows may require a versioned .nupkg filename.'
+                      )
+                      asset = assets[fallback_name]
               if asset is None:
                   continue
               url = asset['browser_download_url']
