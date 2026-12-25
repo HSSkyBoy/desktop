@@ -5,6 +5,7 @@ import { isAttributableEmailFor } from '../../lib/email'
 import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
 import { AriaLiveContainer } from '../accessibility/aria-live-container'
+import { t } from '../../lib/i18n'
 
 interface IGitEmailNotFoundWarningProps {
   /** The account the commit should be attributed to. */
@@ -30,10 +31,10 @@ export class GitEmailNotFoundWarning extends React.Component<IGitEmailNotFoundWa
 
     const learnMore = !isAttributableEmail ? (
       <LinkButton
-        ariaLabel="Learn more about commit attribution"
+        ariaLabel={t('Learn more about commit attribution')}
         uri="https://docs.github.com/en/github/committing-changes-to-your-project/why-are-my-commits-linked-to-the-wrong-user"
       >
-        Learn more.
+        {t('Learn more.')}
       </LinkButton>
     ) : null
 
@@ -47,11 +48,29 @@ export class GitEmailNotFoundWarning extends React.Component<IGitEmailNotFoundWa
   }
 
   private buildScreenReaderMessage(isAttributableEmail: boolean) {
-    const verb = !isAttributableEmail ? 'does not match' : 'matches'
-    const info = !isAttributableEmail
-      ? 'Your commits will be wrongly attributed. '
-      : ''
-    return `This email address ${verb} ${this.getAccountTypeDescription()}. ${info}`
+    if (this.props.accounts.length === 1) {
+      const isDotCom = isDotComAccount(this.props.accounts[0])
+      if (!isAttributableEmail) {
+        return isDotCom
+          ? t(
+              'This email address does not match your GitHub account. Your commits will be wrongly attributed. '
+            )
+          : t(
+              'This email address does not match your GitHub Enterprise account. Your commits will be wrongly attributed. '
+            )
+      }
+      return isDotCom
+        ? t('This email address matches your GitHub account. ')
+        : t('This email address matches your GitHub Enterprise account. ')
+    }
+
+    return !isAttributableEmail
+      ? t(
+          'This email address does not match either of your GitHub.com nor GitHub Enterprise accounts. Your commits will be wrongly attributed. '
+        )
+      : t(
+          'This email address matches either of your GitHub.com nor GitHub Enterprise accounts. '
+        )
   }
 
   public render() {
@@ -83,17 +102,5 @@ export class GitEmailNotFoundWarning extends React.Component<IGitEmailNotFoundWa
         />
       </>
     )
-  }
-
-  private getAccountTypeDescription() {
-    if (this.props.accounts.length === 1) {
-      const accountType = isDotComAccount(this.props.accounts[0])
-        ? 'GitHub'
-        : 'GitHub Enterprise'
-
-      return `your ${accountType} account`
-    }
-
-    return 'either of your GitHub.com nor GitHub Enterprise accounts'
   }
 }

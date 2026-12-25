@@ -7,6 +7,7 @@ import { Row } from './row'
 import { getDefaultDir, setDefaultDir } from './default-dir'
 import { showOpenDialog } from '../main-process-proxy'
 import { InputWarning } from './input-description/input-warning'
+import { t } from '../../lib/i18n'
 
 // We use this instead of sanitizedRepositoryName because it deals with
 // valid repository names on GitHub.com but here we only care about whether
@@ -164,11 +165,14 @@ export class RepositoryPath extends React.Component<
       <InputWarning
         id="repo-sanitized-name-warning"
         trackedUserInput={this.state.name}
-        ariaLiveMessage={`Will be created as ${sanitizedName}. Invalid characters have been replaced by hyphens.`}
+        ariaLiveMessage={t(
+          'Will be created as {{name}}. Invalid characters have been replaced by hyphens.',
+          { name: sanitizedName }
+        )}
       >
-        <p>Will be created as {sanitizedName}</p>
+        <p>{t('Will be created as {{name}}', { name: sanitizedName })}</p>
         <span className="sr-only">
-          Invalid characters have been replaced by hyphens.
+          {t('Invalid characters have been replaced by hyphens.')}
         </span>
       </InputWarning>
     )
@@ -182,8 +186,8 @@ export class RepositoryPath extends React.Component<
         <Row>
           <TextBox
             value={this.state.name}
-            label={this.props.nameLabel ?? 'Name'}
-            placeholder={this.props.namePlaceholder ?? 'name'}
+            label={this.props.nameLabel ?? t('Name')}
+            placeholder={this.props.namePlaceholder ?? t('name')}
             onValueChanged={this.onNameChanged}
             ariaDescribedBy={this.props.nameAriaDescribedBy}
           />
@@ -195,15 +199,16 @@ export class RepositoryPath extends React.Component<
           <TextBox
             value={this.state.path ?? ''}
             label={
-              this.props.pathLabel ?? (__DARWIN__ ? 'Local Path' : 'Local path')
+              this.props.pathLabel ??
+              (__DARWIN__ ? t('Local Path') : t('Local path'))
             }
-            placeholder={this.props.pathPlaceholder ?? 'path'}
+            placeholder={this.props.pathPlaceholder ?? t('path')}
             onValueChanged={this.onPathChanged}
             disabled={loadingPath}
             ariaDescribedBy={this.props.pathAriaDescribedBy}
           />
           <Button onClick={this.showFilePicker} disabled={loadingPath}>
-            Choose…
+            {t('Choose…')}
           </Button>
         </Row>
       </>

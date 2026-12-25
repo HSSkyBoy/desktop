@@ -9,8 +9,8 @@ import {
   isRepositoryWithGitHubRepository,
 } from '../../models/repository'
 import { ForkContributionTarget } from '../../models/workflow-preferences'
-import { getVerbForPullRequestReview } from '../../ui/notifications/pull-request-review-helpers'
 import { API, APICheckConclusion, IAPIComment } from '../api'
+import { t } from '../i18n'
 import {
   IRefCheck,
   apiCheckRunToRefCheck,
@@ -198,7 +198,9 @@ export class NotificationsStore {
       return
     }
 
-    const title = `@${comment.user.login} commented on your pull request`
+    const title = t('@{{user}} commented on your pull request', {
+      user: comment.user.login,
+    })
     const body = `${pullRequest.title} #${
       pullRequest.pullRequestNumber
     }\n${truncateWithEllipsis(comment.body, 50)}`
@@ -287,8 +289,14 @@ export class NotificationsStore {
       return
     }
 
-    const reviewVerb = getVerbForPullRequestReview(review)
-    const title = `@${review.user.login} ${reviewVerb} your pull request`
+    const title =
+      review.state === 'APPROVED'
+        ? t('@{{user}} approved your pull request', { user: review.user.login })
+        : review.state === 'CHANGES_REQUESTED'
+        ? t('@{{user}} requested changes on your pull request', {
+            user: review.user.login,
+          })
+        : t('@{{user}} reviewed your pull request', { user: review.user.login })
     const body = `${pullRequest.title} #${
       pullRequest.pullRequestNumber
     }\n${truncateWithEllipsis(review.body, 50)}`
@@ -419,12 +427,15 @@ export class NotificationsStore {
       this.skipCheckRuns.add(check.id)
     }
 
-    const pluralChecks =
-      numberOfFailedChecks === 1 ? 'check was' : 'checks were'
-
     const shortSHA = shortenSHA(commitSHA)
-    const title = 'Pull Request checks failed'
-    const body = `${pullRequest.title} #${pullRequest.pullRequestNumber} (${shortSHA})\n${numberOfFailedChecks} ${pluralChecks} not successful.`
+    const title = t('Pull Request checks failed')
+    const statusLine =
+      numberOfFailedChecks === 1
+        ? t('1 check was not successful.')
+        : t('{{count}} checks were not successful.', {
+            count: numberOfFailedChecks,
+          })
+    const body = `${pullRequest.title} #${pullRequest.pullRequestNumber} (${shortSHA})\n${statusLine}`
     const onClick = () => {
       this.statsStore.increment('checksFailedNotificationClicked')
 

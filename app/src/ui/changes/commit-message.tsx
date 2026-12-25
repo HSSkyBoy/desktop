@@ -2126,7 +2126,7 @@ export class CommitMessage extends React.Component<
           <Octicon className="copilot-icon" symbol={octicons.copilot} />
         )}
         {this.getCommittingButtonText()}
-        <span className="sr-only"> with Copilot</span>
+        <span className="sr-only"> {t('with Copilot')}</span>
       </>
     )
   }
@@ -2157,14 +2157,14 @@ export class CommitMessage extends React.Component<
 
     const tooltip = isCopilotCommitMode
       ? buttonEnabled
-        ? `${this.getButtonTitle()} with Copilot`
+        ? t('{{title}} with Copilot', { title: this.getButtonTitle() })
         : this.hasCommitAuthorRuleFailure
-        ? "Your commit author email does not meet this repository's rules."
+        ? t("Your commit author email does not meet this repository's rules.")
         : anyFilesSelected || allowEmptyCommit
         ? undefined
-        : 'Select one or more files to commit'
+        : t('Select one or more files to commit')
       : isGeneratingCommitMessage
-      ? 'Generating commit details…'
+      ? t('Generating commit details…')
       : this.getButtonTooltip(buttonEnabled)
 
     const ariaDescribedBy =
@@ -2217,7 +2217,7 @@ export class CommitMessage extends React.Component<
     const { isGeneratingCommitMessage } = this.props
     const buttonEnabled = this.isManualCommitButtonEnabled()
     const tooltip = isGeneratingCommitMessage
-      ? 'Generating commit details…'
+      ? t('Generating commit details…')
       : this.getButtonTooltip(buttonEnabled)
 
     return (
@@ -2256,7 +2256,7 @@ export class CommitMessage extends React.Component<
         direction={TooltipDirection.NORTH}
         className="length-hint"
         tooltipClassName="length-hint-tooltip"
-        ariaLabel="Open Summary Length Info"
+        ariaLabel={t('Open Summary Length Info')}
       >
         <Octicon symbol={octicons.lightBulb} />
       </ToggledtippedContent>
@@ -2273,20 +2273,17 @@ export class CommitMessage extends React.Component<
     const canBypass =
       this.state.repoRuleCommitMessageFailures.status === 'bypass'
 
-    let ariaLabelPrefix: string
-    let bypassMessage = ''
-    if (canBypass) {
-      ariaLabelPrefix = 'Warning'
-      bypassMessage = ', but you can bypass them'
-    } else {
-      ariaLabelPrefix = 'Error'
-    }
+    const ariaLabel = canBypass
+      ? t(
+          'Warning: Commit message fails repository rules, but you can bypass them. View details.'
+        )
+      : t('Error: Commit message fails repository rules. View details.')
 
     return (
       <button
         id="commit-message-failure-hint"
         className="commit-message-failure-hint button-component"
-        aria-label={`${ariaLabelPrefix}: Commit message fails repository rules${bypassMessage}. View details.`}
+        aria-label={ariaLabel}
         aria-haspopup="dialog"
         aria-expanded={this.state.isRuleFailurePopoverOpen}
         onClick={this.toggleRuleFailurePopover}
@@ -2309,13 +2306,13 @@ export class CommitMessage extends React.Component<
 
     const text =
       hookName === 'pre-auto-gc' && status === 'finished'
-        ? 'Optimizing repository…'
+        ? t('Optimizing repository…')
         : status === 'started'
-        ? `${hookName} hook running…`
+        ? t('{{hookName}} hook running…', { hookName })
         : status === 'finished'
-        ? `${hookName} hook finished`
+        ? t('{{hookName}} hook finished', { hookName })
         : status === 'failed'
-        ? `${hookName} hook failed`
+        ? t('{{hookName}} hook failed', { hookName })
         : assertNever(status, `Unknown hook status: ${status}`)
 
     const cn = classNames('commit-progress', {
@@ -2325,7 +2322,10 @@ export class CommitMessage extends React.Component<
       <div className={cn}>
         <div className="description">{text}</div>
         {onShowCommitProgress && (
-          <Button tooltip="Show commit progress" onClick={onShowCommitProgress}>
+          <Button
+            tooltip={t('Show commit progress')}
+            onClick={onShowCommitProgress}
+          >
             <Octicon symbol={octicons.terminal} />
           </Button>
         )}
@@ -2413,7 +2413,7 @@ export class CommitMessage extends React.Component<
     return (
       <div
         role="group"
-        aria-label="Create commit"
+        aria-label={t('Create commit')}
         className={className}
         onContextMenu={this.onContextMenu}
         ref={this.wrapperRef}

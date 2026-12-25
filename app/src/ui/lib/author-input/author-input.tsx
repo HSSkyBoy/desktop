@@ -18,6 +18,7 @@ import { FocusContainer } from '../focus-container'
 import { AuthorHandle } from './author-handle'
 import { getFullTextForAuthor } from './author-text'
 import { arrayEquals } from '../../../lib/equality'
+import { t } from '../../../lib/i18n'
 
 interface IAuthorInputProps {
   /**
@@ -234,12 +235,12 @@ export class AuthorInput extends React.Component<
         </div>
         <div className="shadow-input" ref={this.shadowInputRef} />
         <label id="author-input-label" className="label" htmlFor="author-input">
-          Co-Authors&nbsp;
+          {t('Co-Authors')}&nbsp;
         </label>
         {this.renderAuthors()}
         <AutocompletingInput<UserHit>
           elementId="author-input"
-          placeholder="@username"
+          placeholder={t('@username')}
           alwaysAutocomplete={true}
           autocompletionProviders={[this.props.autoCompleteProvider]}
           autocompleteItemFilter={this.getAutocompleteItemFilter(
@@ -363,10 +364,12 @@ export class AuthorInput extends React.Component<
       }
     }
 
-    let actionDescription = `Removed ${authorToRemove.username}`
-    if (isKnownAuthor(authorToRemove)) {
-      actionDescription += ` (${authorToRemove.name})`
-    }
+    const actionDescription = isKnownAuthor(authorToRemove)
+      ? t('Removed {{username}} ({{name}})', {
+          username: authorToRemove.username,
+          name: authorToRemove.name,
+        })
+      : t('Removed {{username}}', { username: authorToRemove.username })
 
     this.setState({
       focusedAuthorIndex: newFocusedAuthorIndex,
@@ -485,11 +488,17 @@ export class AuthorInput extends React.Component<
     const newAuthors = [...this.authorsForUpdate, authorToAdd]
     this.emitAuthorsUpdated(newAuthors)
 
-    let actionDescription = `Added ${authorToAdd.username}`
+    let actionDescription: string
     if (!isKnownAuthor(authorToAdd)) {
+      actionDescription = t('Added {{username}}', {
+        username: authorToAdd.username,
+      })
       this.attemptUnknownAuthorSearch(authorToAdd)
     } else {
-      actionDescription += ` (${authorToAdd.name})`
+      actionDescription = t('Added {{username}} ({{name}})', {
+        username: authorToAdd.username,
+        name: authorToAdd.name,
+      })
     }
 
     this.setState({ lastActionDescription: actionDescription })
@@ -566,7 +575,9 @@ export class AuthorInput extends React.Component<
     )
     if (failed !== undefined) {
       this.setState({
-        lastActionDescription: `Error: user ${failed.username} not found`,
+        lastActionDescription: t('Error: user {{username}} not found', {
+          username: failed.username,
+        }),
       })
     }
   }

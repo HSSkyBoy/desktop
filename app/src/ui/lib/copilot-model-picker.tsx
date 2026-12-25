@@ -10,6 +10,7 @@ import { PopoverDropdown } from './popover-dropdown'
 import { LinkButton } from './link-button'
 import { SectionFilterList } from './section-filter-list'
 import type { Model, ModelBilling } from '../../lib/copilot/types'
+import { t } from '../../lib/i18n'
 
 interface ICopilotModelPickerProps {
   readonly label: string
@@ -85,8 +86,8 @@ const formatReasoningEffortLevels = (
   }
 
   return supportedReasoningEfforts.length === 1
-    ? '1 level'
-    : `${supportedReasoningEfforts.length} levels`
+    ? t('1 level')
+    : t('{{count}} levels', { count: supportedReasoningEfforts.length })
 }
 
 const formatAIModelCreditAmount = (value: number | undefined) =>
@@ -141,7 +142,7 @@ const getListItemSubtitle = (item: ICopilotModelListItem) => {
   const modelPickerPriceCategory = getModelPickerPriceCategory(item)
   return modelPickerPriceCategory === null
     ? null
-    : `Use of credits: ${modelPickerPriceCategory}`
+    : t('Use of credits: {{category}}', { category: modelPickerPriceCategory })
 }
 
 export const getCopilotModelPickerSelectionInfo = (
@@ -166,16 +167,17 @@ export const getCopilotModelPickerSelectionInfo = (
   }
 
   const modelPickerCategory = selectedModel?.modelPickerCategory?.trim()
-  const useOfCredits = `Use of credits: ${formatModelPickerCategory(
-    modelPickerPriceCategory
-  )}`
+  const useOfCredits = t('Use of credits: {{category}}', {
+    category: formatModelPickerCategory(modelPickerPriceCategory),
+  })
 
   const summary =
     modelPickerCategory === undefined || modelPickerCategory.length === 0
       ? useOfCredits
-      : `${formatModelPickerCategoryHeader(
-          modelPickerCategory
-        )} model. ${useOfCredits}`
+      : t('{{category}} model. {{useOfCredits}}', {
+          category: formatModelPickerCategoryHeader(modelPickerCategory),
+          useOfCredits,
+        })
   const contextWindowTokenCount = getContextWindowTokenCount(
     tokenPrices.contextMax,
     selectedModel.capabilities.limits?.max_output_tokens,
@@ -207,7 +209,7 @@ const getCopilotModelTitle = (item: ICopilotModelListItem) => {
     ? ''
     : getPremiumRequestsBillingLabel(item.billing)
   return item.isDefault
-    ? `${item.name} (default)`
+    ? t('{{name}} (default)', { name: item.name })
     : `${item.name}${billingLabel}`
 }
 
@@ -428,7 +430,9 @@ export class CopilotModelPicker extends React.Component<
   }
 
   private renderNoItems = () => {
-    return <div className="copilot-model-list-empty">No models found.</div>
+    return (
+      <div className="copilot-model-list-empty">{t('No models found.')}</div>
+    )
   }
 
   private getItemAriaLabel = (item: ICopilotModelListItem) => {
@@ -459,16 +463,16 @@ export class CopilotModelPicker extends React.Component<
     )
     const buttonItem = this.getItemByValue(groups, this.props.value)
     const buttonAriaLabel = `${this.props.label}: ${
-      buttonItem === undefined ? 'None' : getCopilotModelTitle(buttonItem)
+      buttonItem === undefined ? t('None') : getCopilotModelTitle(buttonItem)
     }`
     return (
       <PopoverDropdown
         className="copilot-model-picker"
-        contentTitle="Choose a model"
+        contentTitle={t('Choose a model')}
         contentHeaderAccessory={
           this.props.onConfigureCustomProviders === undefined ? undefined : (
             <LinkButton onClick={this.onConfigureCustomProviders}>
-              Configure custom providers…
+              {t('Configure custom providers…')}
             </LinkButton>
           )
         }
@@ -493,7 +497,7 @@ export class CopilotModelPicker extends React.Component<
           onSelectionChanged={this.onSelectionChanged}
           getItemAriaLabel={this.getItemAriaLabel}
           getGroupAriaLabel={this.getGroupAriaLabel}
-          placeholderText="Filter models"
+          placeholderText={t('Filter models')}
           renderNoItems={this.renderNoItems}
         />
       </PopoverDropdown>
