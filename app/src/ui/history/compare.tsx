@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { t } from '../../lib/i18n'
 
 import { Commit, CommitOneLine, ICommitContext } from '../../models/commit'
 import {
@@ -224,9 +225,9 @@ export class CompareSidebar extends React.Component<
 
     let emptyListMessage: string | JSX.Element
     if (filteredCommitSHAs.length === 0 && isSearching) {
-      emptyListMessage = 'No matching commits'
+      emptyListMessage = t('No matching commits')
     } else if (formState.kind === HistoryTabMode.History) {
-      emptyListMessage = 'No history'
+      emptyListMessage = t('No history')
     } else {
       const currentlyComparedBranchName = formState.comparisonBranch.name
 
@@ -308,10 +309,10 @@ export class CompareSidebar extends React.Component<
     return (
       <div className="commit-search">
         <FancyTextBox
-          ariaLabel="Commit search"
+          ariaLabel={t('Commit search')}
           symbol={octicons.search}
           displayClearButton={true}
-          placeholder="Search commits by summary, description, tag, or SHA"
+          placeholder={t('Search commits by summary, description, tag, or SHA')}
           value={commitSearchText}
           onValueChanged={this.onCommitSearchTextChanged}
           onSearchCleared={this.onCommitSearchCleared}

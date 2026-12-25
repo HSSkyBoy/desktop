@@ -17,6 +17,7 @@ import { DesktopNotificationPermission } from 'desktop-notifications'
 import { NotificationCallback } from 'desktop-notifications'
 import { DesktopAliveEvent } from './stores/alive-store'
 import { CLIAction } from './cli-action'
+import { AppLanguagePreference } from './i18n/types'
 
 /**
  * Defines the simplex IPC channel names we use from the renderer
@@ -93,6 +94,7 @@ export type RequestChannels = {
   'show-installing-update': () => void
   'install-windows-cli': () => void
   'uninstall-windows-cli': () => void
+  'relaunch-app': () => void
 }
 
 /**
@@ -144,4 +146,5 @@ export type RequestResponseChannels = {
   'get-notifications-permission': () => Promise<DesktopNotificationPermission>
   'request-notifications-permission': () => Promise<boolean>
   'open-notification-settings': () => Promise<boolean>
+  'set-language-preference': (language: AppLanguagePreference) => Promise<void>
 }

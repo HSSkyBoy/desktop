@@ -8,9 +8,20 @@ import { Row } from '../lib/row'
 import { DialogContent } from '../dialog'
 import { RadioGroup } from '../lib/radio-group'
 import { Select } from '../lib/select'
+import { Button } from '../lib/button'
 import { Checkbox, CheckboxValue } from '../lib/checkbox'
 import { encodePathAsUrl } from '../../lib/path'
 import { tabSizeDefault } from '../../lib/stores/app-store'
+import {
+  type AppLanguagePreference,
+  LanguageLabels,
+  SupportedLocales,
+  getStoredLanguagePreference,
+  isAppLanguagePreference,
+  setStoredLanguagePreference,
+  t,
+} from '../../lib/i18n'
+import { relaunchApp, setLanguagePreference } from '../main-process-proxy'
 import {
   DateFormat,
   TimeFormat,
@@ -42,22 +53,27 @@ interface IAppearanceProps {
 interface IAppearanceState {
   readonly selectedTheme: ApplicationTheme | null
   readonly selectedTabSize: number
+  readonly selectedLanguage: AppLanguagePreference
 }
 
 export class Appearance extends React.Component<
   IAppearanceProps,
   IAppearanceState
 > {
+  private readonly initialLanguage: AppLanguagePreference
+
   public constructor(props: IAppearanceProps) {
     super(props)
 
     const usePropTheme =
       props.selectedTheme !== ApplicationTheme.System ||
       supportsSystemThemeChanges()
+    this.initialLanguage = getStoredLanguagePreference()
 
     this.state = {
       selectedTheme: usePropTheme ? props.selectedTheme : null,
       selectedTabSize: props.selectedTabSize,
+      selectedLanguage: this.initialLanguage,
     }
 
     if (!usePropTheme) {
@@ -204,14 +220,59 @@ export class Appearance extends React.Component<
     )
   }
 
+  private onLanguageChanged = (event: React.FormEvent<HTMLSelectElement>) => {
+    const value = event.currentTarget.value
+    if (!isAppLanguagePreference(value)) {
+      return
+    }
+    this.setState({ selectedLanguage: value })
+    setStoredLanguagePreference(value)
+    void setLanguagePreference(value)
+  }
+
+  private onRelaunchApp = () => {
+    relaunchApp()
+  }
+
+  private renderLanguage() {
+    const needsRestart = this.state.selectedLanguage !== this.initialLanguage
+    return (
+      <div className="appearance-section">
+        <h2 id="language-heading">{t('Language')}</h2>
+        <Select
+          label={t('Interface language')}
+          value={this.state.selectedLanguage}
+          onChange={this.onLanguageChanged}
+        >
+          <option value="system">{t('Follow system')}</option>
+          {SupportedLocales.map(locale => (
+            <option key={locale} value={locale}>
+              {LanguageLabels[locale]}
+            </option>
+          ))}
+        </Select>
+        {needsRestart && (
+          <Row>
+            <p className="settings-description">
+              {t('Restart GitHub Desktop to apply the language change.')}{' '}
+              <Button size="small" onClick={this.onRelaunchApp}>
+                {t('Restart Now')}
+              </Button>
+            </p>
+          </Row>
+        )}
+      </div>
+    )
+  }
+
   private renderFormatting() {
     return (
       <div className="appearance-section formatting-section">
-        <h2 id="formatting-heading">Formatting</h2>
+        <h2 id="formatting-heading">{t('Formatting')}</h2>
 
         <Row>
           <Select
-            label={__DARWIN__ ? 'Date Format' : 'Date format'}
+            label={t(__DARWIN__ ? 'Date Format' : 'Date format')}
             value={this.props.selectedDateFormat}
             onChange={this.onDateFormatChanged}
           >
@@ -223,7 +284,7 @@ export class Appearance extends React.Component<
           </Select>
 
           <Select
-            label={__DARWIN__ ? 'Time Format' : 'Time format'}
+            label={t(__DARWIN__ ? 'Time Format' : 'Time format')}
             value={this.props.selectedTimeFormat}
             onChange={this.onTimeFormatChanged}
           >
@@ -236,7 +297,7 @@ export class Appearance extends React.Component<
         </Row>
 
         <Select
-          label={__DARWIN__ ? 'Number Format' : 'Number format'}
+          label={t(__DARWIN__ ? 'Number Format' : 'Number format')}
           value={numberFormatToKey(this.props.selectedNumberFormat)}
           onChange={this.onNumberFormatChanged}
         >
@@ -252,7 +313,7 @@ export class Appearance extends React.Component<
 
         <Checkbox
           className="prefer-absolute-dates"
-          label="Prefer absolute dates over relative"
+          label={t('Prefer absolute dates over relative')}
           value={
             this.props.preferAbsoluteDates
               ? CheckboxValue.On
@@ -269,23 +330,25 @@ export class Appearance extends React.Component<
 
     return (
       <div className="appearance-section">
-        <h2 id="miscellaneous-heading">Miscellaneous</h2>
+        <h2 id="miscellaneous-heading">{t('Miscellaneous')}</h2>
 
         <Select
           value={this.state.selectedTabSize.toString()}
-          label={__DARWIN__ ? 'Diff Tab Size' : 'Diff tab size'}
+          label={t(__DARWIN__ ? 'Diff Tab Size' : 'Diff tab size')}
           onChange={this.onSelectedTabSizeChanged}
         >
           {availableTabSizes.map(n => (
             <option key={n} value={n}>
-              {n === tabSizeDefault ? `${n} (default)` : n}
+              {n === tabSizeDefault
+                ? t('{{count}} (default)', { count: n })
+                : n}
             </option>
           ))}
         </Select>
 
         <Checkbox
           className="always-show-worktree-list"
-          label="Always show worktree list"
+          label={t('Always show worktree list')}
           value={
             this.props.alwaysShowWorktreeList
               ? CheckboxValue.On
@@ -301,6 +364,7 @@ export class Appearance extends React.Component<
     return (
       <DialogContent>
         {this.renderSelectedTheme()}
+        {this.renderLanguage()}
         {this.renderFormatting()}
         {this.renderMiscellaneous()}
       </DialogContent>

@@ -301,6 +301,12 @@ export const restoreWindow = sendProxy('unmaximize-window', 0)
 /** Tell the main process to close the window */
 export const closeWindow = sendProxy('close-window', 0)
 
+/** Persist the user's selected UI language preference in userData */
+export const setLanguagePreference = invokeProxy('set-language-preference', 1)
+
+/** Relaunch the application so a new UI language takes effect */
+export const relaunchApp = sendProxy('relaunch-app', 0)
+
 /** Tell the main process to get whether the window is maximized */
 export const isWindowMaximized = invokeProxy('is-window-maximized', 0)
 

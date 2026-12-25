@@ -1,8 +1,27 @@
-import { format } from 'date-fns'
+import { format, type Locale } from 'date-fns'
+import { enUS, ja, ko, ru, zhCN, zhTW } from 'date-fns/locale'
 import {
   getDateFormatPreference,
   getTimeFormatPreference,
 } from '../models/formatting-preferences'
+import { getCurrentLocale, t } from './i18n'
+
+function getDateFnsLocale(): Locale {
+  switch (getCurrentLocale()) {
+    case 'zh-CN':
+      return zhCN
+    case 'zh-TW':
+      return zhTW
+    case 'ja':
+      return ja
+    case 'ko':
+      return ko
+    case 'ru':
+      return ru
+    case 'en':
+      return enUS
+  }
+}
 
 interface IFormatDateOptions {
   /** Whether to include the date portion. Defaults to true. */
@@ -22,7 +41,7 @@ export function formatDate(
   { date = true, time = true }: IFormatDateOptions = {}
 ): string {
   if (isNaN(value.valueOf())) {
-    return 'Invalid date'
+    return t('Invalid date')
   }
 
   let formatString: string
@@ -41,7 +60,7 @@ export function formatDate(
   }
 
   try {
-    return format(value, formatString)
+    return format(value, formatString, { locale: getDateFnsLocale() })
   } catch (e) {
     // In case the user has configured an invalid format pattern, we don't want
     // the app to crash, let's fall back to a default format and log the error

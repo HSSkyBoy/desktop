@@ -14,6 +14,7 @@ import { TabBar } from '../tab-bar'
 import { InputError } from '../lib/input-description/input-error'
 import { showOpenDialog } from '../main-process-proxy'
 import { copilotAppMarketingUrl } from '../../lib/copilot-app'
+import { t } from '../../lib/i18n'
 
 const CustomIntegrationValue = 'other'
 
@@ -452,7 +453,7 @@ export class Integrations extends React.Component<
     const copilotDiffTruncationLimitDescId =
       'copilot-diff-truncation-limit-description'
     const truncationOptions = [
-      { value: 0, label: 'Unlimited' },
+      { value: 0, label: t('Unlimited') },
       { value: 100000, label: '100k' },
       { value: 200000, label: '200k' },
       { value: 300000, label: '300k' },
@@ -468,10 +469,10 @@ export class Integrations extends React.Component<
       <div className="copilot-settings-component">
         <h2>GitHub Copilot</h2>
         <p className="git-settings-description">
-          Enhanced commit message generation options.
+          {t('Enhanced commit message generation options.')}
         </p>
         <Checkbox
-          label="Reference recent commit history"
+          label={t('Reference recent commit history')}
           value={
             this.state.copilotUseCommitHistoryStyle
               ? CheckboxValue.On
@@ -481,21 +482,24 @@ export class Integrations extends React.Component<
           ariaDescribedBy={copilotHistoryDescId}
         />
         <p id={copilotHistoryDescId} className="git-settings-description">
-          Include the 10 most recent commit messages as style examples when
-          generating commit messages.
+          {t(
+            'Include the 10 most recent commit messages as style examples when generating commit messages.'
+          )}
         </p>
         <TextBox
-          label="Custom commit style"
+          label={t('Custom commit style')}
           value={this.state.copilotCustomStyle}
           onValueChanged={this.onCopilotCustomStyleChanged}
-          placeholder="e.g. Use concise Conventional Commits style"
+          placeholder={t('e.g. Use concise Conventional Commits style')}
           ariaDescribedBy={copilotCustomStyleDescId}
         />
         <p id={copilotCustomStyleDescId} className="git-settings-description">
-          Additional style instructions applied when generating commit messages.
+          {t(
+            'Additional style instructions applied when generating commit messages.'
+          )}
         </p>
         <Select
-          label="Diff character limit"
+          label={t('Diff character limit')}
           value={this.state.copilotDiffTruncationLimit.toString()}
           onChange={this.onCopilotDiffTruncationLimitChanged}
           aria-describedby={copilotDiffTruncationLimitDescId}
@@ -510,8 +514,9 @@ export class Integrations extends React.Component<
           id={copilotDiffTruncationLimitDescId}
           className="git-settings-description"
         >
-          Maximum number of diff characters read when generating commit
-          messages. Excess content is truncated.
+          {t(
+            'Maximum number of diff characters read when generating commit messages. Excess content is truncated.'
+          )}
         </p>
       </div>
     )
@@ -557,7 +562,7 @@ export class Integrations extends React.Component<
           selectedIndex={this.state.selectedTabIndex}
           onTabClicked={this.onTabClicked}
         >
-          <span>General</span>
+          <span>{t('General')}</span>
           <span>Copilot</span>
         </TabBar>
         <div className="integrations-preferences-content">

@@ -2,6 +2,7 @@ import * as React from 'react'
 import { TooltippedContent } from './lib/tooltipped-content'
 import { formatDate } from '../lib/format-date'
 import { formatRelative } from '../lib/format-relative'
+import { t } from '../lib/i18n'
 
 interface IRelativeTimeProps {
   /**
@@ -66,7 +67,7 @@ export function getRelativeTimeInfoFromDate(
   } else if (duration < MINUTE) {
     return {
       absoluteText,
-      relativeText: 'just now',
+      relativeText: t('just now'),
       duration: MINUTE - duration,
     }
   } else if (duration < HOUR) {

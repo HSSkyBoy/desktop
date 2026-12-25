@@ -14,6 +14,7 @@ import { Loading } from '../lib/loading'
 import { RelativeTime } from '../relative-time'
 import { assertNever } from '../../lib/fatal-error'
 import { ReleaseNotesUri } from '../lib/releases'
+import { localizeGitHubDocsUrl, t, tNodes } from '../../lib/i18n'
 import { encodePathAsUrl } from '../../lib/path'
 import { isOSNoLongerSupportedByElectron } from '../../lib/get-os'
 import { AriaLiveContainer } from '../accessibility/aria-live-container'
@@ -205,11 +206,20 @@ export class About extends React.Component<IAboutProps> {
     if (isOSNoLongerSupportedByElectron()) {
       return (
         <DialogError>
-          This operating system is no longer supported. Software updates have
-          been disabled.{' '}
-          <LinkButton uri="https://docs.github.com/en/desktop/installing-and-configuring-github-desktop/overview/supported-operating-systems">
-            Supported operating systems
-          </LinkButton>
+          {tNodes(
+            'This operating system is no longer supported. Software updates have been disabled. <link>Supported operating systems</link>',
+            {
+              link: text => (
+                <LinkButton
+                  uri={localizeGitHubDocsUrl(
+                    'https://docs.github.com/en/desktop/installing-and-configuring-github-desktop/overview/supported-operating-systems'
+                  )}
+                >
+                  {text}
+                </LinkButton>
+              ),
+            }
+          )}
         </DialogError>
       )
     }
@@ -234,12 +244,15 @@ export class About extends React.Component<IAboutProps> {
 
     return (
       <div>
-        <p className="no-padding">Looking for the latest features?</p>
+        <p className="no-padding">{t('Looking for the latest features?')}</p>
         <p className="no-padding">
-          Check out the{' '}
-          <LinkButton uri="https://github.com/HSSkyBoy/desktop/releases">
-            Beta Channel
-          </LinkButton>
+          {tNodes('Check out the <link>Beta Channel</link>', {
+            link: text => (
+              <LinkButton uri="https://github.com/HSSkyBoy/desktop/releases">
+                {text}
+              </LinkButton>
+            ),
+          })}
         </p>
       </div>
     )
@@ -249,10 +262,12 @@ export class About extends React.Component<IAboutProps> {
     const name = this.props.applicationName
     const version = this.props.applicationVersion
     const releaseNotesLink = (
-      <LinkButton uri={ReleaseNotesUri}>release notes</LinkButton>
+      <LinkButton uri={ReleaseNotesUri}>{t('release notes')}</LinkButton>
     )
 
-    const versionText = __DEV__ ? `Build ${version}` : `Version ${version}`
+    const versionText = __DEV__
+      ? t('Build {{version}}', { version })
+      : t('Version {{version}}', { version })
     const titleId = 'Dialog_about'
 
     return (
@@ -272,7 +287,7 @@ export class About extends React.Component<IAboutProps> {
               height="64"
             />
           </Row>
-          <h1 id={titleId}>About {name}</h1>
+          <h1 id={titleId}>{t('About {{name}}', { name })}</h1>
           <p className="no-padding">
             <span className="selectable-text">
               {versionText} ({this.props.applicationArchitecture})
@@ -285,17 +300,17 @@ export class About extends React.Component<IAboutProps> {
           <div className="terms-and-license-container">
             <p className="no-padding terms-and-license">
               <LinkButton onClick={this.props.onShowTermsAndConditions}>
-                Terms and Conditions
+                {t('Terms and Conditions')}
               </LinkButton>
             </p>
             <p className="no-padding terms-and-license">
               <LinkButton onClick={this.props.onShowAcknowledgements}>
-                License and Open Source Notices
+                {t('License and Open Source Notices')}
               </LinkButton>
             </p>
             <p className="terms-and-license">
               <LinkButton uri="https://gh.io/copilot-for-desktop-transparency">
-                Responsible use of Copilot in GitHub Desktop
+                {t('Responsible use of Copilot in GitHub Desktop')}
               </LinkButton>
             </p>
           </div>
