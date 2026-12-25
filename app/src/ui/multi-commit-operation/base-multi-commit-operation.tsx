@@ -20,6 +20,7 @@ import { Account } from '../../models/account'
 import { IAPIRepoRuleset } from '../../lib/api'
 import { Emoji } from '../../lib/emoji'
 import { IConflictResolutionModelDisplay } from '../../lib/copilot/conflict-resolution-model'
+import { t } from '../../lib/i18n'
 
 export interface IMultiCommitOperationProps {
   readonly repository: Repository
@@ -259,11 +260,11 @@ export abstract class BaseMultiCommitOperation extends React.Component<IMultiCom
         const { userHasResolvedConflicts, operationDetail } = state
         const { manualResolutions, ourBranch, theirBranch } = step.conflictState
 
-        const operation = __DARWIN__
-          ? operationDetail.kind
-          : operationDetail.kind.toLowerCase()
-        const submit = `Continue ${operation}`
-        const abort = `Abort ${operation}`
+        const opLabel = __DARWIN__
+          ? t(operationDetail.kind)
+          : t(operationDetail.kind.toLowerCase())
+        const submit = t('Continue {{operation}}', { operation: opLabel })
+        const abort = t('Abort {{operation}}', { operation: opLabel })
 
         return (
           <ConflictsDialog
@@ -279,7 +280,9 @@ export abstract class BaseMultiCommitOperation extends React.Component<IMultiCom
             ourBranch={ourBranch}
             theirBranch={theirBranch}
             manualResolutions={manualResolutions}
-            headerTitle={`Resolve conflicts before ${operationDetail.kind}`}
+            headerTitle={t('Resolve conflicts before {{operation}}', {
+              operation: t(operationDetail.kind),
+            })}
             submitButton={submit}
             abortButton={abort}
             onSubmit={this.onContinueAfterConflicts}

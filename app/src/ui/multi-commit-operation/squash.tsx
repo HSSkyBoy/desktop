@@ -1,8 +1,9 @@
 import { MultiCommitOperationKind } from '../../models/multi-commit-operation'
 import { BaseRebase } from './base-rebase'
+import { t } from '../../lib/i18n'
 
 export abstract class Squash extends BaseRebase {
-  protected conflictDialogOperationPrefix = 'squashing commits on'
+  protected conflictDialogOperationPrefix = t('squashing commits on')
   protected rebaseKind = MultiCommitOperationKind.Squash
 
   protected onBeginOperation = () => {

@@ -15,6 +15,7 @@ import {
 import { ClickSource } from '../../lib/list'
 import { getDefaultAriaLabelForBranch } from '../../branches/branch-renderer'
 import { Repository } from '../../../models/repository'
+import { t, tNodes } from '../../../lib/i18n'
 
 interface IChooseTargetBranchDialogProps {
   readonly repository: Repository
@@ -150,23 +151,32 @@ export class ChooseTargetBranchDialog extends React.Component<
     const { selectedBranch, isCreateBranchState } = this.state
 
     if (isCreateBranchState) {
-      return __DARWIN__
-        ? 'Cherry-pick to New Branch'
-        : 'Cherry-pick to new branch'
+      return t(
+        __DARWIN__ ? 'Cherry-pick to New Branch' : 'Cherry-pick to new branch'
+      )
     }
 
-    const pluralize = this.props.commitCount > 1 ? 'commits' : 'commit'
-    const okButtonText = `Cherry-pick ${this.props.commitCount} ${pluralize}`
-
+    const count = this.props.commitCount
     if (selectedBranch !== null) {
       return (
         <>
-          {okButtonText} to <strong>{selectedBranch.name}</strong>…
+          {tNodes(
+            count > 1
+              ? 'Cherry-pick {{count}} commits to <strong>{{branch}}</strong>…'
+              : 'Cherry-pick {{count}} commit to <strong>{{branch}}</strong>…',
+            { strong: text => <strong>{text}</strong> },
+            { count, branch: selectedBranch.name }
+          )}
         </>
       )
     }
 
-    return okButtonText
+    return t(
+      count > 1
+        ? 'Cherry-pick {{count}} commits'
+        : 'Cherry-pick {{count}} commit',
+      { count }
+    )
   }
 
   private onFilterListResultsChanged = (resultCount: number) => {
@@ -180,10 +190,10 @@ export class ChooseTargetBranchDialog extends React.Component<
 
   public render() {
     const tooltip = this.selectedBranchIsCurrentBranch()
-      ? 'You are not able to cherry-pick from and to the same branch'
+      ? t('You are not able to cherry-pick from and to the same branch')
       : undefined
 
-    const pluralize = this.props.commitCount > 1 ? 'commits' : 'commit'
+    const count = this.props.commitCount
     return (
       <Dialog
         id="cherry-pick"
@@ -191,7 +201,12 @@ export class ChooseTargetBranchDialog extends React.Component<
         onSubmit={this.onSubmit}
         title={
           <strong>
-            Cherry-pick {this.props.commitCount} {pluralize} to a branch
+            {t(
+              count > 1
+                ? 'Cherry-pick {{count}} commits to a branch'
+                : 'Cherry-pick {{count}} commit to a branch',
+              { count }
+            )}
           </strong>
         }
       >

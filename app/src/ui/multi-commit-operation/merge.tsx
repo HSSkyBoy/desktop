@@ -9,6 +9,7 @@ import {
 } from '../../models/multi-commit-operation'
 import { BaseMultiCommitOperation } from './base-multi-commit-operation'
 import { MergeChooseBranchDialog } from './choose-branch/merge-choose-branch-dialog'
+import { t } from '../../lib/i18n'
 
 export abstract class Merge extends BaseMultiCommitOperation {
   protected onContinueAfterConflicts = async (): Promise<void> => {
@@ -91,7 +92,7 @@ export abstract class Merge extends BaseMultiCommitOperation {
         'anyConflictsLeftOnMergeConflictsDialogDismissalCount'
       )
     }
-    this.onInvokeConflictsDialogDismissed('merge into')
+    this.onInvokeConflictsDialogDismissed(t('merge into'))
   }
 
   protected renderChooseBranch = (): JSX.Element | null => {

@@ -10,6 +10,7 @@ import {
   canStartOperation,
 } from './base-choose-branch-dialog'
 import { truncateWithEllipsis } from '../../../lib/truncate-with-ellipsis'
+import { t, tNodes } from '../../../lib/i18n'
 
 interface IRebaseChooseBranchDialogState {
   readonly rebasePreview: RebasePreview | null
@@ -95,9 +96,9 @@ export class RebaseChooseBranchDialog extends React.Component<
         : false
 
     return selectedBranchIsCurrentBranch
-      ? 'You are not able to rebase this branch onto itself.'
+      ? t('You are not able to rebase this branch onto itself.')
       : !currentBranchIsBehindSelectedBranch
-      ? 'The current branch is already up to date with the selected branch.'
+      ? t('The current branch is already up to date with the selected branch.')
       : undefined
   }
 
@@ -108,7 +109,11 @@ export class RebaseChooseBranchDialog extends React.Component<
     )
     return (
       <>
-        Rebase <strong>{truncatedName}</strong>
+        {tNodes(
+          'Rebase <strong>{{branch}}</strong>',
+          { strong: text => <strong>{text}</strong> },
+          { branch: truncatedName }
+        )}
       </>
     )
   }
@@ -148,11 +153,13 @@ export class RebaseChooseBranchDialog extends React.Component<
   }
 
   private renderLoadingRebaseMessage() {
-    return <>Checking for ability to rebase automatically…</>
+    return <>{t('Checking for ability to rebase automatically…')}</>
   }
 
   private renderInvalidRebaseMessage() {
-    return <>Unable to start rebase. Check you have chosen a valid branch.</>
+    return (
+      <>{t('Unable to start rebase. Check you have chosen a valid branch.')}</>
+    )
   }
 
   private renderCleanRebaseMessage(
@@ -163,27 +170,50 @@ export class RebaseChooseBranchDialog extends React.Component<
   ) {
     // The current branch is behind the base branch
     if (commitsBehindCount > 0 && commitsAheadCount <= 0) {
-      const pluralized = commitsBehindCount === 1 ? 'commit' : 'commits'
+      const key =
+        commitsBehindCount === 1
+          ? 'This will fast-forward <current>{{current}}</current> by <count>{{count}} commit</count> to match <base>{{base}}</base>'
+          : 'This will fast-forward <current>{{current}}</current> by <count>{{count}} commits</count> to match <base>{{base}}</base>'
       return (
         <>
-          This will fast-forward <strong>{currentBranch.name}</strong> by
-          <strong>{` ${commitsBehindCount} ${pluralized}`}</strong>
-          {` to match `}
-          <strong>{baseBranch.name}</strong>
+          {tNodes(
+            key,
+            {
+              current: text => <strong>{text}</strong>,
+              count: text => <strong>{text}</strong>,
+              base: text => <strong>{text}</strong>,
+            },
+            {
+              current: currentBranch.name,
+              count: commitsBehindCount,
+              base: baseBranch.name,
+            }
+          )}
         </>
       )
     }
 
     // The current branch is behind and ahead of the base branch
     if (commitsBehindCount > 0 && commitsAheadCount > 0) {
-      const pluralized = commitsAheadCount === 1 ? 'commit' : 'commits'
+      const key =
+        commitsAheadCount === 1
+          ? 'This will update <current>{{current}}</current> by applying its <count>{{count}} commit</count> on top of <base>{{base}}</base>'
+          : 'This will update <current>{{current}}</current> by applying its <count>{{count}} commits</count> on top of <base>{{base}}</base>'
       return (
         <>
-          This will update <strong>{currentBranch.name}</strong>
-          {` by applying its `}
-          <strong>{` ${commitsAheadCount} ${pluralized}`}</strong>
-          {` on top of `}
-          <strong>{baseBranch.name}</strong>
+          {tNodes(
+            key,
+            {
+              current: text => <strong>{text}</strong>,
+              count: text => <strong>{text}</strong>,
+              base: text => <strong>{text}</strong>,
+            },
+            {
+              current: currentBranch.name,
+              count: commitsAheadCount,
+              base: baseBranch.name,
+            }
+          )}
         </>
       )
     }
@@ -192,9 +222,14 @@ export class RebaseChooseBranchDialog extends React.Component<
     // Condition: commitsBehindCount <= 0 && commitsAheadCount >= 0
     return (
       <>
-        <strong>{currentBranch.name}</strong>
-        {` `}
-        is already up to date with <strong>{baseBranch.name}</strong>
+        {tNodes(
+          '<current>{{current}}</current> is already up to date with <target>{{target}}</target>',
+          {
+            current: text => <strong>{text}</strong>,
+            target: text => <strong>{text}</strong>,
+          },
+          { current: currentBranch.name, target: baseBranch.name }
+        )}
       </>
     )
   }

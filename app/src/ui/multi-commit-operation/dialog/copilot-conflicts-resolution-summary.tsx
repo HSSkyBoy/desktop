@@ -14,6 +14,7 @@ import { LinkButton } from '../../lib/link-button'
 import { Ref } from '../../lib/ref'
 import { Octicon } from '../../octicons'
 import * as octicons from '../../octicons/octicons.generated'
+import { t, tNodes } from '../../../lib/i18n'
 
 interface ICopilotConflictsResolutionSummaryProps {
   readonly summary: ICopilotResolutionSummary
@@ -37,31 +38,60 @@ function getOperationPhrase(
     case MultiCommitOperationKind.Merge:
       return (
         <span>
-          Merging <Ref>{theirLabel}</Ref> into <Ref>{ourLabel}</Ref>
+          {tNodes(
+            'Merging <their>{{their}}</their> into <our>{{our}}</our>',
+            {
+              their: text => <Ref>{text}</Ref>,
+              our: text => <Ref>{text}</Ref>,
+            },
+            { their: theirLabel, our: ourLabel }
+          )}
         </span>
       )
     case MultiCommitOperationKind.Rebase:
       return (
         <span>
-          Rebasing <Ref>{ourLabel}</Ref> onto <Ref>{theirLabel}</Ref>
+          {tNodes(
+            'Rebasing <our>{{our}}</our> onto <their>{{their}}</their>',
+            {
+              our: text => <Ref>{text}</Ref>,
+              their: text => <Ref>{text}</Ref>,
+            },
+            { our: ourLabel, their: theirLabel }
+          )}
         </span>
       )
     case MultiCommitOperationKind.CherryPick:
       return (
         <span>
-          Cherry-picking from <Ref>{theirLabel}</Ref> into <Ref>{ourLabel}</Ref>
+          {tNodes(
+            'Cherry-picking from <their>{{their}}</their> into <our>{{our}}</our>',
+            {
+              their: text => <Ref>{text}</Ref>,
+              our: text => <Ref>{text}</Ref>,
+            },
+            { their: theirLabel, our: ourLabel }
+          )}
         </span>
       )
     case MultiCommitOperationKind.Squash:
       return (
         <span>
-          Squashing into <Ref>{ourLabel}</Ref>
+          {tNodes(
+            'Squashing into <our>{{our}}</our>',
+            { our: text => <Ref>{text}</Ref> },
+            { our: ourLabel }
+          )}
         </span>
       )
     case MultiCommitOperationKind.Reorder:
       return (
         <span>
-          Reordering <Ref>{ourLabel}</Ref>
+          {tNodes(
+            'Reordering <our>{{our}}</our>',
+            { our: text => <Ref>{text}</Ref> },
+            { our: ourLabel }
+          )}
         </span>
       )
     default:
@@ -124,7 +154,7 @@ export class CopilotConflictsResolutionSummary extends React.Component<ICopilotC
             className="copilot-conflicts-summary-copilot-icon"
           />
           <span className="copilot-conflicts-summary-theme-label">
-            Resolution summary
+            {t('Resolution summary')}
           </span>
         </h2>
         <div className="copilot-conflicts-summary-body">
@@ -150,7 +180,7 @@ export class CopilotConflictsResolutionSummary extends React.Component<ICopilotC
           repository={this.props.gitHubRepository ?? undefined}
           onMarkdownLinkClicked={this.props.onMarkdownLinkClicked}
           underlineLinks={true}
-          title="Copilot conflict resolution summary"
+          title={t('Copilot conflict resolution summary')}
           customCSS={summaryMarkdownCSS}
         />
       </div>
@@ -165,7 +195,9 @@ export class CopilotConflictsResolutionSummary extends React.Component<ICopilotC
 
     return (
       <div className="copilot-conflicts-summary-references">
-        <h3 className="copilot-conflicts-summary-references-title">Context</h3>
+        <h3 className="copilot-conflicts-summary-references-title">
+          {t('Context')}
+        </h3>
         <ul className="copilot-conflicts-summary-reference-list">
           {references.map((ref, i) => (
             <li
@@ -252,13 +284,13 @@ function renderReference(
           <span className="copilot-conflicts-summary-reference-commit-ref">
             <span className="ref selectable">{ref.commit.shortSha}</span>
             <CopyButton
-              ariaLabel="Copy the full SHA"
+              ariaLabel={t('Copy the full SHA')}
               copyContent={ref.commit.sha}
             />
           </span>
           {!ref.commit.isOnRemote && (
             <span className="copilot-conflicts-summary-reference-tag">
-              local only
+              {t('local only')}
             </span>
           )}
         </>

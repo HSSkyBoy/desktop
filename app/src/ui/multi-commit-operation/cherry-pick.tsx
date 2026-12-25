@@ -8,6 +8,7 @@ import {
 import { ChooseTargetBranchDialog } from './choose-branch/choose-target-branch'
 import { CreateBranch } from '../create-branch'
 import { BaseMultiCommitOperation } from './base-multi-commit-operation'
+import { t } from '../../lib/i18n'
 
 export abstract class CherryPick extends BaseMultiCommitOperation {
   protected onContinueAfterConflicts = async (): Promise<void> => {
@@ -62,7 +63,7 @@ export abstract class CherryPick extends BaseMultiCommitOperation {
   }
 
   protected onConflictsDialogDismissed = () => {
-    this.onInvokeConflictsDialogDismissed('cherry-picking onto')
+    this.onInvokeConflictsDialogDismissed(t('cherry-picking onto'))
   }
 
   protected renderChooseBranch = (): JSX.Element | null => {
@@ -121,13 +122,15 @@ export abstract class CherryPick extends BaseMultiCommitOperation {
       targetBranchName,
     } = step
 
-    const okButtonText = __DARWIN__
-      ? 'Create Branch and Cherry-pick'
-      : 'Create branch and cherry-pick'
+    const okButtonText = t(
+      __DARWIN__
+        ? 'Create Branch and Cherry-pick'
+        : 'Create branch and cherry-pick'
+    )
 
-    const headerText = __DARWIN__
-      ? 'Cherry-pick to New Branch'
-      : 'Cherry-pick to new branch'
+    const headerText = t(
+      __DARWIN__ ? 'Cherry-pick to New Branch' : 'Cherry-pick to new branch'
+    )
 
     return (
       <CreateBranch
