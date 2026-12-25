@@ -161,7 +161,12 @@ export function localizeGitHubDocsUrl(url: string): string {
  * Translate a string using English source text as the key.
  */
 export function t(key: string, options?: TOptions): string {
-  return i18next.t(key, options)
+  return String(
+    i18next.t(key, {
+      defaultValue: key,
+      ...options,
+    })
+  )
 }
 
 /**
