@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { t, tNodes } from '../../lib/i18n'
 import * as Path from 'path'
 
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
@@ -45,12 +46,8 @@ export class DeleteWorktreeDialog extends React.Component<
     const name = Path.basename(this.props.worktreePath)
 
     const title = isMissing
-      ? __DARWIN__
-        ? 'Remove Missing Worktree'
-        : 'Remove missing worktree'
-      : __DARWIN__
-      ? 'Delete Worktree'
-      : 'Delete worktree'
+      ? t(__DARWIN__ ? 'Remove Missing Worktree' : 'Remove missing worktree')
+      : t(__DARWIN__ ? 'Delete Worktree' : 'Delete worktree')
 
     return (
       <Dialog
@@ -66,20 +63,21 @@ export class DeleteWorktreeDialog extends React.Component<
       >
         <DialogContent>
           <p id="delete-worktree-confirmation">
-            {isMissing ? (
-              <>
-                The folder for the worktree <Ref>{name}</Ref> no longer exists.
-                Remove it from this repository?
-              </>
-            ) : (
-              <>
-                Are you sure you want to delete the worktree <Ref>{name}</Ref>?
-              </>
-            )}
+            {isMissing
+              ? tNodes(
+                  'The folder for the worktree <ref>{{name}}</ref> no longer exists. Remove it from this repository?',
+                  { ref: text => <Ref>{text}</Ref> },
+                  { name }
+                )
+              : tNodes(
+                  'Are you sure you want to delete the worktree <ref>{{name}}</ref>?',
+                  { ref: text => <Ref>{text}</Ref> },
+                  { name }
+                )}
           </p>
           {!isMissing && (
             <Checkbox
-              label="Do not show this message again"
+              label={t('Do not show this message again')}
               value={
                 this.state.confirmWorktreeRemoval
                   ? CheckboxValue.Off
@@ -92,7 +90,7 @@ export class DeleteWorktreeDialog extends React.Component<
         <DialogFooter>
           <OkCancelButtonGroup
             destructive={true}
-            okButtonText={isMissing ? 'Remove' : 'Delete'}
+            okButtonText={isMissing ? t('Remove') : t('Delete')}
           />
         </DialogFooter>
       </Dialog>

@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { localizeGitHubDocsUrl, t, tNodes } from '../../lib/i18n'
 import {
   encodeModelKey,
   parseModelKey,
@@ -98,37 +99,52 @@ export class CopilotUserSettings extends React.Component<ICopilotUserSettingsPro
     const { copilotModels, byokProviders } = this.props
 
     if (copilotModels === null) {
-      return <p>Loading available models…</p>
+      return <p>{t('Loading available models…')}</p>
     }
 
     if (!hasCopilotModelPickerItems(copilotModels, byokProviders)) {
-      return <p>No Copilot models available.</p>
+      return <p>{t('No Copilot models available.')}</p>
     }
 
     return (
       <>
         <Row className="copilot-feature-hint">
           <p>
-            Tailor how Copilot behaves by using{' '}
-            <LinkButton uri="https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions">
-              custom instructions
-            </LinkButton>
-            .
+            {tNodes(
+              'Tailor how Copilot behaves by using <link>custom instructions</link>.',
+              {
+                link: text => (
+                  <LinkButton
+                    uri={localizeGitHubDocsUrl(
+                      'https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions'
+                    )}
+                  >
+                    {text}
+                  </LinkButton>
+                ),
+              }
+            )}
           </p>
         </Row>
         <div className="copilot-section">
           {this.renderFeatureModelPicker(
             copilotModels,
             'commit-message-generation',
-            __DARWIN__
-              ? 'Commit Message Generation'
-              : 'Commit message generation',
+            t(
+              __DARWIN__
+                ? 'Commit Message Generation'
+                : 'Commit message generation'
+            ),
             this.onCommitMessageModelChanged,
             350
           )}
           <p className="settings-description">
-            <LinkButton uri="https://docs.github.com/en/desktop/making-changes-in-a-branch/committing-and-reviewing-changes-to-your-project-in-github-desktop#write-a-commit-message-and-push-your-changes">
-              Learn more about generating commit messages.
+            <LinkButton
+              uri={localizeGitHubDocsUrl(
+                'https://docs.github.com/en/desktop/making-changes-in-a-branch/committing-and-reviewing-changes-to-your-project-in-github-desktop#write-a-commit-message-and-push-your-changes'
+              )}
+            >
+              {t('Learn more about generating commit messages.')}
             </LinkButton>
           </p>
         </div>
@@ -137,7 +153,7 @@ export class CopilotUserSettings extends React.Component<ICopilotUserSettingsPro
             {this.renderFeatureModelPicker(
               copilotModels,
               'assisted-commit',
-              __DARWIN__ ? 'Assisted Commits' : 'Assisted commits',
+              t(__DARWIN__ ? 'Assisted Commits' : 'Assisted commits'),
               this.onAssistedCommitModelChanged,
               280
             )}
@@ -147,19 +163,19 @@ export class CopilotUserSettings extends React.Component<ICopilotUserSettingsPro
           {this.renderFeatureModelPicker(
             copilotModels,
             'conflict-resolution',
-            __DARWIN__ ? 'Conflict Resolution' : 'Conflict resolution',
+            t(__DARWIN__ ? 'Conflict Resolution' : 'Conflict resolution'),
             this.onConflictResolutionModelChanged,
             280
           )}
           <p className="settings-description">
-            Model changes apply to future conflict resolutions.
+            {t('Model changes apply to future conflict resolutions.')}
           </p>
           <Checkbox
-            label={
+            label={t(
               __DARWIN__
                 ? 'Always Use Copilot When Conflicts Are Detected'
                 : 'Always use Copilot when conflicts are detected'
-            }
+            )}
             value={
               this.props.alwaysUseCopilotForConflictResolution
                 ? CheckboxValue.On

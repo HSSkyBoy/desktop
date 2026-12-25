@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { tNodes } from '../../lib/i18n'
 import { copilotAppMarketingUrl } from '../../lib/copilot-app'
 import { Dialog, DialogContent, DefaultDialogFooter } from '../dialog'
 import { LinkButton } from '../lib/link-button'
@@ -25,19 +26,26 @@ export class CopilotAppNotFoundDialog extends React.Component<ICopilotAppNotFoun
       >
         <DialogContent>
           <p>
-            Couldn't find the GitHub Copilot App on your machine. Experience
-            agent-driven development built natively on GitHub by{' '}
-            <LinkButton uri={copilotAppMarketingUrl}>
-              downloading GitHub Copilot
-            </LinkButton>
-            .
+            {tNodes(
+              "Couldn't find the GitHub Copilot App on your machine. Experience agent-driven development built natively on GitHub by <link>downloading GitHub Copilot</link>.",
+              {
+                link: text => (
+                  <LinkButton uri={copilotAppMarketingUrl}>{text}</LinkButton>
+                ),
+              }
+            )}
           </p>
           <p>
-            Already installed it? Let us know where in{' '}
-            <LinkButton onClick={this.onShowPreferences}>
-              Preferences
-            </LinkButton>
-            .
+            {tNodes(
+              'Already installed it? Let us know where in <link>Preferences</link>.',
+              {
+                link: text => (
+                  <LinkButton onClick={this.onShowPreferences}>
+                    {text}
+                  </LinkButton>
+                ),
+              }
+            )}
           </p>
         </DialogContent>
         <DefaultDialogFooter />
