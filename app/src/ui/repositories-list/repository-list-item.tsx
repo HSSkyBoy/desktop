@@ -12,6 +12,7 @@ import { createObservableRef } from '../lib/observable-ref'
 import { Tooltip } from '../lib/tooltip'
 import { enableAccessibleListToolTips } from '../../lib/feature-flag'
 import { TooltippedContent } from '../lib/tooltipped-content'
+import { t } from '../../lib/i18n'
 
 interface IRepositoryListItemProps {
   readonly repository: Repositoryish
@@ -136,11 +137,23 @@ const renderAheadBehindIndicator = (aheadBehind: IAheadBehind) => {
   }
 
   const aheadBehindTooltip =
-    'The currently checked out branch is' +
-    (behind ? ` ${commitGrammar(behind)} behind ` : '') +
-    (behind && ahead ? 'and' : '') +
-    (ahead ? ` ${commitGrammar(ahead)} ahead of ` : '') +
-    'its tracked branch.'
+    behind > 0 && ahead > 0
+      ? t(
+          'The currently checked out branch is {{behind}} behind and {{ahead}} ahead of its tracked branch.',
+          {
+            behind: commitGrammar(behind),
+            ahead: commitGrammar(ahead),
+          }
+        )
+      : behind > 0
+      ? t(
+          'The currently checked out branch is {{behind}} behind its tracked branch.',
+          { behind: commitGrammar(behind) }
+        )
+      : t(
+          'The currently checked out branch is {{ahead}} ahead of its tracked branch.',
+          { ahead: commitGrammar(ahead) }
+        )
 
   return (
     <TooltippedContent
@@ -159,7 +172,7 @@ const renderChangesIndicator = () => {
   return (
     <TooltippedContent
       className="change-indicator-wrapper"
-      tooltip="There are uncommitted changes in this repository"
+      tooltip={t('There are uncommitted changes in this repository')}
       disabled={enableAccessibleListToolTips()}
     >
       <Octicon symbol={octicons.dotFill} />
@@ -168,4 +181,6 @@ const renderChangesIndicator = () => {
 }
 
 export const commitGrammar = (commitNum: number) =>
-  `${commitNum} commit${commitNum > 1 ? 's' : ''}` // english is hard
+  commitNum === 1
+    ? t('{{count}} commit', { count: commitNum })
+    : t('{{count}} commits', { count: commitNum })

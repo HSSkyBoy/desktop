@@ -60,6 +60,7 @@ import {
   writeLanguagePreferenceSync,
 } from './language-preference'
 import { AppLanguagePreference } from '../lib/i18n/types'
+import { t } from '../lib/i18n'
 
 app.setAppLogsPath()
 enableSourceMaps()
@@ -664,11 +665,12 @@ app.on('ready', () => {
     const window = BrowserWindow.fromWebContents(event.sender)
     const options: Electron.MessageBoxOptions = {
       type: 'warning',
-      title: 'Reveal Repository in Finder?',
-      message: 'This repository might be an application.',
-      detail:
-        'Opening it directly could run software. You can reveal and select it in Finder without opening it.',
-      buttons: ['Reveal in Finder', 'Cancel'],
+      title: t('Reveal Repository in Finder?'),
+      message: t('This repository might be an application.'),
+      detail: t(
+        'Opening it directly could run software. You can reveal and select it in Finder without opening it.'
+      ),
+      buttons: [t('Reveal in Finder'), t('Cancel')],
       defaultId: 1,
       cancelId: 1,
       noLink: true,

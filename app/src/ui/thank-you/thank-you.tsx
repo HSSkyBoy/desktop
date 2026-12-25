@@ -5,6 +5,7 @@ import { Dialog, DialogContent } from '../dialog'
 import { RichText } from '../lib/rich-text'
 import Confetti from 'react-confetti'
 import { Emoji } from '../../lib/emoji'
+import { t } from '../../lib/i18n'
 
 interface IThankYouProps {
   readonly onDismissed: () => void
@@ -87,27 +88,27 @@ export class ThankYou extends React.Component<IThankYouProps, IThankYouState> {
   }
 
   public render() {
-    const version =
-      this.props.latestVersion !== null ? ` ${this.props.latestVersion}` : ''
-    const thankYouNote = (
-      <>
-        Thanks so much for all your hard work on GitHub Desktop{version}. We're
-        so grateful for your willingness to contribute and make the app better
-        for everyone!
-      </>
-    )
+    const thankYouNote =
+      this.props.latestVersion !== null
+        ? t(
+            "Thanks so much for all your hard work on GitHub Desktop {{version}}. We're so grateful for your willingness to contribute and make the app better for everyone!",
+            { version: this.props.latestVersion }
+          )
+        : t(
+            "Thanks so much for all your hard work on GitHub Desktop. We're so grateful for your willingness to contribute and make the app better for everyone!"
+          )
 
     return (
       <Dialog
         id="thank-you-notes"
         onDismissed={this.props.onDismissed}
-        title={`Thank you ${this.props.friendlyName}! 🎉`}
+        title={t('Thank you {{name}}! 🎉', { name: this.props.friendlyName })}
         onDialogRef={this.onDialogRef}
       >
         <DialogContent>
           <div className="container">
             <div className="thank-you-note">{thankYouNote}</div>
-            <div className="contributions-heading">You contributed:</div>
+            <div className="contributions-heading">{t('You contributed:')}</div>
             <div className="contributions">
               {this.renderList(this.props.userContributions)}
             </div>

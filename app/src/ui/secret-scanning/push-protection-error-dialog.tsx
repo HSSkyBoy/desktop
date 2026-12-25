@@ -6,6 +6,7 @@ import { PushProtectionErrorLocation } from './push-protection-error-location'
 import { IAPICreatePushProtectionBypassResponse } from '../../lib/api'
 import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
+import { t, tNodes } from '../../lib/i18n'
 
 /** Represents the location of a detected secret detected on push  */
 export interface ISecretLocation {
@@ -70,8 +71,8 @@ export class PushProtectionErrorDialog extends React.Component<
       <Dialog
         title={
           __DARWIN__
-            ? 'Push Blocked: Secret Detected'
-            : 'Push blocked: secret detected'
+            ? t('Push Blocked: Secret Detected')
+            : t('Push blocked: secret detected')
         }
         onDismissed={this.props.onDismissed}
         onSubmit={this.props.onDismissed}
@@ -83,27 +84,41 @@ export class PushProtectionErrorDialog extends React.Component<
         <DialogContent>
           <div id="push-protection-error-dialog-description">
             <p>
-              <LinkButton uri="https://docs.github.com/code-security/secret-scanning/protecting-pushes-with-secret-scanning">
-                Secret Scanning
-              </LinkButton>{' '}
-              found secret(s) in the commit(s) you attempted to push.{' '}
+              {tNodes(
+                '<link>Secret Scanning</link> found secret(s) in the commit(s) you attempted to push.',
+                {
+                  link: text => (
+                    <LinkButton uri="https://docs.github.com/code-security/secret-scanning/protecting-pushes-with-secret-scanning">
+                      {text}
+                    </LinkButton>
+                  ),
+                }
+              )}
             </p>
             <p>
-              Allowing secrets risks exposure. Consider{' '}
-              <LinkButton
-                onClick={this.props.onRemediationInstructionsLinkClick}
-                uri="https://docs.github.com/code-security/secret-scanning/working-with-secret-scanning-and-push-protection/working-with-push-protection-in-the-github-ui#resolving-a-blocked-commit"
-              >
-                removing the secret from your commit and commit history.
-              </LinkButton>
+              {tNodes(
+                'Allowing secrets risks exposure. Consider <link>removing the secret from your commit and commit history.</link>',
+                {
+                  link: text => (
+                    <LinkButton
+                      onClick={this.props.onRemediationInstructionsLinkClick}
+                      uri="https://docs.github.com/code-security/secret-scanning/working-with-secret-scanning-and-push-protection/working-with-push-protection-in-the-github-ui#resolving-a-blocked-commit"
+                    >
+                      {text}
+                    </LinkButton>
+                  ),
+                }
+              )}
             </p>
-            Exposing this secret can allow someone to:
+            {t('Exposing this secret can allow someone to:')}
             <ul>
-              <li>Verify the identity of the secret(s)</li>
-              <li>Know which resources the secret(s) can access</li>
-              <li>Act on behalf of the secret's owner</li>
+              <li>{t('Verify the identity of the secret(s)')}</li>
+              <li>{t('Know which resources the secret(s) can access')}</li>
+              <li>{t("Act on behalf of the secret's owner")}</li>
               <li>
-                Push the secret(s) to this repository without being blocked
+                {t(
+                  'Push the secret(s) to this repository without being blocked'
+                )}
               </li>
             </ul>
             {this.renderSecrets()}
@@ -138,14 +153,17 @@ export class PushProtectionErrorDialog extends React.Component<
   }
 
   private renderBypassButton = (secret: ISecretScanResult) => {
+    const ariaLabel = t('Bypass {{description}}', {
+      description: secret.description,
+    })
     if (secret.requiresApproval) {
       return (
         <LinkButton
-          ariaLabel={`Bypass ${secret.description}`}
+          ariaLabel={ariaLabel}
           uri={secret.bypassURL}
           onClick={this.props.onDelegatedBypassLinkClick}
         >
-          Bypass
+          {t('Bypass')}
         </LinkButton>
       )
     }
@@ -153,18 +171,15 @@ export class PushProtectionErrorDialog extends React.Component<
     if (this.state.secretsBypassed.get(secret.id)) {
       return (
         <span className="bypass-success">
-          Bypassed{' '}
+          {t('Bypassed')}{' '}
           <Octicon symbol={octicons.check} className="bypass-success" />{' '}
         </span>
       )
     }
 
     return (
-      <LinkButton
-        ariaLabel={`Bypass ${secret.description}`}
-        onClick={this.bypassSecret(secret)}
-      >
-        Bypass
+      <LinkButton ariaLabel={ariaLabel} onClick={this.bypassSecret(secret)}>
+        {t('Bypass')}
       </LinkButton>
     )
   }
@@ -180,7 +195,7 @@ export class PushProtectionErrorDialog extends React.Component<
       </li>
     ))
     return (
-      <ul aria-label="Secrets" className="secret-list">
+      <ul aria-label={t('Secrets')} className="secret-list">
         {listItems}
       </ul>
     )

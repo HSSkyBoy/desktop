@@ -7,6 +7,7 @@ import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
 import { Ref } from '../lib/ref'
 import { LinkButton } from '../lib/link-button'
 import { PasswordTextBox } from '../lib/password-text-box'
+import { t, tNodes } from '../../lib/i18n'
 
 interface IGenericGitAuthenticationProps {
   /** The remote url with which the user tried to authenticate. */
@@ -46,7 +47,9 @@ export class GenericGitAuthentication extends React.Component<
     return (
       <Dialog
         id="generic-git-auth"
-        title={__DARWIN__ ? `Authentication Failed` : `Authentication failed`}
+        title={
+          __DARWIN__ ? t('Authentication Failed') : t('Authentication failed')
+        }
         onDismissed={this.props.onDismiss}
         onSubmit={this.save}
         role="alertdialog"
@@ -54,22 +57,26 @@ export class GenericGitAuthentication extends React.Component<
       >
         <DialogContent>
           <p id="generic-git-auth-error">
-            We were unable to authenticate with{' '}
-            <Ref>{this.props.remoteUrl}</Ref>. Please enter{' '}
-            {this.props.username ? (
-              <>
-                the password for the user <Ref>{this.props.username}</Ref>
-              </>
-            ) : (
-              'your username and password'
-            )}{' '}
-            to try again.
+            {this.props.username
+              ? tNodes(
+                  'We were unable to authenticate with <url>{{url}}</url>. Please enter the password for the user <user>{{user}}</user> to try again.',
+                  {
+                    url: text => <Ref>{text}</Ref>,
+                    user: text => <Ref>{text}</Ref>,
+                  },
+                  { url: this.props.remoteUrl, user: this.props.username }
+                )
+              : tNodes(
+                  'We were unable to authenticate with <url>{{url}}</url>. Please enter your username and password to try again.',
+                  { url: text => <Ref>{text}</Ref> },
+                  { url: this.props.remoteUrl }
+                )}
           </p>
 
           {this.props.username === undefined && (
             <Row>
               <TextBox
-                label="Username"
+                label={t('Username')}
                 autoFocus={true}
                 value={this.state.username}
                 onValueChanged={this.onUsernameChange}
@@ -79,7 +86,7 @@ export class GenericGitAuthentication extends React.Component<
 
           <Row>
             <PasswordTextBox
-              label="Password"
+              label={t('Password')}
               value={this.state.password}
               onValueChanged={this.onPasswordChange}
               ariaDescribedBy="generic-git-auth-password-description"
@@ -88,13 +95,16 @@ export class GenericGitAuthentication extends React.Component<
 
           <Row>
             <div id="generic-git-auth-password-description">
-              Depending on your repository's hosting service, you might need to
-              use a Personal Access Token (PAT) as your password. Learn more
-              about creating a PAT in our{' '}
-              <LinkButton uri="https://github.com/desktop/desktop/tree/development/docs/integrations">
-                integration docs
-              </LinkButton>
-              .
+              {tNodes(
+                "Depending on your repository's hosting service, you might need to use a Personal Access Token (PAT) as your password. Learn more about creating a PAT in our <link>integration docs</link>.",
+                {
+                  link: text => (
+                    <LinkButton uri="https://github.com/desktop/desktop/tree/development/docs/integrations">
+                      {text}
+                    </LinkButton>
+                  ),
+                }
+              )}
             </div>
           </Row>
         </DialogContent>

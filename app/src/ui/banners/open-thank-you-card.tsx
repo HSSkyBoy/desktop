@@ -3,6 +3,7 @@ import { LinkButton } from '../lib/link-button'
 import { RichText } from '../lib/rich-text'
 import { Banner } from './banner'
 import { Emoji } from '../../lib/emoji'
+import { tNodes } from '../../lib/i18n'
 
 interface IOpenThankYouCardProps {
   readonly emoji: Map<string, Emoji>
@@ -22,24 +23,33 @@ export class OpenThankYouCard extends React.Component<
     return (
       <Banner id="open-thank-you-card" onDismissed={this.props.onDismissed}>
         <form onSubmit={this.props.onOpenCard}>
-          The Desktop team would like to thank you for your contributions.{' '}
-          <LinkButton onClick={this.props.onOpenCard}>
-            Open Your Card
-          </LinkButton>{' '}
-          <RichText
-            className="thank-you-banner-emoji"
-            text={':tada:'}
-            emoji={this.props.emoji}
-            renderUrlsAsLinks={true}
-          />
-          or{' '}
-          <LinkButton onClick={this.onThrowCardAway}>Throw It Away</LinkButton>{' '}
-          <RichText
-            className="thank-you-banner-emoji"
-            text={':sob:'}
-            emoji={this.props.emoji}
-            renderUrlsAsLinks={true}
-          />
+          {tNodes(
+            'The Desktop team would like to thank you for your contributions. <open>Open Your Card</open> <tada></tada> or <throw>Throw It Away</throw> <sob></sob>',
+            {
+              open: text => (
+                <LinkButton onClick={this.props.onOpenCard}>{text}</LinkButton>
+              ),
+              tada: () => (
+                <RichText
+                  className="thank-you-banner-emoji"
+                  text={':tada:'}
+                  emoji={this.props.emoji}
+                  renderUrlsAsLinks={true}
+                />
+              ),
+              throw: text => (
+                <LinkButton onClick={this.onThrowCardAway}>{text}</LinkButton>
+              ),
+              sob: () => (
+                <RichText
+                  className="thank-you-banner-emoji"
+                  text={':sob:'}
+                  emoji={this.props.emoji}
+                  renderUrlsAsLinks={true}
+                />
+              ),
+            }
+          )}
         </form>
       </Banner>
     )

@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { PathText } from '../lib/path-text'
 import { LinkButton } from '../lib/link-button'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
+import { t, tNodes } from '../../lib/i18n'
 
 const LFSURL = 'https://git-lfs.github.com/'
 
@@ -34,7 +35,7 @@ export class InitializeLFS extends React.Component<IInitializeLFSProps, {}> {
     return (
       <Dialog
         id="initialize-lfs"
-        title="Initialize Git LFS"
+        title={t('Initialize Git LFS')}
         backdropDismissable={false}
         onSubmit={this.onInitialize}
         onDismissed={this.props.onDismissed}
@@ -43,8 +44,8 @@ export class InitializeLFS extends React.Component<IInitializeLFSProps, {}> {
 
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText="Initialize Git LFS"
-            cancelButtonText={__DARWIN__ ? 'Not Now' : 'Not now'}
+            okButtonText={t('Initialize Git LFS')}
+            cancelButtonText={__DARWIN__ ? t('Not Now') : t('Not now')}
             onCancelButtonClick={this.props.onDismissed}
           />
         </DialogFooter>
@@ -61,24 +62,24 @@ export class InitializeLFS extends React.Component<IInitializeLFSProps, {}> {
     if (this.props.repositories.length > MaxRepositoriesToList) {
       return (
         <p>
-          {this.props.repositories.length} repositories use{' '}
-          <LinkButton uri={LFSURL}>Git LFS</LinkButton>. To contribute to them,
-          Git LFS must first be initialized. Would you like to do so now?
+          {tNodes(
+            '{{count}} repositories use <link>Git LFS</link>. To contribute to them, Git LFS must first be initialized. Would you like to do so now?',
+            { link: text => <LinkButton uri={LFSURL}>{text}</LinkButton> },
+            { count: this.props.repositories.length }
+          )}
         </p>
       )
     } else {
       const plural = this.props.repositories.length !== 1
-      const pluralizedRepositories = plural
-        ? 'The repositories use'
-        : 'This repository uses'
-      const pluralizedUse = plural ? 'them' : 'it'
       return (
         <div>
           <p>
-            {pluralizedRepositories}{' '}
-            <LinkButton uri={LFSURL}>Git LFS</LinkButton>. To contribute to{' '}
-            {pluralizedUse}, Git LFS must first be initialized. Would you like
-            to do so now?
+            {tNodes(
+              plural
+                ? 'The repositories use <link>Git LFS</link>. To contribute to them, Git LFS must first be initialized. Would you like to do so now?'
+                : 'This repository uses <link>Git LFS</link>. To contribute to it, Git LFS must first be initialized. Would you like to do so now?',
+              { link: text => <LinkButton uri={LFSURL}>{text}</LinkButton> }
+            )}
           </p>
           <ul>
             {this.props.repositories.map(r => (

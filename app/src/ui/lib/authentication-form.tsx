@@ -3,6 +3,7 @@ import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
 import { Form } from './form'
 import { Button } from './button'
+import { t } from '../../lib/i18n'
 
 /** Text to let the user know their browser will send them back to GH Desktop */
 export const BrowserRedirectMessage =
@@ -39,7 +40,7 @@ export class AuthenticationForm extends React.Component<IAuthenticationFormProps
   private renderEndpointRequiresWebFlow() {
     return (
       <>
-        {BrowserRedirectMessage}
+        {t(BrowserRedirectMessage)}
         <Button
           type="submit"
           className="button-with-icon"
@@ -47,7 +48,7 @@ export class AuthenticationForm extends React.Component<IAuthenticationFormProps
           autoFocus={true}
           role="link"
         >
-          Sign in using your browser
+          {t('Sign in using your browser')}
           <Octicon symbol={octicons.linkExternal} />
         </Button>
         {this.props.additionalButtons}

@@ -2,6 +2,7 @@ import * as React from 'react'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { LinkButton } from '../lib/link-button'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
+import { t, tNodes } from '../../lib/i18n'
 
 interface IAttributeMismatchProps {
   /** Called when the dialog should be dismissed. */
@@ -20,29 +21,35 @@ export class AttributeMismatch extends React.Component<IAttributeMismatchProps> 
         id="lfs-attribute-mismatch"
         title={
           __DARWIN__
-            ? 'Update Existing Git LFS Filters?'
-            : 'Update existing Git LFS filters?'
+            ? t('Update Existing Git LFS Filters?')
+            : t('Update existing Git LFS filters?')
         }
         onDismissed={this.props.onDismissed}
         onSubmit={this.onSubmit}
       >
         <DialogContent>
           <p>
-            Git LFS filters are already configured in{' '}
-            <LinkButton onClick={this.props.onEditGlobalGitConfig}>
-              your global git config
-            </LinkButton>{' '}
-            but are not the values it expects. Would you like to update them
-            now?
+            {tNodes(
+              'Git LFS filters are already configured in <link>your global git config</link> but are not the values it expects. Would you like to update them now?',
+              {
+                link: text => (
+                  <LinkButton onClick={this.props.onEditGlobalGitConfig}>
+                    {text}
+                  </LinkButton>
+                ),
+              }
+            )}
           </p>
         </DialogContent>
 
         <DialogFooter>
           <OkCancelButtonGroup
             okButtonText={
-              __DARWIN__ ? 'Update Existing Filters' : 'Update existing filters'
+              __DARWIN__
+                ? t('Update Existing Filters')
+                : t('Update existing filters')
             }
-            cancelButtonText={__DARWIN__ ? 'Not Now' : 'Not now'}
+            cancelButtonText={__DARWIN__ ? t('Not Now') : t('Not now')}
           />
         </DialogFooter>
       </Dialog>

@@ -19,6 +19,7 @@ import { SuccessfulSquash } from './successful-squash'
 import { SuccessBanner } from './success-banner'
 import { ConflictsFoundBanner } from './conflicts-found-banner'
 import { OSVersionNoLongerSupportedBanner } from './os-version-no-longer-supported-banner'
+import { t } from '../../lib/i18n'
 
 export function renderBanner(
   banner: Banner,
@@ -121,20 +122,23 @@ export function renderBanner(
         />
       )
     case BannerType.SquashUndone: {
-      const pluralized = banner.commitsCount === 1 ? 'commit' : 'commits'
       return (
         <SuccessBanner
           key="squash-undone"
           timeout={5000}
           onDismissed={onDismissed}
         >
-          Squash of {banner.commitsCount} {pluralized} undone.
+          {banner.commitsCount === 1
+            ? t('Squash of {{count}} commit undone.', {
+                count: banner.commitsCount,
+              })
+            : t('Squash of {{count}} commits undone.', {
+                count: banner.commitsCount,
+              })}
         </SuccessBanner>
       )
     }
     case BannerType.SuccessfulReorder: {
-      const pluralized = banner.count === 1 ? 'commit' : 'commits'
-
       return (
         <SuccessBanner
           key="successful-reorder"
@@ -143,20 +147,31 @@ export function renderBanner(
           onUndo={banner.onUndo}
         >
           <span>
-            Successfully reordered {banner.count} {pluralized}.
+            {banner.count === 1
+              ? t('Successfully reordered {{count}} commit.', {
+                  count: banner.count,
+                })
+              : t('Successfully reordered {{count}} commits.', {
+                  count: banner.count,
+                })}
           </span>
         </SuccessBanner>
       )
     }
     case BannerType.ReorderUndone: {
-      const pluralized = banner.commitsCount === 1 ? 'commit' : 'commits'
       return (
         <SuccessBanner
           key="reorder-undone"
           timeout={5000}
           onDismissed={onDismissed}
         >
-          Reorder of {banner.commitsCount} {pluralized} undone.
+          {banner.commitsCount === 1
+            ? t('Reorder of {{count}} commit undone.', {
+                count: banner.commitsCount,
+              })
+            : t('Reorder of {{count}} commits undone.', {
+                count: banner.commitsCount,
+              })}
         </SuccessBanner>
       )
     }
