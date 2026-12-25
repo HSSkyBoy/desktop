@@ -2,6 +2,7 @@ import * as React from 'react'
 import { encodePathAsUrl } from '../../lib/path'
 import { Ref } from '../lib/ref'
 import { LinkButton } from '../lib/link-button'
+import { t, tNodes } from '../../lib/i18n'
 
 const BlankSlateImage = encodePathAsUrl(
   __dirname,
@@ -42,15 +43,23 @@ export class NoPullRequests extends React.Component<INoPullRequestsProps, {}> {
 
   private renderTitle() {
     if (this.props.isSearch) {
-      return <div className="title">Sorry, I can't find that pull request!</div>
+      return (
+        <div className="title">
+          {t("Sorry, I can't find that pull request!")}
+        </div>
+      )
     } else if (this.props.isLoadingPullRequests) {
-      return <div className="title">Hang tight</div>
+      return <div className="title">{t('Hang tight')}</div>
     } else {
       return (
         <div>
-          <div className="title">You're all set!</div>
+          <div className="title">{t("You're all set!")}</div>
           <div className="no-prs">
-            No open pull requests in <Ref>{this.props.repositoryName}</Ref>
+            {tNodes(
+              'No open pull requests in <ref>{{repo}}</ref>',
+              { ref: text => <Ref>{text}</Ref> },
+              { repo: this.props.repositoryName }
+            )}
           </div>
         </div>
       )
@@ -61,7 +70,7 @@ export class NoPullRequests extends React.Component<INoPullRequestsProps, {}> {
     if (this.props.isLoadingPullRequests) {
       return (
         <div className="call-to-action">
-          Loading pull requests as fast as I can!
+          {t('Loading pull requests as fast as I can!')}
         </div>
       )
     }
@@ -69,21 +78,31 @@ export class NoPullRequests extends React.Component<INoPullRequestsProps, {}> {
     if (this.props.isOnDefaultBranch) {
       return (
         <div className="call-to-action">
-          Would you like to{' '}
-          <LinkButton onClick={this.props.onCreateBranch}>
-            create a new branch
-          </LinkButton>{' '}
-          and get going on your next project?
+          {tNodes(
+            'Would you like to <link>create a new branch</link> and get going on your next project?',
+            {
+              link: text => (
+                <LinkButton onClick={this.props.onCreateBranch}>
+                  {text}
+                </LinkButton>
+              ),
+            }
+          )}
         </div>
       )
     } else {
       return (
         <div className="call-to-action">
-          Would you like to{' '}
-          <LinkButton onClick={this.props.onCreatePullRequest}>
-            create a pull request
-          </LinkButton>{' '}
-          from the current branch?
+          {tNodes(
+            'Would you like to <link>create a pull request</link> from the current branch?',
+            {
+              link: text => (
+                <LinkButton onClick={this.props.onCreatePullRequest}>
+                  {text}
+                </LinkButton>
+              ),
+            }
+          )}
         </div>
       )
     }

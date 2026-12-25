@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { ForkContributionTarget } from '../../models/workflow-preferences'
 import { RepositoryWithForkedGitHubRepository } from '../../models/repository'
+import { tNodes } from '../../lib/i18n'
 
 interface IForkSettingsDescription {
   readonly repository: RepositoryWithForkedGitHubRepository
@@ -18,23 +19,39 @@ export function ForkSettingsDescription(props: IForkSettingsDescription) {
   return (
     <ul className="fork-settings-description">
       <li>
-        Pull requests targeting <strong>{targetRepository.fullName}</strong>{' '}
-        will be shown in the pull request list.
+        {tNodes(
+          'Pull requests targeting <strong>{{repo}}</strong> will be shown in the pull request list.',
+          { strong: text => <strong>{text}</strong> },
+          { repo: targetRepository.fullName }
+        )}
       </li>
       <li>
-        Issues will be created in <strong>{targetRepository.fullName}</strong>.
+        {tNodes(
+          'Issues will be created in <strong>{{repo}}</strong>.',
+          { strong: text => <strong>{text}</strong> },
+          { repo: targetRepository.fullName }
+        )}
       </li>
       <li>
-        "View on GitHub" will open <strong>{targetRepository.fullName}</strong>{' '}
-        in the browser.
+        {tNodes(
+          '"View on GitHub" will open <strong>{{repo}}</strong> in the browser.',
+          { strong: text => <strong>{text}</strong> },
+          { repo: props.repository.gitHubRepository.fullName }
+        )}
       </li>
       <li>
-        New branches will be based on{' '}
-        <strong>{targetRepository.fullName}</strong>'s default branch.
+        {tNodes(
+          "New branches will be based on <strong>{{repo}}</strong>'s default branch.",
+          { strong: text => <strong>{text}</strong> },
+          { repo: targetRepository.fullName }
+        )}
       </li>
       <li>
-        Autocompletion of user and issues will be based on{' '}
-        <strong>{targetRepository.fullName}</strong>.
+        {tNodes(
+          'Autocompletion of user and issues will be based on <strong>{{repo}}</strong>.',
+          { strong: text => <strong>{text}</strong> },
+          { repo: targetRepository.fullName }
+        )}
       </li>
     </ul>
   )

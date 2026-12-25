@@ -154,30 +154,32 @@ export class AddExistingRepository extends React.Component<
     const displayedMessage = (
       <>
         <p>
-          The Git repository
-          {repositoryUnsafePath !== convertedPath && (
-            <>
-              {' at '}
-              <Ref>{repositoryUnsafePath}</Ref>
-            </>
-          )}{' '}
-          appears to be owned by another user on your machine. Adding untrusted
-          repositories may automatically execute files in the repository.
+          {repositoryUnsafePath !== convertedPath
+            ? tNodes(
+                'The Git repository at <ref>{{path}}</ref> appears to be owned by another user on your machine. Adding untrusted repositories may automatically execute files in the repository.',
+                { ref: text => <Ref>{text}</Ref> },
+                { path: repositoryUnsafePath }
+              )
+            : t(
+                'The Git repository appears to be owned by another user on your machine. Adding untrusted repositories may automatically execute files in the repository.'
+              )}
         </p>
         <p>
-          If you trust the owner of the directory you can
-          <LinkButton onClick={this.onTrustDirectory}>
-            {' '}
-            add an exception for this directory
-          </LinkButton>{' '}
-          in order to continue.
+          {tNodes(
+            'If you trust the owner of the directory you can <link>add an exception for this directory</link> in order to continue.',
+            {
+              link: text => (
+                <LinkButton onClick={this.onTrustDirectory}>{text}</LinkButton>
+              ),
+            }
+          )}
         </p>
       </>
     )
 
-    const screenReaderMessage = `The Git repository appears to be owned by another user on your machine.
-      Adding untrusted repositories may automatically execute files in the repository.
-      If you trust the owner of the directory you can add an exception for this directory in order to continue.`
+    const screenReaderMessage = t(
+      'The Git repository appears to be owned by another user on your machine. Adding untrusted repositories may automatically execute files in the repository. If you trust the owner of the directory you can add an exception for this directory in order to continue.'
+    )
 
     return { screenReaderMessage, displayedMessage }
   }

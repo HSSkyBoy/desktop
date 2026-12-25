@@ -6,25 +6,29 @@ import { MultiCommitOperationKind } from '../../models/multi-commit-operation'
 import { RebasePreview } from '../../models/rebase'
 import { Repository } from '../../models/repository'
 import { IDropdownSelectButtonOption } from '../dropdown-select-button'
+import { t } from '../../lib/i18n'
 
 export function getMergeOptions(): ReadonlyArray<IDropdownSelectButtonOption> {
   return [
     {
-      label: 'Create a merge commit',
-      description:
-        'The commits from the selected branch will be added to the current branch via a merge commit.',
+      label: t('Create a merge commit'),
+      description: t(
+        'The commits from the selected branch will be added to the current branch via a merge commit.'
+      ),
       id: MultiCommitOperationKind.Merge,
     },
     {
-      label: 'Squash and merge',
-      description:
-        'The commits in the selected branch will be combined into one commit in the current branch.',
+      label: t('Squash and merge'),
+      description: t(
+        'The commits in the selected branch will be combined into one commit in the current branch.'
+      ),
       id: MultiCommitOperationKind.Squash,
     },
     {
-      label: 'Rebase',
-      description:
-        'The commits from the selected branch will be rebased and added to the current branch.',
+      label: t('Rebase'),
+      description: t(
+        'The commits from the selected branch will be rebased and added to the current branch.'
+      ),
       id: MultiCommitOperationKind.Rebase,
     },
   ]

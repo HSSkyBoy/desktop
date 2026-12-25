@@ -11,6 +11,7 @@ import { DesktopFakeRepository } from '../../lib/desktop-fake-repository'
 import { SandboxedMarkdown } from '../lib/sandboxed-markdown'
 import { Button } from '../lib/button'
 import { Emoji } from '../../lib/emoji'
+import { t } from '../../lib/i18n'
 
 interface IReleaseNotesProps {
   readonly onDismissed: () => void
@@ -60,9 +61,9 @@ export class ReleaseNotes extends React.Component<IReleaseNotesProps, {}> {
     return (
       <div className="container">
         <div className="column">
-          {this.renderList(release.bugfixes, 'Bugfixes')}
-          {this.renderList(release.enhancements, 'Enhancements')}
-          {this.renderList(release.other, 'Other')}
+          {this.renderList(release.bugfixes, t('Bugfixes'))}
+          {this.renderList(release.enhancements, t('Enhancements'))}
+          {this.renderList(release.other, t('Other'))}
         </div>
       </div>
     )
@@ -72,11 +73,11 @@ export class ReleaseNotes extends React.Component<IReleaseNotesProps, {}> {
     return (
       <div className="container">
         <div className="column">
-          {this.renderList(release.enhancements, 'Enhancements')}
-          {this.renderList(release.other, 'Other')}
+          {this.renderList(release.enhancements, t('Enhancements'))}
+          {this.renderList(release.other, t('Other'))}
         </div>
         <div className="column">
-          {this.renderList(release.bugfixes, 'Bugfixes')}
+          {this.renderList(release.bugfixes, t('Bugfixes'))}
         </div>
       </div>
     )
@@ -136,7 +137,7 @@ export class ReleaseNotes extends React.Component<IReleaseNotesProps, {}> {
     if (latestVersion === __APP_VERSION__) {
       return (
         <Button type="submit" onClick={this.onDismissed}>
-          Close
+          {t('Close')}
         </Button>
       )
     }
@@ -145,9 +146,9 @@ export class ReleaseNotes extends React.Component<IReleaseNotesProps, {}> {
       <OkCancelButtonGroup
         destructive={true}
         okButtonText={
-          __DARWIN__ ? 'Install and Restart' : 'Install and restart'
+          __DARWIN__ ? t('Install and Restart') : t('Install and restart')
         }
-        cancelButtonText="Close"
+        cancelButtonText={t('Close')}
       />
     )
   }
@@ -169,7 +170,9 @@ export class ReleaseNotes extends React.Component<IReleaseNotesProps, {}> {
 
     const dialogHeader = (
       <>
-        <span className="version">Version {latestVersion}</span>
+        <span className="version">
+          {t('Version {{version}}', { version: latestVersion })}
+        </span>
         <span className="date">{datePublished}</span>
       </>
     )
@@ -187,7 +190,7 @@ export class ReleaseNotes extends React.Component<IReleaseNotesProps, {}> {
         </DialogContent>
         <DialogFooter>
           <LinkButton onClick={this.showAllReleaseNotes}>
-            View all release notes
+            {t('View all release notes')}
           </LinkButton>
           {this.renderButtons()}
         </DialogFooter>

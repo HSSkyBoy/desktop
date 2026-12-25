@@ -28,7 +28,7 @@ import { CommitOneLine } from '../../models/commit'
 import { PopupType } from '../../models/popup'
 import { RepositorySettingsTab } from '../repository-settings/repository-settings'
 import { isRepositoryWithForkedGitHubRepository } from '../../models/repository'
-import { t } from '../../lib/i18n'
+import { t, tNodes } from '../../lib/i18n'
 import { IAPIRepoRuleset } from '../../lib/api'
 import { Account } from '../../models/account'
 import {
@@ -454,8 +454,9 @@ export class CreateBranch extends React.Component<
         },
         {
           title: currentBranchName,
-          description:
-            'The currently checked out branch. Pick this if you need to build on work done on this branch.',
+          description: t(
+            'The currently checked out branch. Pick this if you need to build on work done on this branch.'
+          ),
           key: StartPoint.CurrentBranch,
         },
       ]
@@ -490,10 +491,22 @@ export class CreateBranch extends React.Component<
     if (currentBranchName === upstreamDefaultBranch.nameWithoutRemote) {
       return (
         <div>
-          Your new branch will be based on{' '}
-          <strong>{upstreamRepositoryFullName}</strong>
-          's {defaultBranchLink} (
-          <Ref>{upstreamDefaultBranch.nameWithoutRemote}</Ref>)
+          {tNodes(
+            "Your new branch will be based on <strong>{{repo}}</strong>'s <link>default branch</link> (<ref>{{branch}}</ref>)",
+            {
+              strong: text => <strong>{text}</strong>,
+              link: text => (
+                <LinkButton uri="https://help.github.com/articles/setting-the-default-branch/">
+                  {text}
+                </LinkButton>
+              ),
+              ref: text => <Ref>{text}</Ref>,
+            },
+            {
+              repo: upstreamRepositoryFullName,
+              branch: upstreamDefaultBranch.nameWithoutRemote,
+            }
+          )}
           {this.renderForkLinkSuffix()}.
         </div>
       )
@@ -501,14 +514,16 @@ export class CreateBranch extends React.Component<
       const items = [
         {
           title: upstreamDefaultBranch.name,
-          description:
-            "The default branch of the upstream repository. Pick this to start on something new that's not dependent on your current branch.",
+          description: t(
+            "The default branch of the upstream repository. Pick this to start on something new that's not dependent on your current branch."
+          ),
           key: StartPoint.UpstreamDefaultBranch,
         },
         {
           title: currentBranchName,
-          description:
-            'The currently checked out branch. Pick this if you need to build on work done on this branch.',
+          description: t(
+            'The currently checked out branch. Pick this if you need to build on work done on this branch.'
+          ),
           key: StartPoint.CurrentBranch,
         },
       ]
@@ -530,11 +545,16 @@ export class CreateBranch extends React.Component<
     if (isRepositoryWithForkedGitHubRepository(this.props.repository)) {
       return (
         <div className="secondary-text">
-          Your default branch source is determined by your{' '}
-          <LinkButton onClick={this.onForkSettingsClick}>
-            fork behavior settings
-          </LinkButton>
-          .
+          {tNodes(
+            'Your default branch source is determined by your <link>fork behavior settings</link>.',
+            {
+              link: text => (
+                <LinkButton onClick={this.onForkSettingsClick}>
+                  {text}
+                </LinkButton>
+              ),
+            }
+          )}
         </div>
       )
     } else {
@@ -546,10 +566,12 @@ export class CreateBranch extends React.Component<
     if (isRepositoryWithForkedGitHubRepository(this.props.repository)) {
       return (
         <span>
-          &nbsp;as determined by your{' '}
-          <LinkButton onClick={this.onForkSettingsClick}>
-            fork behavior settings
-          </LinkButton>
+          {' '}
+          {tNodes('as determined by your <link>fork behavior settings</link>', {
+            link: text => (
+              <LinkButton onClick={this.onForkSettingsClick}>{text}</LinkButton>
+            ),
+          })}
         </span>
       )
     } else {
@@ -564,7 +586,7 @@ export class CreateBranch extends React.Component<
   ) => (
     <Row>
       <VerticalSegmentedControl
-        label="Create branch based on…"
+        label={t('Create branch based on…')}
         items={items}
         selectedKey={selectedValue}
         onSelectionChanged={this.onBaseBranchChanged}

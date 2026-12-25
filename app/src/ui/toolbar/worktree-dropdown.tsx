@@ -11,6 +11,7 @@ import { showContextualMenu, IMenuItem } from '../../lib/menu-item'
 import { generateWorktreeContextMenuItems } from '../worktrees/worktree-list-item-context-menu'
 import { PopupType } from '../../models/popup'
 import { Resizable } from '../resizable'
+import { t } from '../../lib/i18n'
 
 interface IWorktreeDropdownProps {
   readonly dispatcher: Dispatcher
@@ -114,7 +115,7 @@ export class WorktreeDropdown extends React.Component<
     })
 
     const newWorktreeItem: IMenuItem = {
-      label: __DARWIN__ ? 'New Worktree…' : 'New worktree…',
+      label: __DARWIN__ ? t('New Worktree…') : t('New worktree…'),
       action: this.onCreateNewWorktree,
     }
 
@@ -165,7 +166,9 @@ export class WorktreeDropdown extends React.Component<
     const title = currentWorktree
       ? Path.basename(currentWorktree.path)
       : this.props.repository.name
-    const description = __DARWIN__ ? 'Current Worktree' : 'Current worktree'
+    const description = __DARWIN__
+      ? t('Current Worktree')
+      : t('Current worktree')
 
     const toolbarDropdown = (
       <ToolbarDropdown
@@ -173,7 +176,11 @@ export class WorktreeDropdown extends React.Component<
         icon={octicons.fileDirectory}
         title={title}
         description={description}
-        tooltip={isOpen ? undefined : `Current worktree is ${title}`}
+        tooltip={
+          isOpen
+            ? undefined
+            : t('Current worktree is {{name}}', { name: title })
+        }
         onDropdownStateChanged={this.props.onDropDownStateChanged}
         onContextMenu={this.onContextMenu}
         dropdownContentRenderer={this.renderWorktreeFoldout}

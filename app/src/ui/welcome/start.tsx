@@ -8,6 +8,7 @@ import { Button } from '../lib/button'
 import { Loading } from '../lib/loading'
 import { BrowserRedirectMessage } from '../lib/authentication-form'
 import { SamplesURL } from '../../lib/stats'
+import { t, tNodes } from '../../lib/i18n'
 
 /**
  * The URL to the sign-up page on GitHub.com. Used in conjunction
@@ -28,23 +29,25 @@ export class Start extends React.Component<IStartProps, {}> {
     return (
       <section
         id="start"
-        aria-label="Welcome to GitHub Desktop"
+        aria-label={t('Welcome to GitHub Desktop')}
         aria-describedby="start-description"
       >
         <div className="start-content">
           <h1 className="welcome-title">
-            Welcome to <span>GitHub Desktop</span>
+            {tNodes('Welcome to <span>GitHub Desktop</span>', {
+              span: text => <span>{text}</span>,
+            })}
           </h1>
           {!this.props.loadingBrowserAuth ? (
             <>
               <p id="start-description" className="welcome-text">
-                GitHub Desktop is a seamless way to contribute to projects on
-                GitHub and GitHub Enterprise. Sign in below to get started with
-                your existing projects.
+                {t(
+                  'GitHub Desktop is a seamless way to contribute to projects on GitHub and GitHub Enterprise. Sign in below to get started with your existing projects.'
+                )}
               </p>
             </>
           ) : (
-            <p>{BrowserRedirectMessage}</p>
+            <p>{t(BrowserRedirectMessage)}</p>
           )}
 
           <div className="welcome-main-buttons">
@@ -57,50 +60,61 @@ export class Start extends React.Component<IStartProps, {}> {
               role="link"
             >
               {this.props.loadingBrowserAuth && <Loading />}
-              Sign in to GitHub.com
+              {t('Sign in to GitHub.com')}
               <Octicon symbol={octicons.linkExternal} />
             </Button>
             {this.props.loadingBrowserAuth ? (
-              <Button onClick={this.cancelBrowserAuth}>Cancel</Button>
+              <Button onClick={this.cancelBrowserAuth}>{t('Cancel')}</Button>
             ) : (
               <Button onClick={this.signInToEnterprise}>
-                Sign in to GitHub Enterprise
+                {t('Sign in to GitHub Enterprise')}
               </Button>
             )}
           </div>
           <div className="skip-action-container">
             <p className="welcome-text">
-              New to GitHub?{' '}
-              <LinkButton
-                uri={CreateAccountURL}
-                className="create-account-link"
-              >
-                Create your free account.
-              </LinkButton>
+              {tNodes('New to GitHub? <link>Create your free account.</link>', {
+                link: text => (
+                  <LinkButton
+                    uri={CreateAccountURL}
+                    className="create-account-link"
+                  >
+                    {text}
+                  </LinkButton>
+                ),
+              })}
             </p>
             <LinkButton className="skip-button" onClick={this.skip}>
-              Skip this step
+              {t('Skip this step')}
             </LinkButton>
           </div>
         </div>
 
         <div className="start-footer">
           <p>
-            By creating an account, you agree to the{' '}
-            <LinkButton uri={'https://github.com/site/terms'}>
-              Terms of Service
-            </LinkButton>
-            . For more information about GitHub's privacy practices, see the{' '}
-            <LinkButton uri={'https://github.com/site/privacy'}>
-              GitHub Privacy Statement.
-            </LinkButton>
+            {tNodes(
+              "By creating an account, you agree to the <terms>Terms of Service</terms>. For more information about GitHub's privacy practices, see the <privacy>GitHub Privacy Statement.</privacy>",
+              {
+                terms: text => (
+                  <LinkButton uri={'https://github.com/site/terms'}>
+                    {text}
+                  </LinkButton>
+                ),
+                privacy: text => (
+                  <LinkButton uri={'https://github.com/site/privacy'}>
+                    {text}
+                  </LinkButton>
+                ),
+              }
+            )}
           </p>
           <p>
-            GitHub Desktop sends usage metrics to improve the product and inform
-            feature decisions.{' '}
-            <LinkButton uri={SamplesURL}>
-              Learn more about user metrics.
-            </LinkButton>
+            {tNodes(
+              'GitHub Desktop sends usage metrics to improve the product and inform feature decisions. <link>Learn more about user metrics.</link>',
+              {
+                link: text => <LinkButton uri={SamplesURL}>{text}</LinkButton>,
+              }
+            )}
           </p>
         </div>
       </section>

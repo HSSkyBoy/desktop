@@ -16,6 +16,7 @@ import { Account } from '../../models/account'
 import { API } from '../../lib/api'
 import { LinkButton } from '../lib/link-button'
 import { PopupType } from '../../models/popup'
+import { t, tNodes } from '../../lib/i18n'
 
 interface ICreateForkDialogProps {
   readonly dispatcher: Dispatcher
@@ -77,7 +78,7 @@ export class CreateForkDialog extends React.Component<
   public render() {
     return (
       <Dialog
-        title="Do you want to fork this repository?"
+        title={t('Do you want to fork this repository?')}
         onDismissed={this.props.onDismissed}
         onSubmit={this.state.error ? undefined : this.onSubmit}
         dismissDisabled={this.state.loading}
@@ -112,23 +113,25 @@ function renderCreateForkDialogContent(
     <>
       <DialogContent>
         <p>
-          {`It looks like you don’t have write access to `}
-          <strong>{repository.gitHubRepository.fullName}</strong>
-          {`. If you should, please check with a repository administrator.`}
+          {tNodes(
+            'It looks like you don’t have write access to <strong>{{repo}}</strong>. If you should, please check with a repository administrator.',
+            { strong: text => <strong>{text}</strong> },
+            { repo: repository.gitHubRepository.fullName }
+          )}
         </p>
         <p>
-          {` Do you want to create a fork of this repository at `}
-          <strong>
-            {`${account.login}/${repository.gitHubRepository.name}`}
-          </strong>
-          {` to continue?`}
+          {tNodes(
+            'Do you want to create a fork of this repository at <strong>{{fork}}</strong> to continue?',
+            { strong: text => <strong>{text}</strong> },
+            { fork: `${account.login}/${repository.gitHubRepository.name}` }
+          )}
         </p>
       </DialogContent>
       <DialogFooter>
         <OkCancelButtonGroup
           destructive={true}
           okButtonText={
-            __DARWIN__ ? 'Fork This Repository' : 'Fork this repository'
+            __DARWIN__ ? t('Fork This Repository') : t('Fork this repository')
           }
           okButtonDisabled={loading}
           cancelButtonDisabled={loading}
@@ -144,29 +147,32 @@ function renderCreateForkDialogError(
   account: Account,
   error: Error
 ) {
-  const suggestion =
-    repository.gitHubRepository.htmlURL !== null ? (
-      <>
-        {`You can try `}
-        <LinkButton uri={repository.gitHubRepository.htmlURL}>
-          creating the fork manually on GitHub
-        </LinkButton>
-        .
-      </>
-    ) : undefined
+  const forkName = `${account.login}/${repository.gitHubRepository.name}`
   return (
     <>
       <DialogContent>
         <div>
-          {`Creating your fork `}
-          <strong>
-            {`${account.login}/${repository.gitHubRepository.name}`}
-          </strong>
-          {` failed. `}
-          {suggestion}
+          {repository.gitHubRepository.htmlURL !== null
+            ? tNodes(
+                'Creating your fork <strong>{{fork}}</strong> failed. You can try <link>creating the fork manually on GitHub</link>.',
+                {
+                  strong: text => <strong>{text}</strong>,
+                  link: text => (
+                    <LinkButton uri={repository.gitHubRepository.htmlURL!}>
+                      {text}
+                    </LinkButton>
+                  ),
+                },
+                { fork: forkName }
+              )
+            : tNodes(
+                'Creating your fork <strong>{{fork}}</strong> failed.',
+                { strong: text => <strong>{text}</strong> },
+                { fork: forkName }
+              )}
         </div>
         <details>
-          <summary>Error details</summary>
+          <summary>{t('Error details')}</summary>
           <pre className="error">{error.message}</pre>
         </details>
       </DialogContent>

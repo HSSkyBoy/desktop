@@ -2,6 +2,7 @@ import * as React from 'react'
 
 import { Image } from '../../../models/diff'
 import { ImageContainer } from './image-container'
+import { t } from '../../../lib/i18n'
 
 interface IDeletedImageDiffProps {
   readonly previous: Image
@@ -16,7 +17,7 @@ export class DeletedImageDiff extends React.Component<
     return (
       <div className="panel image" id="diff">
         <div className="image-diff-previous">
-          <div className="image-diff-header">Deleted</div>
+          <div className="image-diff-header">{t('Deleted')}</div>
           <ImageContainer image={this.props.previous} />
         </div>
       </div>

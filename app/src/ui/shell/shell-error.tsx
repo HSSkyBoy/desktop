@@ -6,6 +6,7 @@ import {
   DialogFooter,
   OkCancelButtonGroup,
 } from '../dialog'
+import { t } from '../../lib/i18n'
 
 interface IShellErrorProps {
   /**
@@ -39,7 +40,9 @@ export class ShellError extends React.Component<IShellErrorProps, {}> {
   }
 
   public render() {
-    const title = __DARWIN__ ? 'Unable to Open Shell' : 'Unable to open shell'
+    const title = __DARWIN__
+      ? t('Unable to Open Shell')
+      : t('Unable to open shell')
     return (
       <Dialog
         id="shell-error"
@@ -53,8 +56,10 @@ export class ShellError extends React.Component<IShellErrorProps, {}> {
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText="Close"
-            cancelButtonText={__DARWIN__ ? 'Open Preferences' : 'Open options'}
+            okButtonText={t('Close')}
+            cancelButtonText={
+              __DARWIN__ ? t('Open Preferences') : t('Open options')
+            }
             onCancelButtonClick={this.onShowPreferencesDialog}
           />
         </DialogFooter>

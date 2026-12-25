@@ -8,6 +8,7 @@ import { Repository } from '../../models/repository'
 import { getUnderlyingError, isRawGitError } from '../app-error'
 import { Terminal } from '../terminal'
 import { IDeleteWorktreeOptions, WorktreeEntry } from '../../models/worktree'
+import { t, tNodes } from '../../lib/i18n'
 
 interface IDeleteWorktreeFailedDialogProps {
   readonly repository: Repository
@@ -49,7 +50,9 @@ export class DeleteWorktreeFailedDialog extends React.Component<
     return (
       <Dialog
         id="delete-worktree-failed"
-        title={__DARWIN__ ? 'Delete Worktree Failed' : 'Delete worktree failed'}
+        title={
+          __DARWIN__ ? t('Delete Worktree Failed') : t('Delete worktree failed')
+        }
         type="error"
         onSubmit={this.onSubmit}
         onDismissed={this.onDismissed}
@@ -61,19 +64,26 @@ export class DeleteWorktreeFailedDialog extends React.Component<
         <DialogContent>
           <div id="delete-worktree-failed-message">
             <p>
-              Deleting the worktree <Ref>{name}</Ref> failed.
+              {tNodes(
+                'Deleting the worktree <ref>{{name}}</ref> failed.',
+                { ref: text => <Ref>{text}</Ref> },
+                { name }
+              )}
             </p>
             {this.renderErrorMessage()}
             <p>
-              Would you like to forcefully delete the worktree <Ref>{name}</Ref>
-              ?
+              {tNodes(
+                'Would you like to forcefully delete the worktree <ref>{{name}}</ref>?',
+                { ref: text => <Ref>{text}</Ref> },
+                { name }
+              )}
             </p>
           </div>
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
             destructive={true}
-            okButtonText="Forcefully delete"
+            okButtonText={t('Forcefully delete')}
           />
         </DialogFooter>
       </Dialog>

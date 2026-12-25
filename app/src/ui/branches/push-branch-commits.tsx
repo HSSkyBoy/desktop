@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { Repository } from '../../models/repository'
 import { Ref } from '../lib/ref'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
+import { t, tNodes } from '../../lib/i18n'
 
 interface IPushBranchCommitsProps {
   readonly dispatcher: Dispatcher
@@ -28,23 +29,6 @@ interface IPushBranchCommitsState {
    * spinner and disables form controls for the duration of the operation.
    */
   readonly isPushingOrPublishing: boolean
-}
-
-/**
- * Returns a string used for communicating the number of commits
- * that will be pushed to the user.
- *
- * @param numberOfCommits The number of commits that will be pushed
- * @param unit            A string written in such a way that without
- *                        modification it can be paired with the digit 1
- *                        such as 'commit' and which, when a 's' is appended
- *                        to it can be paired with a zero digit or a number
- *                        greater than one.
- */
-function pluralize(numberOfCommits: number, unit: string) {
-  return numberOfCommits === 1
-    ? `${numberOfCommits} ${unit}`
-    : `${numberOfCommits} ${unit}s`
 }
 
 /**
@@ -101,26 +85,37 @@ export class PushBranchCommits extends React.Component<
       return (
         <DialogContent>
           <p id="push-branch-commits-title">
-            Your branch must be published before opening a pull request.
+            {t('Your branch must be published before opening a pull request.')}
           </p>
           <p id="push-branch-commits-message">
-            Would you like to publish <Ref>{this.props.branch.name}</Ref> now
-            and open a pull request?
+            {tNodes(
+              'Would you like to publish <ref>{{branch}}</ref> now and open a pull request?',
+              { ref: text => <Ref>{text}</Ref> },
+              { branch: this.props.branch.name }
+            )}
           </p>
         </DialogContent>
       )
     }
 
-    const localCommits = pluralize(this.props.unPushedCommits, 'local commit')
+    const unPushedCommits = this.props.unPushedCommits
 
     return (
       <DialogContent>
         <p id="push-branch-commits-title">
-          You have {localCommits} that haven't been pushed to the remote yet.
+          {t(
+            unPushedCommits === 1
+              ? "You have {{count}} local commit that hasn't been pushed to the remote yet."
+              : "You have {{count}} local commits that haven't been pushed to the remote yet.",
+            { count: unPushedCommits }
+          )}
         </p>
         <p id="push-branch-commits-message">
-          Would you like to push your changes to{' '}
-          <Ref>{this.props.branch.name}</Ref> before creating your pull request?
+          {tNodes(
+            'Would you like to push your changes to <ref>{{branch}}</ref> before creating your pull request?',
+            { ref: text => <Ref>{text}</Ref> },
+            { branch: this.props.branch.name }
+          )}
         </p>
       </DialogContent>
     )
@@ -128,26 +123,26 @@ export class PushBranchCommits extends React.Component<
 
   private renderDialogTitle() {
     if (renderPublishView(this.props.unPushedCommits)) {
-      return __DARWIN__ ? 'Publish Branch?' : 'Publish branch?'
+      return __DARWIN__ ? t('Publish Branch?') : t('Publish branch?')
     }
 
-    return __DARWIN__ ? `Push Local Changes?` : `Push local changes?`
+    return __DARWIN__ ? t('Push Local Changes?') : t('Push local changes?')
   }
 
   private renderButtonGroup() {
     if (renderPublishView(this.props.unPushedCommits)) {
       return (
         <OkCancelButtonGroup
-          okButtonText={__DARWIN__ ? 'Publish Branch' : 'Publish branch'}
+          okButtonText={__DARWIN__ ? t('Publish Branch') : t('Publish branch')}
         />
       )
     }
 
     return (
       <OkCancelButtonGroup
-        okButtonText={__DARWIN__ ? 'Push Commits' : 'Push commits'}
+        okButtonText={__DARWIN__ ? t('Push Commits') : t('Push commits')}
         cancelButtonText={
-          __DARWIN__ ? 'Create Without Pushing' : 'Create without pushing'
+          __DARWIN__ ? t('Create Without Pushing') : t('Create without pushing')
         }
         onCancelButtonClick={this.onCreateWithoutPushButtonClick}
       />

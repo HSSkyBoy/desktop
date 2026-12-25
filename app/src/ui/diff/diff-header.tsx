@@ -5,6 +5,7 @@ import { IDiff, DiffType } from '../../models/diff'
 import { Octicon, iconForStatus } from '../octicons'
 import { mapStatus } from '../../lib/status'
 import { DiffOptions } from './diff-options'
+import { t } from '../../lib/i18n'
 
 interface IDiffHeaderProps {
   readonly path: string
@@ -42,7 +43,7 @@ export class DiffHeader extends React.Component<IDiffHeaderProps, {}> {
         <Octicon
           symbol={iconForStatus(status)}
           className={'status status-' + fileStatus.toLowerCase()}
-          title={fileStatus}
+          title={t(fileStatus)}
         />
       </div>
     )

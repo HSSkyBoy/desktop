@@ -649,14 +649,23 @@ export class CreateRepository extends React.Component<
         <InputError
           id="existing-repository-path-error"
           trackedUserInput={fullPath}
-          ariaLiveMessage={`The directory ${fullPath} appears to be a Git repository. Would you like to add this repository instead?`}
+          ariaLiveMessage={t(
+            'The directory {{path}} appears to be a Git repository. Would you like to add this repository instead?',
+            { path: fullPath }
+          )}
         >
-          The directory <Ref>{fullPath}</Ref>appears to be a Git repository.
-          Would you like to{' '}
-          <LinkButton onClick={this.onAddRepositoryClicked}>
-            add this repository
-          </LinkButton>{' '}
-          instead?
+          {tNodes(
+            'The directory <ref>{{path}}</ref> appears to be a Git repository. Would you like to <link>add this repository</link> instead?',
+            {
+              ref: text => <Ref>{text}</Ref>,
+              link: text => (
+                <LinkButton onClick={this.onAddRepositoryClicked}>
+                  {text}
+                </LinkButton>
+              ),
+            },
+            { path: fullPath }
+          )}
         </InputError>
       </Row>
     )
@@ -674,13 +683,21 @@ export class CreateRepository extends React.Component<
         <InputWarning
           id="path-is-subfolder-of-repository"
           trackedUserInput={fullPath}
-          ariaLiveMessage={`The directory ${fullPath} appears to be a subfolder Git repository. Did you know about submodules?`}
+          ariaLiveMessage={t(
+            'The directory {{path}} appears to be a subfolder Git repository. Did you know about submodules?',
+            { path: fullPath }
+          )}
         >
-          The directory <Ref>{fullPath}</Ref>appears to be a subfolder of Git
-          repository.
-          <LinkButton uri={submoduleDocsUrl}>
-            Learn about submodules.
-          </LinkButton>
+          {tNodes(
+            'The directory <ref>{{path}}</ref> appears to be a subfolder of Git repository. <link>Learn about submodules.</link>',
+            {
+              ref: text => <Ref>{text}</Ref>,
+              link: text => (
+                <LinkButton uri={submoduleDocsUrl}>{text}</LinkButton>
+              ),
+            },
+            { path: fullPath }
+          )}
         </InputWarning>
       </Row>
     )
@@ -703,11 +720,14 @@ export class CreateRepository extends React.Component<
         <InputWarning
           id="readme-overwrite-warning"
           trackedUserInput={this.state.createWithReadme}
-          ariaLiveMessage="This directory contains a README.md file already. Checking
-          this box will result in the existing file being overwritten."
+          ariaLiveMessage={t(
+            'This directory contains a README.md file already. Checking this box will result in the existing file being overwritten.'
+          )}
         >
-          This directory contains a <Ref>README.md</Ref> file already. Checking
-          this box will result in the existing file being overwritten.
+          {tNodes(
+            'This directory contains a <ref>README.md</ref> file already. Checking this box will result in the existing file being overwritten.',
+            { ref: text => <Ref>{text}</Ref> }
+          )}
         </InputWarning>
       </Row>
     )
