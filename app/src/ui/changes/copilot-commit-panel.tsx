@@ -320,10 +320,17 @@ export class CopilotCommitPanel extends React.Component<
 
     const description =
       filesSelectedCount === 0
-        ? 'Select the changes you want to commit and Copilot will group them into one or more commits and write a message for each.'
-        : `Copilot will group the ${filesSelectedCount} selected ${
-            filesSelectedCount === 1 ? 'file' : 'files'
-          } into one or more commits and write a message for each.`
+        ? t(
+            'Select the changes you want to commit and Copilot will group them into one or more commits and write a message for each.'
+          )
+        : filesSelectedCount === 1
+        ? t(
+            'Copilot will group the 1 selected file into one or more commits and write a message for each.'
+          )
+        : t(
+            'Copilot will group the {{count}} selected files into one or more commits and write a message for each.',
+            { count: filesSelectedCount }
+          )
 
     return (
       <>
@@ -382,7 +389,7 @@ export class CopilotCommitPanel extends React.Component<
                 this.props.runState.kind !== 'idle'
               ? getRunStatus(this.props.runState)
               : this.props.isWorking
-              ? 'Copilot is grouping your changes into one or more commits'
+              ? t('Copilot is grouping your changes into one or more commits')
               : null
           }
         />
@@ -401,35 +408,39 @@ function getRunStatus(
     state.kind !== 'closing' &&
     state.cancelRequested
   ) {
-    return 'Cancelling the commit run…'
+    return t('Cancelling the commit run…')
   }
   switch (state.kind) {
     case 'awaiting-consent':
-      return 'Waiting for your consent'
+      return t('Waiting for your consent')
     case 'preparing':
-      return 'Preparing selected changes…'
+      return t('Preparing selected changes…')
     case 'capturing':
-      return 'Freezing selected changes…'
+      return t('Freezing selected changes…')
     case 'analyzing':
-      return 'Planning selected changes…'
+      return t('Planning selected changes…')
     case 'summarizing-selection':
-      return 'Writing one message for all selected changes…'
+      return t('Writing one message for all selected changes…')
     case 'validating':
-      return 'Checking the complete commit plan…'
+      return t('Checking the complete commit plan…')
     case 'committing':
-      return `Creating commit ${state.index + 1} of ${state.total}: ${
-        state.title
-      }`
+      return t('Creating commit {{current}} of {{total}}: {{title}}', {
+        current: state.index + 1,
+        total: state.total,
+        title: state.title,
+      })
     case 'rolling-back':
-      return 'Undoing commits from this run…'
+      return t('Undoing commits from this run…')
     case 'refreshing':
-      return 'Refreshing selected changes…'
+      return t('Refreshing selected changes…')
     case 'closing':
-      return 'Finalizing local commits…'
+      return t('Finalizing local commits…')
     case 'finishing':
-      return 'Refreshing local commits…'
+      return t('Refreshing local commits…')
     case 'error':
-      return `Commit run stopped: ${state.error.message}`
+      return t('Commit run stopped: {{message}}', {
+        message: state.error.message,
+      })
     default:
       return assertNever(state, 'Unknown assisted commit run state')
   }

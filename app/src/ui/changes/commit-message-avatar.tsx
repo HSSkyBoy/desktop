@@ -23,7 +23,7 @@ import {
   getFriendlyEndpoint,
   IAccountIdentity,
 } from '../../models/account'
-import { t, tNodes } from '../../lib/i18n'
+import { localizeGitHubDocsUrl, t, tNodes } from '../../lib/i18n'
 
 export type CommitMessageAvatarWarningType =
   | 'none'
@@ -452,7 +452,9 @@ export class CommitMessageAvatar extends React.Component<
                   link: text => (
                     <LinkButton
                       ariaLabel={t('Learn more about commit attribution')}
-                      uri="https://docs.github.com/en/github/committing-changes-to-your-project/why-are-my-commits-linked-to-the-wrong-user"
+                      uri={localizeGitHubDocsUrl(
+                        'https://docs.github.com/en/github/committing-changes-to-your-project/why-are-my-commits-linked-to-the-wrong-user'
+                      )}
                     >
                       {text}
                     </LinkButton>

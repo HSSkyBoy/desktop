@@ -70,16 +70,21 @@ export class ChangedFile extends React.Component<IChangedFileProps, {}> {
       filePadding -
       statusWidth
 
-    const includedText =
+    const pathScreenReaderMessage =
       this.props.include === true
-        ? 'included'
+        ? t('{{path}} {{status}} included', {
+            path,
+            status: t(fileStatus),
+          })
         : this.props.include === undefined
-        ? 'partially included'
-        : 'not included'
-
-    const pathScreenReaderMessage = `${path} ${mapStatus(
-      status
-    )} ${includedText}`
+        ? t('{{path}} {{status}} partially included', {
+            path,
+            status: t(fileStatus),
+          })
+        : t('{{path}} {{status}} not included', {
+            path,
+            status: t(fileStatus),
+          })
 
     return (
       <div className="file">

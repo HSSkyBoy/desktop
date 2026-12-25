@@ -158,15 +158,17 @@ export class SubmoduleDiff extends React.Component<ISubmoduleDiffProps> {
   }
 
   private renderCommitSHA(sha: string, which?: 'previous' | 'new') {
-    const whichInfix = which === undefined ? '' : ` ${which}`
+    const ariaLabel =
+      which === 'previous'
+        ? t('Copy the full previous SHA')
+        : which === 'new'
+        ? t('Copy the full new SHA')
+        : t('Copy the full SHA')
 
     return (
       <>
         <Ref>{shortenSHA(sha)}</Ref>
-        <CopyButton
-          ariaLabel={`Copy the full${whichInfix} SHA`}
-          copyContent={sha}
-        />
+        <CopyButton ariaLabel={ariaLabel} copyContent={sha} />
       </>
     )
   }

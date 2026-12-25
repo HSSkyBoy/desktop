@@ -387,8 +387,8 @@ export class SelectedCommits extends React.Component<
       showContextualMenu([
         {
           label: __DARWIN__
-            ? 'File Does Not Exist on Disk'
-            : 'File does not exist on disk',
+            ? t('File Does Not Exist on Disk')
+            : t('File does not exist on disk'),
           enabled: false,
         },
       ])
@@ -397,7 +397,7 @@ export class SelectedCommits extends React.Component<
 
     const canOpenWithDefaultProgram = getDefaultFileAction(fullPath) === 'open'
     const openInExternalEditor = externalEditorLabel
-      ? `Open in ${externalEditorLabel}`
+      ? t('Open in {{editor}}', { editor: externalEditorLabel })
       : DefaultEditorLabel
 
     const items: IMenuItem[] = [

@@ -18,6 +18,7 @@ import {
 import noop from 'lodash/noop'
 import { offsetFrom } from '../../lib/offset-from'
 import { ExpiringOperationCache } from './expiring-operation-cache'
+import { t } from '../../lib/i18n'
 import { forceUnwrap } from '../../lib/fatal-error'
 import { IKnownBot, knownDotComBots } from '../../models/dot-com-bots'
 
@@ -390,8 +391,8 @@ export class Avatar extends React.Component<IAvatarProps, IAvatarState> {
   private renderAvatar = () => {
     const { imageError, user } = this.state
     const alt = user
-      ? `Avatar for ${user.name || user.email}`
-      : `Avatar for unknown user`
+      ? t('Avatar for {{name}}', { name: user.name || user.email })
+      : t('Avatar for unknown user')
     const now = Date.now()
     const src = this.state.candidates.find(c => {
       const lastFailed = FailingAvatars.get(c)

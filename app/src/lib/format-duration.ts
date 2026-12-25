@@ -1,6 +1,8 @@
+import { t } from './i18n'
+
 type TimeUnitDescriptor = {
   shortUnit: string
-  longUnit: string
+  longUnit: 'day' | 'hour' | 'minute' | 'second'
   ms: number
 }
 
@@ -34,6 +36,22 @@ export const formatPreciseDuration = (ms: number) => {
   return parts.join(' ')
 }
 
+function formatLongUnit(
+  unit: TimeUnitDescriptor['longUnit'],
+  qty: number
+): string {
+  switch (unit) {
+    case 'day':
+      return qty === 1 ? t('1 day') : t('{{count}} days', { count: qty })
+    case 'hour':
+      return qty === 1 ? t('1 hour') : t('{{count}} hours', { count: qty })
+    case 'minute':
+      return qty === 1 ? t('1 minute') : t('{{count}} minutes', { count: qty })
+    case 'second':
+      return qty === 1 ? t('1 second') : t('{{count}} seconds', { count: qty })
+  }
+}
+
 /**
  * Creates a long style precise duration format used for displaying things
  * like check run durations that typically only last for a few minutes.
@@ -50,7 +68,7 @@ export const formatLongPreciseDuration = (ms: number) => {
     if (parts.length > 0 || ms >= unit.ms || unit.shortUnit === 's') {
       const qty = Math.floor(ms / unit.ms)
       ms -= qty * unit.ms
-      parts.push(`${qty} ${unit.longUnit}${qty === 1 ? '' : 's'}`)
+      parts.push(formatLongUnit(unit.longUnit, qty))
     }
   }
 

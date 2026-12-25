@@ -2,6 +2,7 @@ import { app, dialog } from 'electron'
 import { setCrashMenu } from './menu'
 import { formatError } from '../lib/logging/format-error'
 import { CrashWindow } from './crash-window'
+import { t } from '../lib/i18n'
 
 let hasReportedUncaughtException = false
 
@@ -26,13 +27,11 @@ export function showUncaughtException(isLaunchError: boolean, error: Error) {
   window.onFailedToLoad(async () => {
     await dialog.showMessageBox({
       type: 'error',
-      title: __DARWIN__ ? `Unrecoverable Error` : 'Unrecoverable error',
-      message:
-        `GitHub Desktop has encountered an unrecoverable error and will need to restart.\n\n` +
-        `This has been reported to the team, but if you encounter this repeatedly please report ` +
-        `this issue to the GitHub Desktop issue tracker.\n\n${
-          error.stack || error.message
-        }`,
+      title: __DARWIN__ ? t('Unrecoverable Error') : t('Unrecoverable error'),
+      message: t(
+        'GitHub Desktop has encountered an unrecoverable error and will need to restart.\n\nThis has been reported to the team, but if you encounter this repeatedly please report this issue to the GitHub Desktop issue tracker.\n\n{{error}}',
+        { error: error.stack || error.message }
+      ),
     })
 
     if (!__DEV__) {

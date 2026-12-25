@@ -472,7 +472,9 @@ export class RepositorySettings extends React.Component<
           'repositoryAccountChangedFromSettingsCount'
         )
       } catch (e) {
-        errors.push(`Failed saving the repository account: ${e}`)
+        errors.push(
+          t('Failed saving the repository account: {{error}}', { error: e })
+        )
       }
     }
 
@@ -491,7 +493,9 @@ export class RepositorySettings extends React.Component<
             `RepositorySettings: unable to set remote URL at ${this.props.repository.path}`,
             e
           )
-          errors.push(`Failed setting the remote URL: ${e}`)
+          errors.push(
+            t('Failed setting the remote URL: {{error}}', { error: e })
+          )
         }
       }
     }
@@ -507,7 +511,9 @@ export class RepositorySettings extends React.Component<
           `RepositorySettings: unable to save gitignore at ${this.props.repository.path}`,
           e
         )
-        errors.push(`Failed saving the .gitignore file: ${e}`)
+        errors.push(
+          t('Failed saving the .gitignore file: {{error}}', { error: e })
+        )
       }
     }
 
@@ -573,7 +579,7 @@ export class RepositorySettings extends React.Component<
         `RepositorySettings: unable to update Git identity at ${this.props.repository.path}`,
         error
       )
-      errors.push(`Failed updating Git identity: ${error}`)
+      errors.push(t('Failed updating Git identity: {{error}}', { error }))
     }
 
     if (shouldRefreshAuthor) {

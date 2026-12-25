@@ -5454,8 +5454,10 @@ export class AppStore extends TypedBaseStore<IAppState> {
   ) {
     this.updateCheckoutProgress(repository, {
       kind: 'checkout',
-      title: `Refreshing ${__DARWIN__ ? 'Repository' : 'repository'}`,
-      description: 'Checking out',
+      title: __DARWIN__
+        ? t('Refreshing Repository')
+        : t('Refreshing repository'),
+      description: t('Checking out'),
       value: 1,
       target: commitish,
     })
@@ -6303,7 +6305,9 @@ export class AppStore extends TypedBaseStore<IAppState> {
       this.emitError(
         new ErrorWithMetadata(
           new Error(
-            'The repository is busy. Wait for the current operation to finish and try pushing again.'
+            t(
+              'The repository is busy. Wait for the current operation to finish and try pushing again.'
+            )
           ),
           {
             repository,
@@ -6381,7 +6385,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
     this.updatePushPullFetchProgress(repository, {
       kind: 'generic',
       title,
-      description: 'Fast-forwarding branches',
+      description: t('Fast-forwarding branches'),
       value: pushWeight + fetchWeight,
     })
     await this.fastForwardBranches(repository)
@@ -6647,7 +6651,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
           this.updatePushPullFetchProgress(repository, {
             kind: 'generic',
             title: refreshTitle,
-            description: 'Fast-forwarding branches',
+            description: t('Fast-forwarding branches'),
             value: refreshStartProgress,
           })
 
@@ -7268,7 +7272,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
         this.updatePushPullFetchProgress(repository, {
           kind: 'generic',
           title: refreshTitle,
-          description: 'Fast-forwarding branches',
+          description: t('Fast-forwarding branches'),
           value: fetchWeight,
         })
 
@@ -7535,7 +7539,10 @@ export class AppStore extends TypedBaseStore<IAppState> {
           const name = Path.basename(worktreePath)
           this.emitError(
             new Error(
-              `The worktree ${name} is available again and was left in place.`
+              t(
+                'The worktree {{name}} is available again and was left in place.',
+                { name }
+              )
             )
           )
         }
@@ -10417,7 +10424,10 @@ export class AppStore extends TypedBaseStore<IAppState> {
 
           this.emitError(
             new Error(
-              `Failed to move the repository directory to ${TrashNameLabel}.\n\nA common reason for this is that the directory or one of its files is open in another program.`
+              t(
+                'Failed to move the repository directory to {{trash}}.\n\nA common reason for this is that the directory or one of its files is open in another program.',
+                { trash: TrashNameLabel }
+              )
             )
           )
           return

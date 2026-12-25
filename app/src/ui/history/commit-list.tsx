@@ -223,24 +223,45 @@ export class CommitList extends React.Component<
         return
       }
 
-      const plural = keyboardReorderData.commits.length === 1 ? '' : 's'
+      const isSingle = keyboardReorderData.commits.length === 1
 
       if (insertionIndexPath !== null) {
         const { row } = insertionIndexPath
-
-        const insertionPoint =
-          row < this.props.commitSHAs.length
-            ? `before commit ${row + 1}`
-            : `after commit ${row}`
+        const isBefore = row < this.props.commitSHAs.length
+        const commitNumber = isBefore ? row + 1 : row
 
         this.setState({
-          reorderingMessage: `Press Enter to insert the selected commit${plural} ${insertionPoint} or Escape to cancel.`,
+          reorderingMessage: isSingle
+            ? isBefore
+              ? t(
+                  'Press Enter to insert the selected commit before commit {{number}} or Escape to cancel.',
+                  { number: commitNumber }
+                )
+              : t(
+                  'Press Enter to insert the selected commit after commit {{number}} or Escape to cancel.',
+                  { number: commitNumber }
+                )
+            : isBefore
+            ? t(
+                'Press Enter to insert the selected commits before commit {{number}} or Escape to cancel.',
+                { number: commitNumber }
+              )
+            : t(
+                'Press Enter to insert the selected commits after commit {{number}} or Escape to cancel.',
+                { number: commitNumber }
+              ),
         })
         return
       }
 
       this.setState({
-        reorderingMessage: `Use the Up and Down arrow keys to choose a new location for the selected commit${plural}, then press Enter to confirm or Escape to cancel.`,
+        reorderingMessage: isSingle
+          ? t(
+              'Use the Up and Down arrow keys to choose a new location for the selected commit, then press Enter to confirm or Escape to cancel.'
+            )
+          : t(
+              'Use the Up and Down arrow keys to choose a new location for the selected commits, then press Enter to confirm or Escape to cancel.'
+            ),
       })
     },
     500
