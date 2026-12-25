@@ -4,8 +4,7 @@ import { Dispatcher } from '../dispatcher'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
 import { RetryAction } from '../../models/retry-actions'
 import { SignInResult } from '../../lib/stores'
-
-const okButtonText = __DARWIN__ ? 'Continue in Browser' : 'Continue in browser'
+import { t } from '../../lib/i18n'
 
 interface ISAMLReauthRequiredDialogProps {
   readonly dispatcher: Dispatcher
@@ -35,10 +34,15 @@ export class SAMLReauthRequiredDialog extends React.Component<
   }
 
   public render() {
+    const okButtonText = __DARWIN__
+      ? t('Continue in Browser')
+      : t('Continue in browser')
     return (
       <Dialog
         title={
-          __DARWIN__ ? 'Re-authorization Required' : 'Re-authorization required'
+          __DARWIN__
+            ? t('Re-authorization Required')
+            : t('Re-authorization required')
         }
         loading={this.state.loading}
         onDismissed={this.props.onDismissed}
@@ -47,14 +51,15 @@ export class SAMLReauthRequiredDialog extends React.Component<
       >
         <DialogContent>
           <p>
-            The "{this.props.organizationName}" organization has enabled or
-            enforced SAML SSO. To access this repository, you must sign in again
-            and grant GitHub Desktop permission to access the organization's
-            repositories.
+            {t(
+              'The "{{org}}" organization has enabled or enforced SAML SSO. To access this repository, you must sign in again and grant GitHub Desktop permission to access the organization\'s repositories.',
+              { org: this.props.organizationName }
+            )}
           </p>
           <p>
-            Would you like to open a browser to grant GitHub Desktop permission
-            to access the repository?
+            {t(
+              'Would you like to open a browser to grant GitHub Desktop permission to access the repository?'
+            )}
           </p>
         </DialogContent>
         <DialogFooter>

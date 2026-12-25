@@ -4,6 +4,7 @@ import { Row } from '../lib/row'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
 import { Checkbox, CheckboxValue } from '../lib/checkbox'
 import { PasswordTextBox } from '../lib/password-text-box'
+import { t } from '../../lib/i18n'
 
 interface ISSHKeyPassphraseProps {
   readonly keyPath: string
@@ -36,7 +37,7 @@ export class SSHKeyPassphrase extends React.Component<
       <Dialog
         id="ssh-key-passphrase"
         type="normal"
-        title="SSH Key Passphrase"
+        title={t('SSH Key Passphrase')}
         backdropDismissable={false}
         onSubmit={this.onSubmit}
         onDismissed={this.onCancel}
@@ -44,14 +45,16 @@ export class SSHKeyPassphrase extends React.Component<
         <DialogContent>
           <Row>
             <PasswordTextBox
-              label={`Enter passphrase for key '${this.props.keyPath}':`}
+              label={t("Enter passphrase for key '{{keyPath}}':", {
+                keyPath: this.props.keyPath,
+              })}
               value={this.state.passphrase}
               onValueChanged={this.onValueChanged}
             />
           </Row>
           <Row>
             <Checkbox
-              label="Remember passphrase"
+              label={t('Remember passphrase')}
               value={
                 this.state.rememberPassphrase
                   ? CheckboxValue.On

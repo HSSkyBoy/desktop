@@ -2,6 +2,7 @@ import * as React from 'react'
 import { TransitionGroup, CSSTransition } from 'react-transition-group'
 import { WindowState } from '../../lib/window-state'
 import { KeyboardShortcut } from '../keyboard-shortcut/keyboard-shortcut'
+import { tNodes } from '../../lib/i18n'
 
 interface IFullScreenInfoProps {
   readonly windowState: WindowState | null
@@ -153,8 +154,11 @@ export class FullScreenInfo extends React.Component<
         timeout={toastTransitionTimeout}
       >
         <div key="notification" className="toast-notification">
-          Press <KeyboardShortcut darwinKeys={['^', '⌘', 'F']} keys={['F11']} />{' '}
-          to exit fullscreen
+          {tNodes('Press <shortcut></shortcut> to exit fullscreen', {
+            shortcut: () => (
+              <KeyboardShortcut darwinKeys={['^', '⌘', 'F']} keys={['F11']} />
+            ),
+          })}
         </div>
       </CSSTransition>
     )

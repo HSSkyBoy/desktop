@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { SuccessBanner } from './success-banner'
+import { tNodes } from '../../lib/i18n'
 
 interface ICherryPickUndoneBannerProps {
   readonly targetBranchName: string
@@ -13,12 +14,15 @@ export class CherryPickUndone extends React.Component<
 > {
   public render() {
     const { countCherryPicked, targetBranchName, onDismissed } = this.props
-    const pluralized = countCherryPicked === 1 ? 'commit' : 'commits'
     return (
       <SuccessBanner timeout={5000} onDismissed={onDismissed}>
-        Cherry-pick undone. Successfully removed the {countCherryPicked}
-        {' copied '}
-        {pluralized} from <strong>{targetBranchName}</strong>.
+        {tNodes(
+          countCherryPicked === 1
+            ? 'Cherry-pick undone. Successfully removed the {{count}} copied commit from <strong>{{branch}}</strong>.'
+            : 'Cherry-pick undone. Successfully removed the {{count}} copied commits from <strong>{{branch}}</strong>.',
+          { strong: text => <strong>{text}</strong> },
+          { count: countCherryPicked, branch: targetBranchName }
+        )}
       </SuccessBanner>
     )
   }

@@ -6,6 +6,7 @@ import { Ref } from '../lib/ref'
 import { forceUnwrap } from '../../lib/fatal-error'
 import { UpstreamRemoteName } from '../../lib/stores'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
+import { t, tNodes } from '../../lib/i18n'
 
 interface IUpstreamAlreadyExistsProps {
   readonly repository: Repository
@@ -41,7 +42,9 @@ export class UpstreamAlreadyExists extends React.Component<IUpstreamAlreadyExist
     return (
       <Dialog
         title={
-          __DARWIN__ ? 'Upstream Already Exists' : 'Upstream already exists'
+          __DARWIN__
+            ? t('Upstream Already Exists')
+            : t('Upstream already exists')
         }
         onDismissed={this.props.onDismissed}
         onSubmit={this.onUpdate}
@@ -49,25 +52,41 @@ export class UpstreamAlreadyExists extends React.Component<IUpstreamAlreadyExist
       >
         <DialogContent>
           <p>
-            The repository <Ref>{name}</Ref> is a fork of{' '}
-            <Ref>{parentName}</Ref>, but its <Ref>{UpstreamRemoteName}</Ref>{' '}
-            remote points elsewhere.
+            {tNodes(
+              'The repository <repo>{{name}}</repo> is a fork of <parent>{{parent}}</parent>, but its <remote>{{remote}}</remote> remote points elsewhere.',
+              {
+                repo: text => <Ref>{text}</Ref>,
+                parent: text => <Ref>{text}</Ref>,
+                remote: text => <Ref>{text}</Ref>,
+              },
+              { name, parent: parentName, remote: UpstreamRemoteName }
+            )}
           </p>
           <ul>
             <li>
-              Current: <Ref>{existingURL}</Ref>
+              {tNodes(
+                'Current: <url>{{url}}</url>',
+                { url: text => <Ref>{text}</Ref> },
+                { url: existingURL }
+              )}
             </li>
             <li>
-              Expected: <Ref>{replacementURL}</Ref>
+              {tNodes(
+                'Expected: <url>{{url}}</url>',
+                { url: text => <Ref>{text}</Ref> },
+                { url: replacementURL }
+              )}
             </li>
           </ul>
-          <p>Would you like to update the remote to use the expected URL?</p>
+          <p>
+            {t('Would you like to update the remote to use the expected URL?')}
+          </p>
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
             destructive={true}
-            okButtonText="Update"
-            cancelButtonText="Ignore"
+            okButtonText={t('Update')}
+            cancelButtonText={t('Ignore')}
             onCancelButtonClick={this.onIgnore}
           />
         </DialogFooter>

@@ -10,6 +10,7 @@ import {
 } from '../main-process-proxy'
 import * as ipcRenderer from '../../lib/ipc-renderer'
 import { Button } from '../lib/button'
+import { t } from '../../lib/i18n'
 
 // These paths are all drawn to a 10x10 view box and replicate the symbols
 // seen on Windows 10 window controls.
@@ -90,11 +91,11 @@ export class WindowControls extends React.Component<{}, IWindowControlState> {
 
   private renderButton(
     name: string,
+    title: string,
     onClick: React.EventHandler<React.MouseEvent<any>>,
     path: string
   ) {
     const className = classNames('window-control', name)
-    const title = name[0].toUpperCase() + name.substring(1)
 
     return (
       <Button
@@ -119,12 +120,32 @@ export class WindowControls extends React.Component<{}, IWindowControlState> {
       return <span />
     }
 
-    const min = this.renderButton('minimize', this.onMinimize, minimizePath)
+    const min = this.renderButton(
+      'minimize',
+      t('Minimize'),
+      this.onMinimize,
+      minimizePath
+    )
     const maximizeOrRestore =
       this.state.windowState === 'maximized'
-        ? this.renderButton('restore', this.onRestore, restorePath)
-        : this.renderButton('maximize', this.onMaximize, maximizePath)
-    const close = this.renderButton('close', this.onClose, closePath)
+        ? this.renderButton(
+            'restore',
+            t('Restore'),
+            this.onRestore,
+            restorePath
+          )
+        : this.renderButton(
+            'maximize',
+            t('Maximize'),
+            this.onMaximize,
+            maximizePath
+          )
+    const close = this.renderButton(
+      'close',
+      t('Close'),
+      this.onClose,
+      closePath
+    )
 
     return (
       <div className="window-controls">

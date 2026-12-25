@@ -2,6 +2,7 @@ import * as React from 'react'
 import * as URL from 'url'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
+import { t, tNodes } from '../../lib/i18n'
 
 interface IUntrustedCertificateProps {
   /** The untrusted certificate. */
@@ -37,36 +38,43 @@ export class UntrustedCertificate extends React.Component<
 
     return (
       <Dialog
-        title={__DARWIN__ ? 'Untrusted Server' : 'Untrusted server'}
+        title={__DARWIN__ ? t('Untrusted Server') : t('Untrusted server')}
         onDismissed={this.props.onDismissed}
         onSubmit={this.onContinue}
         type={__DARWIN__ ? 'warning' : 'error'}
       >
         <DialogContent>
           <p>
-            GitHub Desktop cannot verify the identity of {host}. The certificate
-            ({this.props.certificate.subjectName}) is invalid or untrusted.{' '}
-            <strong>
-              This may indicate attackers are trying to steal your data.
-            </strong>
+            {tNodes(
+              'GitHub Desktop cannot verify the identity of {{host}}. The certificate ({{subject}}) is invalid or untrusted. <strong>This may indicate attackers are trying to steal your data.</strong>',
+              { strong: text => <strong>{text}</strong> },
+              {
+                host: host ?? '',
+                subject: this.props.certificate.subjectName,
+              }
+            )}
           </p>
-          <p>In some cases, this may be expected. For example:</p>
+          <p>{t('In some cases, this may be expected. For example:')}</p>
           <ul>
-            <li>If this is a GitHub Enterprise trial.</li>
+            <li>{t('If this is a GitHub Enterprise trial.')}</li>
             <li>
-              If your GitHub Enterprise instance is run on an unusual top-level
-              domain.
+              {t(
+                'If your GitHub Enterprise instance is run on an unusual top-level domain.'
+              )}
             </li>
           </ul>
           <p>
-            If you are unsure of what to do, cancel and contact your system
-            administrator.
+            {t(
+              'If you are unsure of what to do, cancel and contact your system administrator.'
+            )}
           </p>
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
             destructive={true}
-            okButtonText={__DARWIN__ ? 'View Certificate' : 'Add certificate'}
+            okButtonText={
+              __DARWIN__ ? t('View Certificate') : t('Add certificate')
+            }
           />
         </DialogFooter>
       </Dialog>
