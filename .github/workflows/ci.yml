@@ -140,27 +140,33 @@ jobs:
       - run: npm run validate-changelog
       - name: Ensure a clean working directory
         run: git diff --name-status --exit-code
+  build-matrix:
+    name: Select Build Matrix
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - id: set-matrix
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            echo 'matrix={"include":[{"os":"windows-2025","arch":"x64","friendlyName":"Windows"}]}' >> "$GITHUB_OUTPUT"
+          else
+            echo 'matrix={"include":[{"os":"macos-15","arch":"x64","friendlyName":"macOS"},{"os":"macos-15","arch":"arm64","friendlyName":"macOS"},{"os":"windows-2025","arch":"x64","friendlyName":"Windows"},{"os":"windows-2025","arch":"arm64","friendlyName":"Windows"}]}' >> "$GITHUB_OUTPUT"
+          fi
   build:
     name:
       ${{ matrix.friendlyName }} ${{ matrix.arch }} ${{ inputs.environment ||
       'production' }}
-    if:
-      github.event_name != 'push' || (matrix.os == 'windows-2025' && matrix.arch
-      == 'x64')
+    needs: build-matrix
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read
       id-token: write
     strategy:
       fail-fast: false
-      matrix:
-        os: [macos-15, windows-2025]
-        arch: [x64, arm64]
-        include:
-          - os: macos-15
-            friendlyName: macOS
-          - os: windows-2025
-            friendlyName: Windows
+      matrix: ${{ fromJSON(needs.build-matrix.outputs.matrix) }}
     timeout-minutes: 60
     environment: ${{ inputs.environment || 'production' }}
     env:
@@ -392,9 +398,9 @@ jobs:
             friendlyName: Windows
             arch: x64
     timeout-minutes: 60
-    environment: ${{ inputs.environment }}
+    environment: ${{ inputs.environment || 'production' }}
     env:
-      RELEASE_CHANNEL: ${{ inputs.environment }}
+      RELEASE_CHANNEL: ${{ inputs.environment || 'production' }}
     steps:
       - uses: actions/checkout@v7
         with:

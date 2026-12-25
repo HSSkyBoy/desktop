@@ -157,14 +157,18 @@ export function localizeGitHubDocsUrl(url: string): string {
   )
 }
 
+export type TranslationValues = Readonly<
+  Record<string, string | number | boolean | null | undefined>
+>
+
 /**
  * Translate a string using English source text as the key.
  */
-export function t(key: string, options?: TOptions): string {
+export function t(key: string, options?: TranslationValues): string {
   return String(
     i18next.t(key, {
       defaultValue: key,
-      ...options,
+      ...(options as TOptions | undefined),
     })
   )
 }
@@ -177,7 +181,7 @@ export function t(key: string, options?: TOptions): string {
 export function tNodes(
   key: string,
   components: Readonly<Record<string, (text: string) => React.ReactNode>>,
-  values?: TOptions
+  values?: TranslationValues
 ): React.ReactNode {
   const translated = t(key, values)
   const tagRegex = /<([a-zA-Z0-9_-]+)>([\s\S]*?)<\/\1>/g
