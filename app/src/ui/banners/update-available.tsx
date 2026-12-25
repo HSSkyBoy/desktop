@@ -74,22 +74,24 @@ export class UpdateAvailable extends React.Component<IUpdateAvailableProps> {
     if (this.props.isX64ToARM64ImmediateAutoUpdate) {
       return (
         <span onSubmit={this.updateNow}>
-          An optimized version of GitHub Desktop is available for your{' '}
-          {__DARWIN__ ? 'Apple silicon' : 'Arm64'} machine and will be installed
-          at the next launch or{' '}
-          <LinkButton onClick={this.updateNow}>
-            restart GitHub Desktop
-          </LinkButton>{' '}
-          now.
+          {tNodes(
+            'An optimized version of GitHub Desktop is available for your {{arch}} machine and will be installed at the next launch or <restart>restart GitHub Desktop</restart> now.',
+            {
+              restart: text => (
+                <LinkButton onClick={this.updateNow}>{text}</LinkButton>
+              ),
+            },
+            { arch: __DARWIN__ ? 'Apple silicon' : 'Arm64' }
+          )}
         </span>
       )
     }
 
     if (this.props.isUpdateShowcaseVisible) {
-      const version =
+      const latestVersion =
         this.props.newReleases !== null && this.props.newReleases.length > 0
-          ? ` with GitHub Desktop ${this.props.newReleases[0].latestVersion}`
-          : ''
+          ? this.props.newReleases[0].latestVersion
+          : undefined
 
       return (
         <span>
@@ -100,12 +102,38 @@ export class UpdateAvailable extends React.Component<IUpdateAvailableProps> {
               emoji={this.props.emoji}
             />
           </span>
-          Exciting new features have been added{version}. See{' '}
-          <LinkButton onClick={this.showReleaseNotes}>what's new</LinkButton> or{' '}
-          <LinkButton onClick={this.dismissUpdateShowCaseVisibility}>
-            dismiss
-          </LinkButton>
-          .
+          {latestVersion !== undefined
+            ? tNodes(
+                "Exciting new features have been added with GitHub Desktop {{version}}. See <notes>what's new</notes> or <dismiss>dismiss</dismiss>.",
+                {
+                  notes: text => (
+                    <LinkButton onClick={this.showReleaseNotes}>
+                      {text}
+                    </LinkButton>
+                  ),
+                  dismiss: text => (
+                    <LinkButton onClick={this.dismissUpdateShowCaseVisibility}>
+                      {text}
+                    </LinkButton>
+                  ),
+                },
+                { version: latestVersion }
+              )
+            : tNodes(
+                "Exciting new features have been added. See <notes>what's new</notes> or <dismiss>dismiss</dismiss>.",
+                {
+                  notes: text => (
+                    <LinkButton onClick={this.showReleaseNotes}>
+                      {text}
+                    </LinkButton>
+                  ),
+                  dismiss: text => (
+                    <LinkButton onClick={this.dismissUpdateShowCaseVisibility}>
+                      {text}
+                    </LinkButton>
+                  ),
+                }
+              )}
         </span>
       )
     }
@@ -113,19 +141,22 @@ export class UpdateAvailable extends React.Component<IUpdateAvailableProps> {
     if (this.props.prioritizeUpdate) {
       return (
         <span onSubmit={this.updateNow}>
-          This version of GitHub Desktop is missing{' '}
-          {this.props.prioritizeUpdateInfoUrl ? (
-            <LinkButton uri={this.props.prioritizeUpdateInfoUrl}>
-              important updates
-            </LinkButton>
-          ) : (
-            'important updates'
+          {tNodes(
+            'This version of GitHub Desktop is missing <important>important updates</important>. Please <restart>restart GitHub Desktop</restart> now to install pending updates.',
+            {
+              important: text =>
+                this.props.prioritizeUpdateInfoUrl ? (
+                  <LinkButton uri={this.props.prioritizeUpdateInfoUrl}>
+                    {text}
+                  </LinkButton>
+                ) : (
+                  text
+                ),
+              restart: text => (
+                <LinkButton onClick={this.updateNow}>{text}</LinkButton>
+              ),
+            }
           )}
-          . Please{' '}
-          <LinkButton onClick={this.updateNow}>
-            restart GitHub Desktop
-          </LinkButton>{' '}
-          now to install pending updates.
         </span>
       )
     }

@@ -1039,15 +1039,20 @@ export class CommitMessage extends React.Component<
       >
         <div id={this.assistedAuthorWarningID} role="alert">
           <p>
-            Your commit author email does not meet this repository's rules.
-            {canBypass && ' You can bypass these rules.'}
+            {canBypass
+              ? t(
+                  "Your commit author email does not meet this repository's rules. You can bypass these rules."
+                )
+              : t(
+                  "Your commit author email does not meet this repository's rules."
+                )}
           </p>
           {repository.gitHubRepository !== null && branch !== null && (
             <RepoRulesMetadataFailureList
               repository={repository.gitHubRepository}
               branch={branch}
               failures={repoRuleCommitAuthorFailures}
-              leadingText="The commit author email"
+              leadingText={t('The commit author email')}
             />
           )}
         </div>
@@ -1056,7 +1061,7 @@ export class CommitMessage extends React.Component<
           onClick={this.onOpenRepositorySettings}
           disabled={this.isBusy}
         >
-          Update author email
+          {t('Update author email')}
         </Button>
       </CommitWarning>
     )
@@ -1439,7 +1444,7 @@ export class CommitMessage extends React.Component<
         >
           <AriaLiveContainer
             message={
-              isGeneratingCommitMessage ? 'Generating commit details…' : ''
+              isGeneratingCommitMessage ? t('Generating commit details…') : ''
             }
           />
           <Octicon
@@ -1450,7 +1455,7 @@ export class CommitMessage extends React.Component<
             }
           />
           {shouldShowGenerateCommitMessageCallOut && (
-            <span className="call-to-action-bubble">New</span>
+            <span className="call-to-action-bubble">{t('New')}</span>
           )}
         </Button>
       </>
@@ -1827,78 +1832,127 @@ export class CommitMessage extends React.Component<
       )
     } else if (repoRuleWarningToDisplay === 'publish') {
       const canBypass = ruleEnforcementStatuses.get('publish') === 'bypass'
+      const gitHubRepository = repository.gitHubRepository
+      const rulesetsLink = (text: string) => (
+        <RepoRulesetsForBranchLink
+          repository={gitHubRepository}
+          branch={branch}
+        >
+          {text}
+        </RepoRulesetsForBranchLink>
+      )
 
       return (
         <CommitWarning
           icon={canBypass ? CommitWarningIcon.Warning : CommitWarningIcon.Error}
         >
-          The branch name <strong>{branch}</strong> fails{' '}
-          <RepoRulesetsForBranchLink
-            repository={repository.gitHubRepository}
-            branch={branch}
-          >
-            one or more rules
-          </RepoRulesetsForBranchLink>{' '}
-          that {canBypass ? 'would' : 'will'} prevent it from being published
-          {canBypass && ', but you can bypass them. Proceed with caution!'}
-          {!canBypass && (
-            <>
-              . Want to{' '}
-              <LinkButton onClick={this.onSwitchBranch}>
-                switch branches
-              </LinkButton>
-              ?
-            </>
-          )}
+          {canBypass
+            ? tNodes(
+                'The branch name <strong>{{branch}}</strong> fails <rules>one or more rules</rules> that would prevent it from being published, but you can bypass them. Proceed with caution!',
+                {
+                  strong: text => <strong>{text}</strong>,
+                  rules: rulesetsLink,
+                },
+                { branch }
+              )
+            : tNodes(
+                'The branch name <strong>{{branch}}</strong> fails <rules>one or more rules</rules> that will prevent it from being published. Want to <switch>switch branches</switch>?',
+                {
+                  strong: text => <strong>{text}</strong>,
+                  rules: rulesetsLink,
+                  switch: text => (
+                    <LinkButton onClick={this.onSwitchBranch}>
+                      {text}
+                    </LinkButton>
+                  ),
+                },
+                { branch }
+              )}
         </CommitWarning>
       )
     } else if (repoRuleWarningToDisplay === 'commitSigning') {
       const canBypass = repoRulesInfo.signedCommitsRequired === 'bypass'
+      const gitHubRepository = repository.gitHubRepository
+      const rulesetsLink = (text: string) => (
+        <RepoRulesetsForBranchLink
+          repository={gitHubRepository}
+          branch={branch}
+        >
+          {text}
+        </RepoRulesetsForBranchLink>
+      )
 
       return (
         <CommitWarning
           icon={canBypass ? CommitWarningIcon.Warning : CommitWarningIcon.Error}
         >
-          <RepoRulesetsForBranchLink
-            repository={repository.gitHubRepository}
-            branch={branch}
-          >
-            One or more rules
-          </RepoRulesetsForBranchLink>{' '}
-          apply to the branch <strong>{branch}</strong> that require signed
-          commits
-          {canBypass && ', but you can bypass them. Proceed with caution!'}
-          {!canBypass && '.'}{' '}
-          <LinkButton uri="https://docs.github.com/authentication/managing-commit-signature-verification/signing-commits">
-            Learn more about commit signing.
-          </LinkButton>
+          {canBypass
+            ? tNodes(
+                '<rules>One or more rules</rules> apply to the branch <strong>{{branch}}</strong> that require signed commits, but you can bypass them. Proceed with caution! <learn>Learn more about commit signing.</learn>',
+                {
+                  rules: rulesetsLink,
+                  strong: text => <strong>{text}</strong>,
+                  learn: text => (
+                    <LinkButton uri="https://docs.github.com/authentication/managing-commit-signature-verification/signing-commits">
+                      {text}
+                    </LinkButton>
+                  ),
+                },
+                { branch }
+              )
+            : tNodes(
+                '<rules>One or more rules</rules> apply to the branch <strong>{{branch}}</strong> that require signed commits. <learn>Learn more about commit signing.</learn>',
+                {
+                  rules: rulesetsLink,
+                  strong: text => <strong>{text}</strong>,
+                  learn: text => (
+                    <LinkButton uri="https://docs.github.com/authentication/managing-commit-signature-verification/signing-commits">
+                      {text}
+                    </LinkButton>
+                  ),
+                },
+                { branch }
+              )}
         </CommitWarning>
       )
     } else if (repoRuleWarningToDisplay === 'basic') {
       const canBypass = repoRulesInfo.basicCommitWarning === 'bypass'
+      const gitHubRepository = repository.gitHubRepository
+      const rulesetsLink = (text: string) => (
+        <RepoRulesetsForBranchLink
+          repository={gitHubRepository}
+          branch={branch}
+        >
+          {text}
+        </RepoRulesetsForBranchLink>
+      )
 
       return (
         <CommitWarning
           icon={canBypass ? CommitWarningIcon.Warning : CommitWarningIcon.Error}
         >
-          <RepoRulesetsForBranchLink
-            repository={repository.gitHubRepository}
-            branch={branch}
-          >
-            One or more rules
-          </RepoRulesetsForBranchLink>{' '}
-          apply to the branch <strong>{branch}</strong> that{' '}
-          {canBypass ? 'would' : 'will'} prevent pushing
-          {canBypass && ', but you can bypass them. Proceed with caution!'}
-          {!canBypass && (
-            <>
-              . Want to{' '}
-              <LinkButton onClick={this.onSwitchBranch}>
-                switch branches
-              </LinkButton>
-              ?
-            </>
-          )}
+          {canBypass
+            ? tNodes(
+                '<rules>One or more rules</rules> apply to the branch <strong>{{branch}}</strong> that would prevent pushing, but you can bypass them. Proceed with caution!',
+                {
+                  rules: rulesetsLink,
+                  strong: text => <strong>{text}</strong>,
+                },
+                { branch }
+              )
+            : tNodes(
+                '<rules>One or more rules</rules> apply to the branch <strong>{{branch}}</strong> that will prevent pushing. Want to <switch>switch branches</switch>?',
+                {
+                  rules: rulesetsLink,
+                  strong: text => <strong>{text}</strong>,
+                  switch: text => (
+                    <LinkButton onClick={this.onSwitchBranch}>
+                      {text}
+                    </LinkButton>
+                  ),
+                },
+                { branch }
+              )}
         </CommitWarning>
       )
     } else {
@@ -1922,9 +1976,11 @@ export class CommitMessage extends React.Component<
       return
     }
 
-    const header = __DARWIN__
-      ? 'Commit Message Rule Failures'
-      : 'Commit message rule failures'
+    const header = t(
+      __DARWIN__
+        ? 'Commit Message Rule Failures'
+        : 'Commit message rule failures'
+    )
     return (
       <Popover
         anchor={this.summaryTextInput}
@@ -1940,7 +1996,7 @@ export class CommitMessage extends React.Component<
           repository={repository.gitHubRepository}
           branch={branch}
           failures={this.state.repoRuleCommitMessageFailures}
-          leadingText="This commit message"
+          leadingText={t('This commit message')}
         />
       </Popover>
     )

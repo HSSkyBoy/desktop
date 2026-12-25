@@ -117,7 +117,11 @@ export class RepositorySettings extends React.Component<
         `RepositorySettings: unable to read root .gitignore file for ${this.props.repository.path}`,
         e
       )
-      this.setState({ errors: [`Could not read root .gitignore: ${e}`] })
+      this.setState({
+        errors: [
+          t('Could not read root .gitignore: {{error}}', { error: String(e) }),
+        ],
+      })
     }
 
     const localCommitterName = await getConfigValue(
@@ -377,7 +381,7 @@ export class RepositorySettings extends React.Component<
     return (
       <div className="repository-account">
         <Select
-          label="Account"
+          label={t('Account')}
           value={
             identity === null
               ? ''
@@ -385,13 +389,15 @@ export class RepositorySettings extends React.Component<
           }
           onChange={this.onAccountChanged}
         >
-          <option value="">None (unassigned)</option>
+          <option value="">{t('None (unassigned)')}</option>
           {identity !== null && signedOut && (
             <option
               value={this.getAccountOptionValue(identity)}
               disabled={true}
             >
-              {this.getAccountLabel(identity)} (signed out)
+              {t('{{account}} (signed out)', {
+                account: this.getAccountLabel(identity),
+              })}
             </option>
           )}
           {this.eligibleAccounts.map(account => (
@@ -404,10 +410,13 @@ export class RepositorySettings extends React.Component<
           ))}
         </Select>
         <p className="repository-account-description">
-          The account used for GitHub API requests and HTTPS authentication.
           {this.props.commitIdentitySettings?.mode === 'desktop'
-            ? ' This also selects the commit identity used by GitHub Desktop.'
-            : ' This does not change your Git author name or email.'}
+            ? t(
+                'The account used for GitHub API requests and HTTPS authentication. This also selects the commit identity used by GitHub Desktop.'
+              )
+            : t(
+                'The account used for GitHub API requests and HTTPS authentication. This does not change your Git author name or email.'
+              )}
         </p>
       </div>
     )

@@ -2942,7 +2942,7 @@ export class App extends React.Component<IAppProps, IAppState> {
             onAccepted={onAccepted}
             onDismissed={onPopupDismissedFn}
           >
-            Review and edit the generated message carefully before use.
+            {t('Review and edit the generated message carefully before use.')}
           </CopilotDisclaimer>
         )
       }
@@ -2953,12 +2953,9 @@ export class App extends React.Component<IAppProps, IAppState> {
             onAccepted={popup.onAccepted}
             onDismissed={onPopupDismissedFn}
           >
-            Copilot will plan your selected changes, and GitHub Desktop will
-            create one or more local commits with their generated messages.
-            Copilot will not edit your files. You can cancel before local
-            acceptance to undo commits created by this run. If Push after
-            committing is enabled, all local commits are kept once pushing
-            starts, even if the push fails.
+            {t(
+              'Copilot will plan your selected changes, and GitHub Desktop will create one or more local commits with their generated messages. Copilot will not edit your files. You can cancel before local acceptance to undo commits created by this run. If Push after committing is enabled, all local commits are kept once pushing starts, even if the push fails.'
+            )}
           </CopilotDisclaimer>
         )
       }
@@ -2975,8 +2972,9 @@ export class App extends React.Component<IAppProps, IAppState> {
             onAccepted={onAccepted}
             onDismissed={onPopupDismissedFn}
           >
-            Review the suggested resolutions carefully before applying them to
-            your files.
+            {t(
+              'Review the suggested resolutions carefully before applying them to your files.'
+            )}
           </CopilotDisclaimer>
         )
       }
@@ -4387,5 +4385,5 @@ export class App extends React.Component<IAppProps, IAppState> {
 }
 
 function NoRepositorySelected() {
-  return <div className="panel blankslate">No repository selected</div>
+  return <div className="panel blankslate">{t('No repository selected')}</div>
 }

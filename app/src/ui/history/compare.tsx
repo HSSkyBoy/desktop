@@ -170,7 +170,7 @@ export class CompareSidebar extends React.Component<
       <div id="compare-view" role="tabpanel" aria-labelledby="history-tab">
         <div className="compare-form">
           <FancyTextBox
-            ariaLabel="Branch filter"
+            ariaLabel={t('Branch filter')}
             symbol={octicons.gitBranch}
             displayClearButton={true}
             placeholder={placeholderText}

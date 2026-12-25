@@ -794,8 +794,9 @@ export class CreateRepository extends React.Component<
         {this.renderInvalidPathError()}
         {protectedDestination && (
           <DialogError>
-            Finish or cancel the assisted commit run before creating a
-            repository in this directory.
+            {t(
+              'Finish or cancel the assisted commit run before creating a repository in this directory.'
+            )}
           </DialogError>
         )}
 
