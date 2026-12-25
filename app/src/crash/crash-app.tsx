@@ -11,6 +11,7 @@ import { getVersion } from '../ui/lib/app-proxy'
 import { getOS } from '../lib/get-os'
 import * as ipcRenderer from '../lib/ipc-renderer'
 import { getCurrentWindowState } from '../ui/main-process-proxy'
+import { t, tNodes } from '../lib/i18n'
 
 type CrashAppProps = Record<string, never>
 
@@ -134,8 +135,8 @@ export class CrashApp extends React.Component<CrashAppProps, ICrashAppState> {
   private renderTitle() {
     const message =
       this.state.type === 'launch'
-        ? 'GitHub Desktop failed to launch'
-        : 'GitHub Desktop encountered an error'
+        ? t('GitHub Desktop failed to launch')
+        : t('GitHub Desktop encountered an error')
 
     return (
       <header>
@@ -149,19 +150,19 @@ export class CrashApp extends React.Component<CrashAppProps, ICrashAppState> {
     if (this.state.type === 'launch') {
       return (
         <p>
-          GitHub Desktop encountered a catastrophic error that prevents it from
-          launching. This has been reported to the team, but if you encounter
-          this repeatedly please report this issue to the GitHub Desktop{' '}
-          <LinkButton uri={issuesUri}>issue tracker</LinkButton>.
+          {tNodes(
+            'GitHub Desktop encountered a catastrophic error that prevents it from launching. This has been reported to the team, but if you encounter this repeatedly please report this issue to the GitHub Desktop <link>issue tracker</link>.',
+            { link: text => <LinkButton uri={issuesUri}>{text}</LinkButton> }
+          )}
         </p>
       )
     } else {
       return (
         <p>
-          GitHub Desktop has encountered an unrecoverable error and will need to
-          restart. This has been reported to the team, but if you encounter this
-          repeatedly please report this issue to the GitHub Desktop{' '}
-          <LinkButton uri={issuesUri}>issue tracker</LinkButton>.
+          {tNodes(
+            'GitHub Desktop has encountered an unrecoverable error and will need to restart. This has been reported to the team, but if you encounter this repeatedly please report this issue to the GitHub Desktop <link>issue tracker</link>.',
+            { link: text => <LinkButton uri={issuesUri}>{text}</LinkButton> }
+          )}
         </p>
       )
     }
@@ -186,9 +187,9 @@ export class CrashApp extends React.Component<CrashAppProps, ICrashAppState> {
     // We don't support restarting in dev mode since we can't
     // control the life time of the dev server.
     if (__DEV__) {
-      quitText = __DARWIN__ ? 'Quit' : 'Exit'
+      quitText = __DARWIN__ ? t('Quit') : t('Exit')
     } else {
-      quitText = __DARWIN__ ? 'Quit and Restart' : 'Exit and restart'
+      quitText = __DARWIN__ ? t('Quit and Restart') : t('Exit and restart')
     }
 
     return (

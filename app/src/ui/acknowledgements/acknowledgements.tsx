@@ -5,6 +5,7 @@ import { getAppPath } from '../lib/app-proxy'
 import { Loading } from '../lib/loading'
 import { LinkButton } from '../lib/link-button'
 import { Dialog, DialogContent, DefaultDialogFooter } from '../dialog'
+import { t, tNodes } from '../../lib/i18n'
 
 const WebsiteURL = 'https://desktop.github.com'
 const RepositoryURL = 'https://github.com/HSSkyBoy/desktop'
@@ -84,9 +85,9 @@ export class Acknowledgements extends React.Component<
       if (license.sourceText) {
         licenseText = license.sourceText
       } else if (license.license) {
-        licenseText = `License: ${license.license}`
+        licenseText = t('License: {{license}}', { license: license.license })
       } else {
-        licenseText = 'Unknown license'
+        licenseText = t('Unknown license')
       }
 
       const nameHeader = <h2 key={`${key}-header`}>{nameElement}</h2>
@@ -115,21 +116,28 @@ export class Acknowledgements extends React.Component<
     return (
       <Dialog
         id="acknowledgements"
-        title="License and Open Source Notices"
+        title={t('License and Open Source Notices')}
         onSubmit={this.props.onDismissed}
         onDismissed={this.props.onDismissed}
       >
         <DialogContent>
           <p>
-            <LinkButton uri={WebsiteURL}>GitHub Desktop</LinkButton> is an open
-            source project published under the MIT License. You can view the
-            source code and contribute to this project on{' '}
-            <LinkButton uri={RepositoryURL}>GitHub</LinkButton>.
+            {tNodes(
+              '<desktop>GitHub Desktop</desktop> is an open source project published under the MIT License. You can view the source code and contribute to this project on <github>GitHub</github>.',
+              {
+                desktop: text => (
+                  <LinkButton uri={WebsiteURL}>{text}</LinkButton>
+                ),
+                github: text => (
+                  <LinkButton uri={RepositoryURL}>{text}</LinkButton>
+                ),
+              }
+            )}
           </p>
 
           {desktopLicense}
 
-          <p>GitHub Desktop also distributes these libraries:</p>
+          <p>{t('GitHub Desktop also distributes these libraries:')}</p>
 
           {licenses ? this.renderLicenses(licenses) : <Loading />}
         </DialogContent>

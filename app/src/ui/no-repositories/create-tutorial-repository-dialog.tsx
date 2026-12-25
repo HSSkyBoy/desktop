@@ -7,6 +7,7 @@ import { Ref } from '../lib/ref'
 import { LinkButton } from '../lib/link-button'
 import { Progress } from '../../models/progress'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
+import { t, tNodes } from '../../lib/i18n'
 
 interface ICreateTutorialRepositoryDialogProps {
   /**
@@ -72,7 +73,7 @@ export class CreateTutorialRepositoryDialog extends React.Component<ICreateTutor
     return (
       <Dialog
         id="create-tutorial-repository-dialog"
-        title="Start tutorial"
+        title={t('Start tutorial')}
         onDismissed={this.props.onDismissed}
         onSubmit={this.onSubmit}
         dismissDisabled={loading}
@@ -81,18 +82,26 @@ export class CreateTutorialRepositoryDialog extends React.Component<ICreateTutor
       >
         <DialogContent>
           <div>
-            This will create a repository on your local machine, and push it to
-            your account <Ref>@{this.props.account.login}</Ref> on{' '}
-            <LinkButton uri={getHTMLURL(account.endpoint)}>
-              {account.friendlyEndpoint}
-            </LinkButton>
-            . This repository will only be visible to you, and not visible
-            publicly.
+            {tNodes(
+              'This will create a repository on your local machine, and push it to your account <account>@{{login}}</account> on <endpoint>{{endpoint}}</endpoint>. This repository will only be visible to you, and not visible publicly.',
+              {
+                account: text => <Ref>{text}</Ref>,
+                endpoint: text => (
+                  <LinkButton uri={getHTMLURL(account.endpoint)}>
+                    {text}
+                  </LinkButton>
+                ),
+              },
+              {
+                login: account.login,
+                endpoint: account.friendlyEndpoint,
+              }
+            )}
           </div>
           {this.renderProgress()}
         </DialogContent>
         <DialogFooter>
-          <OkCancelButtonGroup okButtonText="Continue" />
+          <OkCancelButtonGroup okButtonText={t('Continue')} />
         </DialogFooter>
       </Dialog>
     )

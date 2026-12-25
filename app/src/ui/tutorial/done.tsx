@@ -8,6 +8,7 @@ import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
 import { SuggestedAction } from '../suggested-actions'
 import { SuggestedActionGroup } from '../suggested-actions'
+import { t } from '../../lib/i18n'
 
 const ClappingHandsImage = encodePathAsUrl(
   __dirname,
@@ -60,41 +61,46 @@ export class TutorialDone extends React.Component<ITutorialDoneProps, {}> {
         <div className="content">
           <div className="header">
             <div className="text">
-              <h1 ref={this.header}>You're done!</h1>
+              <h1 ref={this.header}>{t("You're done!")}</h1>
               <p>
-                You’ve learned the basics on how to use GitHub Desktop. Here are
-                some suggestions for what to do next.
+                {t(
+                  'You’ve learned the basics on how to use GitHub Desktop. Here are some suggestions for what to do next.'
+                )}
               </p>
             </div>
             <img
               src={ClappingHandsImage}
               className="image"
-              alt="Hands clapping"
+              alt={t('Hands clapping')}
             />
           </div>
           <SuggestedActionGroup>
             <SuggestedAction
-              title="Explore projects on GitHub"
-              description="Contribute to a project that interests you"
-              buttonText={__DARWIN__ ? 'Open in Browser' : 'Open in browser'}
+              title={t('Explore projects on GitHub')}
+              description={t('Contribute to a project that interests you')}
+              buttonText={
+                __DARWIN__ ? t('Open in Browser') : t('Open in browser')
+              }
               onClick={this.openDotcomExplore}
               type="normal"
               image={TelescopeOcticon}
             />
             <SuggestedAction
-              title="Create a new repository"
-              description="Get started on a brand new project"
+              title={t('Create a new repository')}
+              description={t('Get started on a brand new project')}
               buttonText={
-                __DARWIN__ ? 'Create Repository' : 'Create repository'
+                __DARWIN__ ? t('Create Repository') : t('Create repository')
               }
               onClick={this.onCreateNewRepository}
               type="normal"
               image={PlusOcticon}
             />
             <SuggestedAction
-              title="Add a local repository"
-              description="Work on an existing project in GitHub Desktop"
-              buttonText={__DARWIN__ ? 'Add Repository' : 'Add repository'}
+              title={t('Add a local repository')}
+              description={t('Work on an existing project in GitHub Desktop')}
+              buttonText={
+                __DARWIN__ ? t('Add Repository') : t('Add repository')
+              }
               onClick={this.onAddExistingRepository}
               type="normal"
               image={FileDirectoryOcticon}
