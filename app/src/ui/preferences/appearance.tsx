@@ -163,14 +163,14 @@ export class Appearance extends React.Component<
         return (
           <span>
             <img src={lightThemeImage} alt="" />
-            <span className="theme-value-label">Light</span>
+            <span className="theme-value-label">{t('Light')}</span>
           </span>
         )
       case ApplicationTheme.Dark:
         return (
           <span>
             <img src={darkThemeImage} alt="" />
-            <span className="theme-value-label">Dark</span>
+            <span className="theme-value-label">{t('Dark')}</span>
           </span>
         )
       case ApplicationTheme.System:
@@ -185,7 +185,7 @@ export class Appearance extends React.Component<
               <img src={lightThemeImage} alt="" />
               <img src={darkThemeImage} alt="" />
             </span>
-            <span className="theme-value-label">System</span>
+            <span className="theme-value-label">{t('System')}</span>
           </span>
         )
     }
@@ -195,7 +195,7 @@ export class Appearance extends React.Component<
     const selectedTheme = this.state.selectedTheme
 
     if (selectedTheme == null) {
-      return <Row>Loading system theme</Row>
+      return <Row>{t('Loading system theme')}</Row>
     }
 
     const themes = [
@@ -206,7 +206,7 @@ export class Appearance extends React.Component<
 
     return (
       <div className="appearance-section">
-        <h2 id="theme-heading">Theme</h2>
+        <h2 id="theme-heading">{t('Theme')}</h2>
 
         <RadioGroup<ApplicationTheme>
           ariaLabelledBy="theme-heading"
@@ -252,14 +252,14 @@ export class Appearance extends React.Component<
           ))}
         </Select>
         {needsRestart && (
-          <Row>
+          <div className="language-restart-row">
             <p className="settings-description">
-              {t('Restart GitHub Desktop to apply the language change.')}{' '}
-              <Button size="small" onClick={this.onRelaunchApp}>
-                {t('Restart Now')}
-              </Button>
+              {t('Restart GitHub Desktop to apply the language change.')}
             </p>
-          </Row>
+            <Button size="small" onClick={this.onRelaunchApp}>
+              {t('Restart Now')}
+            </Button>
+          </div>
         )}
       </div>
     )
@@ -362,7 +362,7 @@ export class Appearance extends React.Component<
 
   public render() {
     return (
-      <DialogContent>
+      <DialogContent className="appearance-preferences">
         {this.renderSelectedTheme()}
         {this.renderLanguage()}
         {this.renderFormatting()}
