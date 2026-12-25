@@ -519,7 +519,7 @@ export function buildDefaultMenuTemplate({
   const submitIssueItem: Electron.MenuItemConstructorOptions = {
     label: __DARWIN__ ? '报告问题…' : '报告问题…',
     click() {
-      openInBrowser('https://github.com/desktop/desktop/issues/new/choose')
+      openInBrowser('https://github.com/HSSkyBoy/desktop/issues/new/choose')
     },
   }
 
