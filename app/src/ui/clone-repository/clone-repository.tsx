@@ -563,19 +563,23 @@ export class CloneRepository extends React.Component<
   }
 
   private renderSignIn() {
-    const signInTitle = __DARWIN__ ? 'Sign In' : 'Sign in'
+    const signInTitle = t(__DARWIN__ ? 'Sign In' : 'Sign in')
     return (
       <>
         <CallToAction actionTitle={signInTitle} onAction={this.signInDotCom}>
           <div>
-            Sign in to your GitHub.com account to access your repositories.
+            {t(
+              'Sign in to your GitHub.com account to access your repositories.'
+            )}
           </div>
         </CallToAction>
         <Row className="sign-in-enterprise">
           <LinkButton onClick={this.signInEnterprise}>
-            {__DARWIN__
-              ? 'Sign In to GitHub Enterprise'
-              : 'Sign in to GitHub Enterprise'}
+            {t(
+              __DARWIN__
+                ? 'Sign In to GitHub Enterprise'
+                : 'Sign in to GitHub Enterprise'
+            )}
           </LinkButton>
         </Row>
       </>

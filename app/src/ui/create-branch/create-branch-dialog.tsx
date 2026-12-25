@@ -172,24 +172,30 @@ export class CreateBranch extends React.Component<
     if (targetCommit !== undefined) {
       return (
         <p>
-          Your new branch will be based on the commit '{targetCommit.summary}' (
-          {targetCommit.sha.substring(0, 7)}) from your repository.
+          {t(
+            "Your new branch will be based on the commit '{{summary}}' ({{sha}}) from your repository.",
+            {
+              summary: targetCommit.summary,
+              sha: targetCommit.sha.substring(0, 7),
+            }
+          )}
         </p>
       )
     } else if (tip.kind === TipState.Detached) {
       return (
         <p>
-          You do not currently have any branch checked out (your HEAD reference
-          is detached). As such your new branch will be based on your currently
-          checked out commit ({tip.currentSha.substring(0, 7)}
-          ).
+          {t(
+            'You do not currently have any branch checked out (your HEAD reference is detached). As such your new branch will be based on your currently checked out commit ({{sha}}).',
+            { sha: tip.currentSha.substring(0, 7) }
+          )}
         </p>
       )
     } else if (tip.kind === TipState.Unborn) {
       return (
         <p>
-          Your current branch is unborn (does not contain any commits). Creating
-          a new branch will rename the current branch.
+          {t(
+            'Your current branch is unborn (does not contain any commits). Creating a new branch will rename the current branch.'
+          )}
         </p>
       )
     } else if (tip.kind === TipState.Valid) {
@@ -434,22 +440,34 @@ export class CreateBranch extends React.Component<
     if (defaultBranch === null || defaultBranch.name === currentBranchName) {
       return (
         <div>
-          Your new branch will be based on your currently checked out branch (
-          <Ref>{currentBranchName}</Ref>){this.renderForkLinkSuffix()}.{' '}
-          {defaultBranch?.name === currentBranchName && (
-            <>
-              <Ref>{currentBranchName}</Ref> is the {defaultBranchLink} for your
-              repository.
-            </>
+          {tNodes(
+            'Your new branch will be based on your currently checked out branch (<ref>{{branch}}</ref>)',
+            { ref: text => <Ref>{text}</Ref> },
+            { branch: currentBranchName }
           )}
+          {this.renderForkLinkSuffix()}.{' '}
+          {defaultBranch?.name === currentBranchName &&
+            tNodes(
+              '<ref>{{branch}}</ref> is the <link>default branch</link> for your repository.',
+              {
+                ref: text => <Ref>{text}</Ref>,
+                link: text => (
+                  <LinkButton uri="https://help.github.com/articles/setting-the-default-branch/">
+                    {text}
+                  </LinkButton>
+                ),
+              },
+              { branch: currentBranchName }
+            )}
         </div>
       )
     } else {
       const items = [
         {
           title: defaultBranch.name,
-          description:
-            "The default branch in your repository. Pick this to start on something new that's not dependent on your current branch.",
+          description: t(
+            "The default branch in your repository. Pick this to start on something new that's not dependent on your current branch."
+          ),
           key: StartPoint.DefaultBranch,
         },
         {
@@ -602,13 +620,6 @@ export class CreateBranch extends React.Component<
     })
   }
 }
-
-/** Reusable snippet */
-const defaultBranchLink = (
-  <LinkButton uri="https://help.github.com/articles/setting-the-default-branch/">
-    default branch
-  </LinkButton>
-)
 
 /** Given some branches and a start point, return the proper branch */
 function getBranchForStartPoint(

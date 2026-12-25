@@ -203,7 +203,7 @@ export class WorktreeDropdown extends React.Component<
         onResize={this.onResize}
         maximumWidth={this.props.worktreeDropdownWidth.max}
         minimumWidth={this.props.worktreeDropdownWidth.min}
-        description="Current worktree dropdown button"
+        description={t('Current worktree dropdown button')}
       >
         {toolbarDropdown}
       </Resizable>

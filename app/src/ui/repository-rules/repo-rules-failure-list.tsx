@@ -6,6 +6,7 @@ import {
 } from '../../models/repo-rules'
 import { RepoRulesetsForBranchLink } from './repo-rulesets-for-branch-link'
 import { RepoRulesetLink } from './repo-ruleset-link'
+import { t, tNodes } from '../../lib/i18n'
 
 interface IRepoRulesMetadataFailureListProps {
   readonly repository: GitHubRepository
@@ -28,44 +29,95 @@ export class RepoRulesMetadataFailureList extends React.Component<IRepoRulesMeta
     const { repository, branch, failures, leadingText } = this.props
 
     const totalFails = failures.failed.length + failures.bypassed.length
-    let endText: string
-    if (failures.status === 'bypass') {
-      endText = `, but you can bypass ${
-        totalFails === 1 ? 'it' : 'them'
-      }. Proceed with caution!`
-    } else {
-      endText = '.'
-    }
+    const isSingle = totalFails === 1
+    const canBypass = failures.status === 'bypass'
+
+    const linkRenderer = (text: string) => (
+      <RepoRulesetsForBranchLink repository={repository} branch={branch}>
+        {text}
+      </RepoRulesetsForBranchLink>
+    )
+
+    const message =
+      typeof leadingText === 'string' ? (
+        canBypass ? (
+          isSingle ? (
+            tNodes(
+              '{{leadingText}} fails 1 rule, but you can bypass it. Proceed with caution! <link>View all rulesets for this branch.</link>',
+              { link: linkRenderer },
+              { leadingText }
+            )
+          ) : (
+            tNodes(
+              '{{leadingText}} fails {{count}} rules, but you can bypass them. Proceed with caution! <link>View all rulesets for this branch.</link>',
+              { link: linkRenderer },
+              { leadingText, count: totalFails }
+            )
+          )
+        ) : isSingle ? (
+          tNodes(
+            '{{leadingText}} fails 1 rule. <link>View all rulesets for this branch.</link>',
+            { link: linkRenderer },
+            { leadingText }
+          )
+        ) : (
+          tNodes(
+            '{{leadingText}} fails {{count}} rules. <link>View all rulesets for this branch.</link>',
+            { link: linkRenderer },
+            { leadingText, count: totalFails }
+          )
+        )
+      ) : (
+        <>
+          {leadingText}{' '}
+          {canBypass
+            ? isSingle
+              ? tNodes(
+                  'fails 1 rule, but you can bypass it. Proceed with caution! <link>View all rulesets for this branch.</link>',
+                  { link: linkRenderer }
+                )
+              : tNodes(
+                  'fails {{count}} rules, but you can bypass them. Proceed with caution! <link>View all rulesets for this branch.</link>',
+                  { link: linkRenderer },
+                  { count: totalFails }
+                )
+            : isSingle
+            ? tNodes(
+                'fails 1 rule. <link>View all rulesets for this branch.</link>',
+                { link: linkRenderer }
+              )
+            : tNodes(
+                'fails {{count}} rules. <link>View all rulesets for this branch.</link>',
+                { link: linkRenderer },
+                { count: totalFails }
+              )}
+        </>
+      )
 
     return (
       <div className="repo-rules-failure-list-component">
-        <p>
-          {leadingText} fails {totalFails} rule{totalFails > 1 ? 's' : ''}
-          {endText}{' '}
-          <RepoRulesetsForBranchLink repository={repository} branch={branch}>
-            View all rulesets for this branch.
-          </RepoRulesetsForBranchLink>
-        </p>
-        {this.renderRuleFailureList(failures.failed, 'Failed')}
-        {this.renderRuleFailureList(failures.bypassed, 'Bypassed')}
+        <p>{message}</p>
+        {this.renderRuleFailureList(failures.failed, 'failed')}
+        {this.renderRuleFailureList(failures.bypassed, 'bypassed')}
       </div>
     )
   }
 
   private renderRuleFailureList(
     failures: RepoRulesMetadataFailure[],
-    label: string
+    kind: 'failed' | 'bypassed'
   ) {
     if (failures.length === 0) {
       return null
     }
-    const rulesText = __DARWIN__ ? 'Rules' : 'rules'
-    const labelId = `repo-rule-list-label-${label.toLowerCase()}`
+    const labelId = `repo-rule-list-label-${kind}`
+    const heading =
+      kind === 'failed'
+        ? t(__DARWIN__ ? 'Failed Rules:' : 'Failed rules:')
+        : t(__DARWIN__ ? 'Bypassed Rules:' : 'Bypassed rules:')
     return (
       <div className="repo-rule-list">
-        <label id={labelId}>
-          {label} {rulesText}:
-        </label>
+        <label id={labelId}>{heading}</label>
         <ul aria-labelledby={labelId}>
           {failures.map(f => (
             <li key={`${f.description}-${f.rulesetId}`}>

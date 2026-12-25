@@ -215,7 +215,7 @@ export class Integrations extends React.Component<
 
     return (
       <Select
-        aria-label="External editor"
+        aria-label={t('External editor')}
         value={
           useCustomEditor
             ? CustomIntegrationValue
@@ -307,7 +307,7 @@ export class Integrations extends React.Component<
 
     return (
       <Select
-        aria-label="Shell"
+        aria-label={t('Shell')}
         value={useCustomShell ? CustomIntegrationValue : selectedShell}
         onChange={this.onSelectedShellChanged}
       >

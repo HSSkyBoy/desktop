@@ -28,7 +28,7 @@ import { getAvatarUsersForCommit, IAvatarUser } from '../../models/avatar'
 import { formatDate } from '../../lib/format-date'
 import { Avatar } from '../lib/avatar'
 import { Octicon } from '../octicons'
-import { t } from '../../lib/i18n'
+import { t, tNodes } from '../../lib/i18n'
 import * as octicons from '../octicons/octicons.generated'
 
 const RowHeight = 50
@@ -590,7 +590,7 @@ export class CommitList extends React.Component<
       <div id="commit-list" className={classes} ref={this.containerRef}>
         {this.renderReorderCommitsHint()}
         <List
-          ariaLabel="Commits"
+          ariaLabel={t('Commits')}
           role={this.props.isInformationalView === true ? 'list' : 'listbox'}
           ref={this.listRef}
           rowCount={commitSHAs.length}
@@ -641,9 +641,9 @@ export class CommitList extends React.Component<
     }
 
     const containerWidth = this.containerRef.current?.clientWidth ?? 0
-    const reorderCommitsHintTitle = __DARWIN__
-      ? 'Reorder Commits'
-      : 'Reorder commits'
+    const reorderCommitsHintTitle = t(
+      __DARWIN__ ? 'Reorder Commits' : 'Reorder commits'
+    )
 
     return (
       <Popover
@@ -659,12 +659,15 @@ export class CommitList extends React.Component<
       >
         <h4>{reorderCommitsHintTitle}</h4>
         <p>
-          Use <KeyboardShortcut darwinKeys={['↑']} keys={['↑']} />
-          <KeyboardShortcut darwinKeys={['↓']} keys={['↓']} /> to choose a new
-          location.
+          {tNodes('Use <up>↑</up><down>↓</down> to choose a new location.', {
+            up: () => <KeyboardShortcut darwinKeys={['↑']} keys={['↑']} />,
+            down: () => <KeyboardShortcut darwinKeys={['↓']} keys={['↓']} />,
+          })}
         </p>
         <p>
-          Press <KeyboardShortcut darwinKeys={['⏎']} keys={['⏎']} /> to confirm.
+          {tNodes('Press <enter>⏎</enter> to confirm.', {
+            enter: () => <KeyboardShortcut darwinKeys={['⏎']} keys={['⏎']} />,
+          })}
         </p>
       </Popover>
     )

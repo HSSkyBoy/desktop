@@ -313,7 +313,7 @@ export class SelectedCommits extends React.Component<
             maximumWidth={commitSummaryWidth.max}
             onResize={this.onCommitSummaryResize}
             onReset={this.onCommitSummaryReset}
-            description="Selected commit file list"
+            description={t('Selected commit file list')}
           >
             {this.renderFileList()}
           </Resizable>
@@ -344,17 +344,22 @@ export class SelectedCommits extends React.Component<
           <img src={BlankSlateImage} className="blankslate-image" alt="" />
           <div>
             <p>
-              Unable to display diff when multiple non-consecutive selected.
+              {t(
+                'Unable to display diff when multiple non-consecutive selected.'
+              )}
             </p>
-            <div>You can:</div>
+            <div>{t('You can:')}</div>
             <ul>
               <li>
-                Select a single commit or a range of consecutive commits to view
-                a diff.
+                {t(
+                  'Select a single commit or a range of consecutive commits to view a diff.'
+                )}
               </li>
-              <li>Drag the commits to the branch menu to cherry-pick them.</li>
-              <li>Drag the commits to squash or reorder them.</li>
-              <li>Right click on multiple commits to see options.</li>
+              <li>
+                {t('Drag the commits to the branch menu to cherry-pick them.')}
+              </li>
+              <li>{t('Drag the commits to squash or reorder them.')}</li>
+              <li>{t('Right click on multiple commits to see options.')}</li>
             </ul>
           </div>
         </div>

@@ -108,7 +108,7 @@ export class About extends React.Component<IAboutProps> {
         return (
           <Row>
             <Button onClick={this.props.onQuitAndInstall}>
-              Quit and Install Update
+              {t('Quit and Install Update')}
             </Button>
           </Row>
         )
@@ -122,7 +122,7 @@ export class About extends React.Component<IAboutProps> {
             UpdateStatus.UpdateNotAvailable,
           ].includes(updateStatus) || isOSNoLongerSupportedByElectron()
 
-        const buttonTitle = 'Check for Updates'
+        const buttonTitle = t('Check for Updates')
 
         return (
           <Row>
@@ -150,8 +150,9 @@ export class About extends React.Component<IAboutProps> {
     if (!this.canCheckForUpdates) {
       return (
         <p>
-          The application is currently running in development and will not
-          receive any updates.
+          {t(
+            'The application is currently running in development and will not receive any updates.'
+          )}
         </p>
       )
     }
@@ -160,9 +161,11 @@ export class About extends React.Component<IAboutProps> {
 
     switch (status) {
       case UpdateStatus.CheckingForUpdates:
-        return <UpdateInfo message="Checking for updates…" loading={true} />
+        return (
+          <UpdateInfo message={t('Checking for updates…')} loading={true} />
+        )
       case UpdateStatus.UpdateAvailable:
-        return <UpdateInfo message="Downloading update…" loading={true} />
+        return <UpdateInfo message={t('Downloading update…')} loading={true} />
       case UpdateStatus.UpdateNotAvailable:
         if (!lastSuccessfulCheck) {
           return null
@@ -170,8 +173,12 @@ export class About extends React.Component<IAboutProps> {
 
         const richMessage = (
           <p>
-            You have the latest version (last checked{' '}
-            <RelativeTime date={lastSuccessfulCheck} />)
+            {tNodes(
+              'You have the latest version (last checked <date>now</date>)',
+              {
+                date: () => <RelativeTime date={lastSuccessfulCheck} />,
+              }
+            )}
           </p>
         )
 
@@ -179,13 +186,19 @@ export class About extends React.Component<IAboutProps> {
 
         return (
           <UpdateInfo
-            message={`You have the latest version (last checked ${absoluteDate})`}
+            message={t('You have the latest version (last checked {{date}})', {
+              date: absoluteDate,
+            })}
             richMessage={richMessage}
           />
         )
       case UpdateStatus.UpdateReady:
         return (
-          <UpdateInfo message="An update has been downloaded and is ready to be installed." />
+          <UpdateInfo
+            message={t(
+              'An update has been downloaded and is ready to be installed.'
+            )}
+          />
         )
       case UpdateStatus.UpdateNotChecked:
         return null
@@ -227,9 +240,9 @@ export class About extends React.Component<IAboutProps> {
     if (!this.props.updateState.lastSuccessfulCheck) {
       return (
         <DialogError>
-          Couldn't determine the last time an update check was performed. You
-          may be running an old version. Please try manually checking for
-          updates and contact GitHub Support if the problem persists
+          {t(
+            "Couldn't determine the last time an update check was performed. You may be running an old version. Please try manually checking for updates and contact GitHub Support if the problem persists"
+          )}
         </DialogError>
       )
     }
