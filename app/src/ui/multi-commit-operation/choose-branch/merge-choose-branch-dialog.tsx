@@ -14,6 +14,7 @@ import {
 } from './base-choose-branch-dialog'
 import { truncateWithEllipsis } from '../../../lib/truncate-with-ellipsis'
 import { formatNumber } from '../../../lib/format-number'
+import { t, tNodes } from '../../../lib/i18n'
 
 interface IMergeChooseBranchDialogState {
   readonly commitCount: number
@@ -88,13 +89,17 @@ export class MergeChooseBranchDialog extends React.Component<
       this.props.currentBranch.name,
       40
     )
-    const squashPrefix =
+    const key =
       this.props.operation === MultiCommitOperationKind.Squash
-        ? 'Squash and '
-        : null
+        ? 'Squash and Merge into <strong>{{branch}}</strong>'
+        : 'Merge into <strong>{{branch}}</strong>'
     return (
       <>
-        {squashPrefix}Merge into <strong>{truncatedName}</strong>
+        {tNodes(
+          key,
+          { strong: text => <strong>{text}</strong> },
+          { branch: truncatedName }
+        )}
       </>
     )
   }
@@ -172,7 +177,7 @@ export class MergeChooseBranchDialog extends React.Component<
   }
 
   private renderLoadingMergeMessage() {
-    return <>Checking for ability to merge automatically...</>
+    return <>{t('Checking for ability to merge automatically...')}</>
   }
 
   private renderCleanMergeMessage(
@@ -183,22 +188,37 @@ export class MergeChooseBranchDialog extends React.Component<
     if (commitCount === 0) {
       return (
         <React.Fragment>
-          <strong>{currentBranch.name}</strong>
-          {` `}
-          is already up to date with <strong>{branch.name}</strong>
+          {tNodes(
+            '<current>{{current}}</current> is already up to date with <target>{{target}}</target>',
+            {
+              current: text => <strong>{text}</strong>,
+              target: text => <strong>{text}</strong>,
+            },
+            { current: currentBranch.name, target: branch.name }
+          )}
         </React.Fragment>
       )
     }
 
-    const pluralized = commitCount === 1 ? 'commit' : 'commits'
+    const key =
+      commitCount === 1
+        ? 'This will merge <count>{{count}} commit</count> from <from>{{from}}</from> into <to>{{to}}</to>'
+        : 'This will merge <count>{{count}} commits</count> from <from>{{from}}</from> into <to>{{to}}</to>'
     return (
       <React.Fragment>
-        This will merge
-        <strong>{` ${formatNumber(commitCount)} ${pluralized}`}</strong>
-        {` from `}
-        <strong>{branch.name}</strong>
-        {` into `}
-        <strong>{currentBranch.name}</strong>
+        {tNodes(
+          key,
+          {
+            count: text => <strong>{text}</strong>,
+            from: text => <strong>{text}</strong>,
+            to: text => <strong>{text}</strong>,
+          },
+          {
+            count: formatNumber(commitCount),
+            from: branch.name,
+            to: currentBranch.name,
+          }
+        )}
       </React.Fragment>
     )
   }
@@ -206,7 +226,7 @@ export class MergeChooseBranchDialog extends React.Component<
   private renderInvalidMergeMessage() {
     return (
       <React.Fragment>
-        Unable to merge unrelated histories in this repository
+        {t('Unable to merge unrelated histories in this repository')}
       </React.Fragment>
     )
   }
@@ -216,15 +236,25 @@ export class MergeChooseBranchDialog extends React.Component<
     currentBranch: Branch,
     count: number
   ) {
-    const pluralized = count === 1 ? 'file' : 'files'
+    const key =
+      count === 1
+        ? 'There will be <count>{{count}} conflicted file</count> when merging <from>{{from}}</from> into <to>{{to}}</to>'
+        : 'There will be <count>{{count}} conflicted files</count> when merging <from>{{from}}</from> into <to>{{to}}</to>'
     return (
       <React.Fragment>
-        There will be
-        <strong>{` ${formatNumber(count)} conflicted ${pluralized}`}</strong>
-        {` when merging `}
-        <strong>{branch.name}</strong>
-        {` into `}
-        <strong>{currentBranch.name}</strong>
+        {tNodes(
+          key,
+          {
+            count: text => <strong>{text}</strong>,
+            from: text => <strong>{text}</strong>,
+            to: text => <strong>{text}</strong>,
+          },
+          {
+            count: formatNumber(count),
+            from: branch.name,
+            to: currentBranch.name,
+          }
+        )}
       </React.Fragment>
     )
   }

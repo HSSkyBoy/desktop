@@ -5,9 +5,10 @@ import {
 } from '../../models/multi-commit-operation'
 import { BaseRebase } from './base-rebase'
 import { RebaseChooseBranchDialog } from './choose-branch/rebase-choose-branch-dialog'
+import { t } from '../../lib/i18n'
 
 export abstract class Rebase extends BaseRebase {
-  protected conflictDialogOperationPrefix = 'rebasing'
+  protected conflictDialogOperationPrefix = t('rebasing')
   protected rebaseKind = MultiCommitOperationKind.Rebase
 
   protected onBeginOperation = () => {

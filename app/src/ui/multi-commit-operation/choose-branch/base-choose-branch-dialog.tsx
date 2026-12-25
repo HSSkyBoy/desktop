@@ -22,6 +22,7 @@ import { assertNever } from '../../../lib/fatal-error'
 import { getMergeOptions } from '../../lib/update-branch'
 import { getDefaultAriaLabelForBranch } from '../../branches/branch-renderer'
 import { ComputedAction } from '../../../models/computed-action'
+import { t } from '../../../lib/i18n'
 
 export function canStartOperation(
   selectedBranch: Branch | null,
@@ -265,7 +266,7 @@ export class ChooseBranchDialog extends React.Component<
             options={getMergeOptions()}
             disabled={!canStartOperation}
             ariaDescribedBy="merge-status-preview"
-            dropdownAriaLabel="Merge options"
+            dropdownAriaLabel={t('Merge options')}
             tooltip={submitButtonTooltip}
             onCheckedOptionChange={this.onOperationChange}
           />

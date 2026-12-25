@@ -13,6 +13,7 @@ import { MultiCommitOperationKind } from '../../../models/multi-commit-operation
 import { AriaLiveContainer } from '../../accessibility/aria-live-container'
 import { IConflictResolutionModelDisplay } from '../../../lib/copilot/conflict-resolution-model'
 import { formatReasoningEffort } from '../../../lib/stores/copilot-store'
+import { t } from '../../../lib/i18n'
 
 interface ICopilotConflictsLoadingDialogProps {
   readonly repository: Repository
@@ -90,9 +91,13 @@ const ThemeFallbackMs = 10000
 type LoadingTheme = 'gathering' | 'analyzing'
 
 /** User-facing label for each theme. */
-const ThemeLabels: Record<LoadingTheme, string> = {
-  gathering: 'Gathering context…',
-  analyzing: 'Analyzing conflicts…',
+function getThemeLabel(theme: LoadingTheme): string {
+  switch (theme) {
+    case 'gathering':
+      return t('Gathering context…')
+    case 'analyzing':
+      return t('Analyzing conflicts…')
+  }
 }
 
 /** Pick a random dwell duration in [MinDwellSeconds, MaxDwellSeconds]. */
@@ -113,12 +118,12 @@ function buildGatheringPool(
 ): ReadonlyArray<string> {
   const fileNames = filePaths.map(p => p.split('/').pop() ?? p)
   const pool: string[] = [
-    'Reviewing the changes from each side',
-    'Reading recent commit history',
-    'Looking for related context',
+    t('Reviewing the changes from each side'),
+    t('Reading recent commit history'),
+    t('Looking for related context'),
   ]
   for (const name of fileNames.slice(0, 4)) {
-    pool.push(`Reading ${name}`)
+    pool.push(t('Reading {{name}}', { name }))
   }
   return pool
 }
@@ -132,14 +137,14 @@ function buildAnalyzingPool(
 ): ReadonlyArray<string> {
   const fileNames = filePaths.map(p => p.split('/').pop() ?? p)
   const pool: string[] = [
-    'Cross-referencing related files',
-    'Considering both sides of each conflict',
+    t('Cross-referencing related files'),
+    t('Considering both sides of each conflict'),
   ]
   for (const name of fileNames.slice(0, 6)) {
-    pool.push(`Analyzing ${name}`)
+    pool.push(t('Analyzing {{name}}', { name }))
   }
   if (fileNames.length > 6) {
-    pool.push(`…and ${fileNames.length - 6} more`)
+    pool.push(t('…and {{count}} more', { count: fileNames.length - 6 }))
   }
   return pool
 }
@@ -419,7 +424,9 @@ export class CopilotConflictsLoadingDialog extends React.Component<
         onDismissed={this.props.onDismissed}
       >
         <DialogHeader
-          title={`Resolving conflicts for ${operationKind.toLowerCase()}`}
+          title={t('Resolving conflicts for {{operation}}', {
+            operation: t(operationKind.toLowerCase()),
+          })}
           titleId={CopilotConflictsLoadingDialogId}
           showCloseButton={true}
           onCloseButtonClick={this.props.onDismissed}
@@ -434,7 +441,7 @@ export class CopilotConflictsLoadingDialog extends React.Component<
                 symbol={octicons.copilot}
               />
               <span className="copilot-conflicts-loading-theme-label">
-                {ThemeLabels[theme]}
+                {getThemeLabel(theme)}
               </span>
             </div>
             <div
@@ -455,7 +462,7 @@ export class CopilotConflictsLoadingDialog extends React.Component<
               ))}
             </div>
             <AriaLiveContainer message={latestMessage} />
-            <AriaLiveContainer message={ThemeLabels[theme]} />
+            <AriaLiveContainer message={getThemeLabel(theme)} />
           </div>
         </DialogContent>
         <DialogFooter>
@@ -468,10 +475,12 @@ export class CopilotConflictsLoadingDialog extends React.Component<
                 className="copilot-conflicts-loading-stop-icon"
                 symbol={octicons.squareFill}
               />
-              Stop
+              {t('Stop')}
             </Button>
             <Button onClick={this.props.onAbort}>
-              Abort {operationKind.toLowerCase()}
+              {t('Abort {{operation}}', {
+                operation: t(operationKind.toLowerCase()),
+              })}
             </Button>
           </div>
         </DialogFooter>

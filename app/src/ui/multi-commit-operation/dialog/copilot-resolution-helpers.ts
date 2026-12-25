@@ -6,6 +6,7 @@ import {
   ManualConflict,
 } from '../../../models/status'
 import * as octicons from '../../octicons/octicons.generated'
+import { t } from '../../../lib/i18n'
 
 export type CopilotFileResolutionChoice = 'copilot' | 'ours' | 'theirs'
 
@@ -79,19 +80,23 @@ export function getDeleteConflictLabels(
   const deletedSide = getDeletedSide(status)
 
   if (deletedSide === 'ours') {
-    const keepSuffix = theirBranch ? ` from ${theirBranch}` : ''
-    const deleteSuffix = ourBranch ? ` on ${ourBranch}` : ''
     return {
-      oursLabel: `Delete file${deleteSuffix}`,
-      theirsLabel: `Keep file${keepSuffix}`,
+      oursLabel: ourBranch
+        ? t('Delete file on {{branch}}', { branch: ourBranch })
+        : t('Delete file'),
+      theirsLabel: theirBranch
+        ? t('Keep file from {{branch}}', { branch: theirBranch })
+        : t('Keep file'),
     }
   }
 
-  const keepSuffix = ourBranch ? ` from ${ourBranch}` : ''
-  const deleteSuffix = theirBranch ? ` on ${theirBranch}` : ''
   return {
-    oursLabel: `Keep file${keepSuffix}`,
-    theirsLabel: `Delete file${deleteSuffix}`,
+    oursLabel: ourBranch
+      ? t('Keep file from {{branch}}', { branch: ourBranch })
+      : t('Keep file'),
+    theirsLabel: theirBranch
+      ? t('Delete file on {{branch}}', { branch: theirBranch })
+      : t('Delete file'),
   }
 }
 
@@ -110,10 +115,10 @@ export function getDeleteConflictChoiceLabel(
   }
 
   if (deletedSide === 'ours') {
-    return choice === 'ours' ? 'Delete file' : 'Keep file'
+    return choice === 'ours' ? t('Delete file') : t('Keep file')
   }
 
-  return choice === 'ours' ? 'Keep file' : 'Delete file'
+  return choice === 'ours' ? t('Keep file') : t('Delete file')
 }
 
 /**
@@ -130,10 +135,10 @@ export function getOursTheirsLabels(
   }
 
   const oursLabel = ourBranch
-    ? `Use current file from ${ourBranch}`
-    : 'Use current file'
+    ? t('Use current file from {{branch}}', { branch: ourBranch })
+    : t('Use current file')
   const theirsLabel = theirBranch
-    ? `Use incoming file from ${theirBranch}`
-    : 'Use incoming file'
+    ? t('Use incoming file from {{branch}}', { branch: theirBranch })
+    : t('Use incoming file')
   return { oursLabel, theirsLabel }
 }

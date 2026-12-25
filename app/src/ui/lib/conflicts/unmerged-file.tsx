@@ -30,6 +30,7 @@ import {
 } from '../../../lib/status'
 import { revealInFileManager } from '../../../lib/app-shell'
 import { DialogPreferredFocusClassName } from '../../dialog'
+import { t } from '../../../lib/i18n'
 
 const defaultConflictsResolvedMessage = 'No conflicts remaining'
 
@@ -152,7 +153,7 @@ const renderResolvedFile: React.FunctionComponent<{
         <PathText path={props.path} />
         <div className="file-conflicts-status">{fileStatusSummary}</div>
       </div>
-      {fileStatusSummary === defaultConflictsResolvedMessage ? null : (
+      {fileStatusSummary === t(defaultConflictsResolvedMessage) ? null : (
         <Button
           className="undo-button"
           onClick={makeUndoManualResolutionClickHandler(
@@ -162,7 +163,7 @@ const renderResolvedFile: React.FunctionComponent<{
           )}
           ariaDescribedBy={props.path}
         >
-          Undo
+          {t('Undo')}
         </Button>
       )}
       <div className="green-circle">
@@ -203,10 +204,10 @@ const renderManualConflictedFile: React.FunctionComponent<{
   const { ourBranch, theirBranch } = props
   const { entry } = props.status
 
-  let conflictTypeString = manualConflictString
+  let conflictTypeString = t(manualConflictString)
 
   if ([entry.us, entry.them].includes(GitStatusEntry.Deleted)) {
-    let targetBranch = 'target branch'
+    let targetBranch = t('target branch')
     if (entry.us === GitStatusEntry.Deleted && ourBranch !== undefined) {
       targetBranch = ourBranch
     }
@@ -214,7 +215,9 @@ const renderManualConflictedFile: React.FunctionComponent<{
     if (entry.them === GitStatusEntry.Deleted && theirBranch !== undefined) {
       targetBranch = theirBranch
     }
-    conflictTypeString = `File does not exist on ${targetBranch}.`
+    conflictTypeString = t('File does not exist on {{branch}}.', {
+      branch: targetBranch,
+    })
   }
 
   const resolveButtonClassName = props.isFirstConflictedFile
@@ -233,7 +236,7 @@ const renderManualConflictedFile: React.FunctionComponent<{
           onClick={onDropdownClick}
           onKeyDown={onDropdownKeyDown}
         >
-          Resolve
+          {t('Resolve')}
           <Octicon symbol={octicons.triangleDown} />
         </Button>
       </div>
@@ -275,8 +278,8 @@ const renderConflictedFileWithConflictMarkers: React.FunctionComponent<{
   )
   const message =
     humanReadableConflicts === 1
-      ? `1 conflict`
-      : `${humanReadableConflicts} conflicts`
+      ? t('1 conflict')
+      : t('{{count}} conflicts', { count: humanReadableConflicts })
 
   const disabled = props.resolvedExternalEditor === null
   const tooltip = editorButtonTooltip(props.resolvedExternalEditor)
@@ -322,7 +325,7 @@ const renderConflictedFileWithConflictMarkers: React.FunctionComponent<{
           onClick={onDropdownClick}
           onKeyDown={onDropdownKeyDown}
           className="small-button button-group-item arrow-menu"
-          ariaLabel="File resolution options"
+          ariaLabel={t('File resolution options')}
           ariaHaspopup="menu"
           ariaExpanded={props.isFileResolutionOptionsMenuOpen}
         >
@@ -410,12 +413,12 @@ const makeMarkerConflictDropdownClickHandler = (
     const absoluteFilePath = join(repository.path, relativeFilePath)
     const items: IMenuItem[] = [
       {
-        label: OpenWithDefaultProgramLabel,
+        label: t(OpenWithDefaultProgramLabel),
         action: () => openFile(absoluteFilePath, dispatcher),
         enabled: getDefaultFileAction(absoluteFilePath) === 'open',
       },
       {
-        label: RevealInFileManagerLabel,
+        label: t(RevealInFileManagerLabel),
         action: () => revealInFileManager(repository, relativeFilePath),
       },
       {
@@ -479,7 +482,7 @@ function resolvedFileStatusString(
   if (manualResolution === ManualConflictResolution.theirs) {
     return getUnmergedStatusEntryDescription(status.entry.them, branch)
   }
-  return defaultConflictsResolvedMessage
+  return t(defaultConflictsResolvedMessage)
 }
 
 const getResolvedFileStatusSummary = (
@@ -491,7 +494,7 @@ const getResolvedFileStatusSummary = (
     isConflictWithMarkers(status) && status.conflictMarkerCount === 0
 
   return noConflictMarkers
-    ? defaultConflictsResolvedMessage
+    ? t(defaultConflictsResolvedMessage)
     : resolvedFileStatusString(status, manualResolution, branch)
 }
 
@@ -522,8 +525,7 @@ function calculateConflicts(conflictMarkers: number) {
 }
 
 function editorButtonString(editorName: string | null): string {
-  const defaultEditorString = 'editor'
-  return `Open in ${editorName || defaultEditorString}`
+  return t('Open in {{editor}}', { editor: editorName || t('editor') })
 }
 
 function editorButtonTooltip(editorName: string | null): string | undefined {
@@ -532,11 +534,11 @@ function editorButtonTooltip(editorName: string | null): string | undefined {
     return
   }
 
-  if (__DARWIN__) {
-    return `No editor configured in Preferences > Advanced`
-  } else {
-    return `No editor configured in Options > Advanced`
-  }
+  return t(
+    __DARWIN__
+      ? 'No editor configured in Preferences > Advanced'
+      : 'No editor configured in Options > Advanced'
+  )
 }
 
 const manualConflictString = 'Manual conflict'
