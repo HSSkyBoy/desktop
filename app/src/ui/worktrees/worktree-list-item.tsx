@@ -12,6 +12,7 @@ import classNames from 'classnames'
 import { createObservableRef } from '../lib/observable-ref'
 import { Tooltip } from '../lib/tooltip'
 import { enableAccessibleListToolTips } from '../../lib/feature-flag'
+import { t } from '../../lib/i18n'
 
 interface IWorktreeListItemProps {
   readonly worktree: WorktreeEntry
@@ -32,20 +33,20 @@ export function renderWorktreeListItemTooltip(
   return (
     <div className="worktree-list-item-tooltip list-item-tooltip">
       <div>
-        <div className="label">Name: </div>
+        <div className="label">{t('Name: ')}</div>
         <div className="value">
           {getWorktreeDisplayName(worktree)}
-          {worktree.isPrunable && ' (missing)'}
+          {worktree.isPrunable && t(' (missing)')}
         </div>
       </div>
       <div>
-        <div className="label">Path: </div>
+        <div className="label">{t('Path: ')}</div>
         <div className="value">{worktree.path}</div>
       </div>
       {(worktree.branch || worktree.head) && (
         <div>
           <div className="label">
-            {worktree.branch ? 'Branch: ' : 'Commit: '}
+            {worktree.branch ? t('Branch: ') : t('Commit: ')}
           </div>
           <div className="value">
             {worktree.branch ? getWorktreeDescription(worktree) : worktree.head}
@@ -86,7 +87,7 @@ export class WorktreeListItem extends React.Component<IWorktreeListItemProps> {
         <div className="name">
           <HighlightText text={name} highlight={matches.title} />
         </div>
-        {isMissing && <div className="missing-indicator">(missing)</div>}
+        {isMissing && <div className="missing-indicator">{t('(missing)')}</div>}
         <div className="description">{description}</div>
       </div>
     )

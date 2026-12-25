@@ -10,6 +10,7 @@ import {
   TargetPathArgument,
 } from '../../lib/custom-integration'
 import { getAvailableEditors } from '../../lib/editors/lookup'
+import { t } from '../../lib/i18n'
 
 const CustomIntegrationValue = 'other'
 
@@ -103,7 +104,7 @@ export class OpenWithExternalEditor extends React.Component<
 
     return (
       <Select
-        label="Select an editor"
+        label={t('Select an editor')}
         value={
           this.state.useCustomEditor
             ? CustomIntegrationValue
@@ -117,7 +118,9 @@ export class OpenWithExternalEditor extends React.Component<
           </option>
         ))}
         <option key={CustomIntegrationValue} value={CustomIntegrationValue}>
-          {__DARWIN__ ? 'Configure Custom Editor…' : 'Configure custom editor…'}
+          {t(
+            __DARWIN__ ? 'Configure Custom Editor…' : 'Configure custom editor…'
+          )}
         </option>
       </Select>
     )
@@ -142,7 +145,7 @@ export class OpenWithExternalEditor extends React.Component<
   }
 
   public render() {
-    const title = __DARWIN__ ? 'Open With…' : 'Open with…'
+    const title = t(__DARWIN__ ? 'Open With…' : 'Open with…')
     const disabled =
       (!this.state.useCustomEditor && this.state.selectedEditor === null) ||
       (this.state.useCustomEditor && !this.state.customEditor.path)
@@ -160,7 +163,7 @@ export class OpenWithExternalEditor extends React.Component<
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText="Open"
+            okButtonText={t('Open')}
             okButtonDisabled={disabled}
             onCancelButtonClick={this.props.onDismissed}
           />

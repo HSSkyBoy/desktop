@@ -7,6 +7,7 @@ import { WorkingDirectoryFileChange } from '../../models/status'
 import { PathText } from '../lib/path-text'
 import { DefaultCommitMessage } from '../../models/commit-message'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
+import { t } from '../../lib/i18n'
 
 interface ICommitConflictsWarningProps {
   readonly dispatcher: Dispatcher
@@ -63,23 +64,24 @@ export class CommitConflictsWarning extends React.Component<
         id="commit-conflict-markers-warning"
         onDismissed={this.onCancel}
         onSubmit={this.onSubmit}
-        title={'Confirm committing conflicted files'}
+        title={t('Confirm committing conflicted files')}
         type={'warning'}
       >
         <DialogContent>
           <p>
-            If you choose to commit, you’ll be committing the following
-            conflicted files into your repository:
+            {t(
+              'If you choose to commit, you’ll be committing the following conflicted files into your repository:'
+            )}
           </p>
           {this.renderFiles(this.props.files)}
-          <p>Are you sure you want to commit these conflicted files?</p>
+          <p>{t('Are you sure you want to commit these conflicted files?')}</p>
         </DialogContent>
         <DialogFooter>
           <OkCancelButtonGroup
             destructive={true}
-            okButtonText={
+            okButtonText={t(
               __DARWIN__ ? 'Yes, Commit Files' : 'Yes, commit files'
-            }
+            )}
           />
         </DialogFooter>
       </Dialog>

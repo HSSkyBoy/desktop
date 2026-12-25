@@ -9,6 +9,7 @@ import { PullRequest } from '../../models/pull-request'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { LinkButton } from '../lib/link-button'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
+import { t, tNodes } from '../../lib/i18n'
 
 interface IDeleteBranchProps {
   readonly dispatcher: Dispatcher
@@ -23,24 +24,29 @@ export class DeletePullRequest extends React.Component<IDeleteBranchProps, {}> {
     return (
       <Dialog
         id="delete-branch"
-        title={__DARWIN__ ? 'Delete Branch' : 'Delete branch'}
+        title={t(__DARWIN__ ? 'Delete Branch' : 'Delete branch')}
         type="warning"
         onDismissed={this.props.onDismissed}
         onSubmit={this.deleteBranch}
       >
         <DialogContent>
-          <p>This branch may have an open pull request associated with it.</p>
           <p>
-            If{' '}
-            <LinkButton onClick={this.openPullRequest}>
-              #{this.props.pullRequest.pullRequestNumber}
-            </LinkButton>{' '}
-            has been merged, you can also go to GitHub to delete the remote
-            branch.
+            {t('This branch may have an open pull request associated with it.')}
+          </p>
+          <p>
+            {tNodes(
+              'If <pr>#{{number}}</pr> has been merged, you can also go to GitHub to delete the remote branch.',
+              {
+                pr: text => (
+                  <LinkButton onClick={this.openPullRequest}>{text}</LinkButton>
+                ),
+              },
+              { number: this.props.pullRequest.pullRequestNumber }
+            )}
           </p>
         </DialogContent>
         <DialogFooter>
-          <OkCancelButtonGroup destructive={true} okButtonText="Delete" />
+          <OkCancelButtonGroup destructive={true} okButtonText={t('Delete')} />
         </DialogFooter>
       </Dialog>
     )

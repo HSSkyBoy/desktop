@@ -7,6 +7,7 @@ import { CommitList } from './commit-list'
 import { LinkButton } from '../lib/link-button'
 import { Account } from '../../models/account'
 import { Emoji } from '../../lib/emoji'
+import { t, tNodes } from '../../lib/i18n'
 
 export enum UnreachableCommitsTab {
   Unreachable,
@@ -95,8 +96,8 @@ export class UnreachableCommitsDialog extends React.Component<
         onTabClicked={this.onTabClicked}
         selectedIndex={this.state.selectedTab}
       >
-        <span>Unreachable</span>
-        <span>Reachable</span>
+        <span>{t('Unreachable')}</span>
+        <span>{t('Reachable')}</span>
       </TabBar>
     )
   }
@@ -136,23 +137,24 @@ export class UnreachableCommitsDialog extends React.Component<
 
   private renderUnreachableCommitsMessage = () => {
     const count = this.getShasToDisplay().length
-    const commitsPluralized = count > 1 ? 'commits' : 'commit'
-    const pronounPluralized = count > 1 ? `they're` : `it's`
+    const isUnreachable =
+      this.state.selectedTab === UnreachableCommitsTab.Unreachable
+    const messageKey = isUnreachable
+      ? count > 1
+        ? "You will not see changes from the following commits because they're not in the ancestry path of the most recent commit in your selection. <link>Learn more about unreachable commits.</link>"
+        : "You will not see changes from the following commit because it's not in the ancestry path of the most recent commit in your selection. <link>Learn more about unreachable commits.</link>"
+      : count > 1
+      ? "You will see changes from the following commits because they're in the ancestry path of the most recent commit in your selection. <link>Learn more about unreachable commits.</link>"
+      : "You will see changes from the following commit because it's in the ancestry path of the most recent commit in your selection. <link>Learn more about unreachable commits.</link>"
     return (
       <div className="message">
-        You will{' '}
-        {this.state.selectedTab === UnreachableCommitsTab.Unreachable
-          ? 'not'
-          : ''}{' '}
-        see changes from the following {commitsPluralized} because{' '}
-        {pronounPluralized}{' '}
-        {this.state.selectedTab === UnreachableCommitsTab.Unreachable
-          ? 'not'
-          : ''}{' '}
-        in the ancestry path of the most recent commit in your selection.{' '}
-        <LinkButton uri="https://github.com/desktop/desktop/blob/development/docs/learn-more/unreachable-commits.md">
-          Learn more about unreachable commits.
-        </LinkButton>
+        {tNodes(messageKey, {
+          link: text => (
+            <LinkButton uri="https://github.com/desktop/desktop/blob/development/docs/learn-more/unreachable-commits.md">
+              {text}
+            </LinkButton>
+          ),
+        })}
       </div>
     )
   }
@@ -161,7 +163,7 @@ export class UnreachableCommitsDialog extends React.Component<
     return (
       <Dialog
         className="unreachable-commits"
-        title={__DARWIN__ ? 'Commit Reachability' : 'Commit reachability'}
+        title={t(__DARWIN__ ? 'Commit Reachability' : 'Commit reachability')}
         onSubmit={this.props.onDismissed}
         onDismissed={this.props.onDismissed}
       >

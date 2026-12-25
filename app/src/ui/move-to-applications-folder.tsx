@@ -7,6 +7,7 @@ import {
 } from './dialog'
 import { Dispatcher } from './dispatcher'
 import { Checkbox, CheckboxValue } from './lib/checkbox'
+import { t } from '../lib/i18n'
 
 interface IMoveToApplicationsFolderProps {
   readonly dispatcher: Dispatcher
@@ -35,7 +36,7 @@ export class MoveToApplicationsFolder extends React.Component<
   public render() {
     return (
       <Dialog
-        title="Move GitHub Desktop to the Applications folder?"
+        title={t('Move GitHub Desktop to the Applications folder?')}
         id="move-to-applications-folder"
         backdropDismissable={false}
         onDismissed={this.props.onDismissed}
@@ -44,17 +45,18 @@ export class MoveToApplicationsFolder extends React.Component<
       >
         <DialogContent>
           <p>
-            We've detected that you're not running GitHub Desktop from the
-            Applications folder of your machine. This could cause problems with
-            the app, including impacting your ability to sign in.
+            {t(
+              "We've detected that you're not running GitHub Desktop from the Applications folder of your machine. This could cause problems with the app, including impacting your ability to sign in."
+            )}
           </p>
           <p>
-            Do you want to move GitHub Desktop to the Applications folder now?
-            This will also restart the app.
+            {t(
+              'Do you want to move GitHub Desktop to the Applications folder now? This will also restart the app.'
+            )}
           </p>
           <div>
             <Checkbox
-              label="Do not show this message again"
+              label={t('Do not show this message again')}
               value={
                 this.state.askToMoveToApplicationsFolder
                   ? CheckboxValue.Off
@@ -73,9 +75,11 @@ export class MoveToApplicationsFolder extends React.Component<
     return (
       <DialogFooter>
         <OkCancelButtonGroup
-          okButtonText="Move and Restart"
-          okButtonTitle="This will move GitHub Desktop to the Applications folder in your machine and restart the app."
-          cancelButtonText="Not Now"
+          okButtonText={t('Move and Restart')}
+          okButtonTitle={t(
+            'This will move GitHub Desktop to the Applications folder in your machine and restart the app.'
+          )}
+          cancelButtonText={t('Not Now')}
           onCancelButtonClick={this.onNotNow}
         />
       </DialogFooter>
