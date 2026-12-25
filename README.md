@@ -1,10 +1,9 @@
 > [!TIP]
-> This is a community Chinese localized fork of GitHub Desktop, upstream: [desktop/desktop](https://github.com/desktop/desktop), originally based on [zetaloop/desktop](https://github.com/zetaloop/desktop) and [PR #19](https://github.com/zetaloop/desktop/pull/19).<br>
-> 这是 GitHub Desktop 的社区汉化版（当前持续维护分支），原版请访问 [desktop/desktop](https://github.com/desktop/desktop)，汉化工作继承自 [zetaloop/desktop](https://github.com/zetaloop/desktop) 与 [PR #19](https://github.com/zetaloop/desktop/pull/19)。
+> 这是 GitHub Desktop 的社区中文汉化与持续维护版本，上游原版请访问 [desktop/desktop](https://github.com/desktop/desktop)，汉化与增强特性继承自 [zetaloop/desktop](https://github.com/zetaloop/desktop) 及 [PR #19](https://github.com/zetaloop/desktop/pull/19)。
 
 # GitHub Desktop 中文版
 
-一个开源的基于 [Electron](https://www.electronjs.org/) 的 Git 客户端。
+基于 [Electron](https://www.electronjs.org/) 构建的开源 Git 桌面客户端中文社区版。它将常用的 Git 工作流（仓库克隆、文件改动与逐行暂存、可视化差异对比、分支与工作树管理、提交历史检索、Pull Request 协作、多账号与托管提交身份、GitHub Copilot 辅助提交等）整合在直观的桌面界面中，并在此基础上持续跟进官方新版，提供更彻底的中文汉化与实用增强特性。
 
 <img
   width="1072"
@@ -22,13 +21,15 @@
 
 请前往 [**最新发行版**](https://github.com/HSSkyBoy/desktop/releases/latest) 中下载中文版安装包。
 
-| 系统            | 下载哪个安装包               | 说明           |
-| --------------- | ---------------------------- | -------------- |
-| Windows (x64)   | GitHubDesktopSetup-x64.exe   | 一般请下载这个 |
-| Windows (ARM64) | GitHubDesktopSetup-arm64.exe |                |
-| macOS (M)       | GitHub Desktop-arm64.zip     | 新款mac        |
-| macOS (Intel)   | GitHub Desktop-x64.zip       | 旧款mac        |
-| Linux           | 暂未汉化                     |                |
+| 系统            | 下载哪个安装包               | 说明                                     |
+| --------------- | ---------------------------- | ---------------------------------------- |
+| Windows (x64)   | GitHubDesktopSetup-x64.exe   | 一般个人用户请下载这个（支持自动更新）   |
+| Windows (ARM64) | GitHubDesktopSetup-arm64.exe | ARM64 架构 Windows 设备                  |
+| macOS (M)       | GitHub Desktop-arm64.zip     | Apple Silicon (M 系列芯片)               |
+| macOS (Intel)   | GitHub Desktop-x64.zip       | Intel 芯片 Mac                           |
+| Linux           | 暂未汉化                     |                                          |
+
+\* Windows 发行版同时提供 `.msi` 安装包（如 `GitHubDesktopSetup-x64.msi`），它本质上是面向企业/管理员通过 GPO、Intune 等工具批量静默部署（`msiexec`）的封装；个人日常使用直接下载 `.exe` 即可，无需管理员权限且支持后续原地增量/覆盖更新。
 
 \* macOS 安装后如提示损坏，请运行 `xattr -rd com.apple.quarantine "GitHub Desktop.app"`。
 
