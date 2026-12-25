@@ -11,6 +11,7 @@ import {
   DefaultEditorLabel,
   DefaultShellLabel,
 } from '../lib/context-menu'
+import { t } from '../../lib/i18n'
 
 interface IRepositoryListItemContextMenuConfig {
   repository: Repositoryish
@@ -40,10 +41,10 @@ export const generateRepositoryListContextMenu = (
   const github =
     repository instanceof Repository && repository.gitHubRepository != null
   const openInExternalEditor = config.externalEditorLabel
-    ? `Open in ${config.externalEditorLabel}`
+    ? t('Open in {{app}}', { app: config.externalEditorLabel })
     : DefaultEditorLabel
   const openInShell = config.shellLabel
-    ? `Open in ${config.shellLabel}`
+    ? t('Open in {{app}}', { app: config.shellLabel })
     : DefaultShellLabel
 
   const items: ReadonlyArray<IMenuItem> = [
@@ -52,16 +53,16 @@ export const generateRepositoryListContextMenu = (
     ...buildAccountMenuItems(config),
     ...buildRepositorySettingsMenuItems(config),
     {
-      label: __DARWIN__ ? 'Copy Repo Name' : 'Copy repo name',
+      label: __DARWIN__ ? t('Copy Repo Name') : t('Copy repo name'),
       action: () => writeClipboardText(repository.name),
     },
     {
-      label: __DARWIN__ ? 'Copy Repo Path' : 'Copy repo path',
+      label: __DARWIN__ ? t('Copy Repo Path') : t('Copy repo path'),
       action: () => writeClipboardText(repository.path),
     },
     { type: 'separator' },
     {
-      label: 'View on GitHub',
+      label: t('View on GitHub'),
       action: () => config.onViewOnGitHub(repository),
       enabled: github,
     },
@@ -82,7 +83,9 @@ export const generateRepositoryListContextMenu = (
     },
     { type: 'separator' },
     {
-      label: config.askForConfirmationOnRemoveRepository ? 'Remove…' : 'Remove',
+      label: config.askForConfirmationOnRemoveRepository
+        ? t('Remove…')
+        : t('Remove'),
       action: () => config.onRemoveRepository(repository),
     },
   ]
@@ -99,17 +102,23 @@ const buildAliasMenuItems = (
     return []
   }
 
-  const verb = repository.alias == null ? 'Create' : 'Change'
   const items: Array<IMenuItem> = [
     {
-      label: __DARWIN__ ? `${verb} Alias` : `${verb} alias`,
+      label:
+        repository.alias == null
+          ? __DARWIN__
+            ? t('Create Alias')
+            : t('Create alias')
+          : __DARWIN__
+          ? t('Change Alias')
+          : t('Change alias'),
       action: () => config.onChangeRepositoryAlias(repository),
     },
   ]
 
   if (repository.alias !== null) {
     items.push({
-      label: __DARWIN__ ? 'Remove Alias' : 'Remove alias',
+      label: __DARWIN__ ? t('Remove Alias') : t('Remove alias'),
       action: () => config.onRemoveRepositoryAlias(repository),
     })
   }
@@ -134,14 +143,14 @@ const buildWorktreeMenuItems = (
 
   if (onShowWorktrees !== undefined) {
     items.push({
-      label: __DARWIN__ ? 'Show Worktrees' : 'Show worktrees',
+      label: __DARWIN__ ? t('Show Worktrees') : t('Show worktrees'),
       action: () => onShowWorktrees(repository),
     })
   }
 
   if (onCreateWorktree !== undefined) {
     items.push({
-      label: __DARWIN__ ? 'New Worktree…' : 'New worktree…',
+      label: __DARWIN__ ? t('New Worktree…') : t('New worktree…'),
       action: () => onCreateWorktree(repository),
     })
   }
@@ -186,7 +195,7 @@ const buildAccountMenuItems = (
 
   if (signedOut) {
     submenu.push({
-      label: `@${assigned.login} (Signed out)`,
+      label: t('@{{login}} (Signed out)', { login: assigned.login }),
       type: 'checkbox',
       checked: true,
       enabled: false,
@@ -205,7 +214,7 @@ const buildAccountMenuItems = (
     })
   }
 
-  return [{ label: 'Account', submenu }]
+  return [{ label: t('Account'), submenu }]
 }
 
 const buildRepositorySettingsMenuItems = (
@@ -219,7 +228,7 @@ const buildRepositorySettingsMenuItems = (
 
   return [
     {
-      label: __DARWIN__ ? 'Repository Settings…' : 'Repository settings…',
+      label: __DARWIN__ ? t('Repository Settings…') : t('Repository settings…'),
       action: () => config.onShowRepositorySettings(repository),
     },
   ]

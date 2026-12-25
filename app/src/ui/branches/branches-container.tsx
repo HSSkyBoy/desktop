@@ -33,6 +33,7 @@ import { dragAndDropManager } from '../../lib/drag-and-drop-manager'
 import { DragType, DropTargetType } from '../../models/drag-drop'
 import { enablePullRequestQuickView } from '../../lib/feature-flag'
 import { PullRequestQuickView } from '../pull-request-quick-view'
+import { t, tNodes } from '../../lib/i18n'
 import { Emoji } from '../../lib/emoji'
 
 interface IBranchesContainerProps {
@@ -179,7 +180,11 @@ export class BranchesContainer extends React.Component<
           tooltip={`Choose a branch to merge into ${currentBranch.name}`}
         >
           <Octicon className="icon" symbol={octicons.gitMerge} />
-          Choose a branch to merge into <strong>{currentBranch.name}</strong>
+          {tNodes(
+            'Choose a branch to merge into <strong>{{branch}}</strong>',
+            { strong: text => <strong>{text}</strong> },
+            { branch: currentBranch.name }
+          )}
         </Button>
       </Row>
     )
@@ -206,9 +211,9 @@ export class BranchesContainer extends React.Component<
         selectedIndex={this.props.selectedTab}
         allowDragOverSwitching={true}
       >
-        <span id="branches-tab">Branches</span>
+        <span id="branches-tab">{t('Branches')}</span>
         <span id="pull-requests-tab" className="pull-request-tab">
-          {__DARWIN__ ? 'Pull Requests' : 'Pull requests'}
+          {__DARWIN__ ? t('Pull Requests') : t('Pull requests')}
           {this.renderOpenPullRequestsBubble()}
         </span>
       </TabBar>
@@ -303,7 +308,7 @@ export class BranchesContainer extends React.Component<
       return null
     }
 
-    const label = __DARWIN__ ? 'New Branch' : 'New branch'
+    const label = __DARWIN__ ? t('New Branch') : t('New branch')
 
     return (
       /**

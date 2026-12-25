@@ -429,17 +429,18 @@ export class NoChanges extends React.Component<
     }
 
     const numChanges = stashEntry.files.files.length
-    const description = (
-      <>
-        You have {numChanges} {numChanges === 1 ? 'change' : 'changes'} in
-        progress that you have not yet committed.
-      </>
-    )
-    const discoverabilityContent = (
-      <>
-        When a stash exists, access it at the bottom of the Changes tab to the
-        left.
-      </>
+    const description =
+      numChanges === 1
+        ? t(
+            'You have {{count}} change in progress that you have not yet committed.',
+            { count: numChanges }
+          )
+        : t(
+            'You have {{count}} changes in progress that you have not yet committed.',
+            { count: numChanges }
+          )
+    const discoverabilityContent = t(
+      'When a stash exists, access it at the bottom of the Changes tab to the left.'
     )
     const itemId: MenuIDs = 'toggle-stashed-changes'
     const menuItem = this.getMenuItemInfo(itemId)
@@ -481,8 +482,13 @@ export class NoChanges extends React.Component<
 
     const discoverabilityContent = (
       <>
-        Always available in the toolbar for local repositories or{' '}
-        {this.renderDiscoverabilityKeyboardShortcut(menuItem)}
+        {tNodes(
+          'Always available in the toolbar for local repositories or <shortcut></shortcut>',
+          {
+            shortcut: () =>
+              this.renderDiscoverabilityKeyboardShortcut(menuItem),
+          }
+        )}
       </>
     )
 
@@ -523,17 +529,21 @@ export class NoChanges extends React.Component<
 
     const description = (
       <>
-        The current branch (<Ref>{tip.branch.name}</Ref>) hasn't been published
-        to the remote yet. By publishing it {isGitHub ? 'to GitHub' : ''} you
-        can share it, {isGitHub ? 'open a pull request, ' : ''}
-        and collaborate with others.
+        {tNodes(
+          isGitHub
+            ? "The current branch (<ref>{{branch}}</ref>) hasn't been published to the remote yet. By publishing it to GitHub you can share it, open a pull request, and collaborate with others."
+            : "The current branch (<ref>{{branch}}</ref>) hasn't been published to the remote yet. By publishing it you can share it, and collaborate with others.",
+          { ref: text => <Ref>{text}</Ref> },
+          { branch: tip.branch.name }
+        )}
       </>
     )
 
     const discoverabilityContent = (
       <>
-        Always available in the toolbar or{' '}
-        {this.renderDiscoverabilityKeyboardShortcut(menuItem)}
+        {tNodes('Always available in the toolbar or <shortcut></shortcut>', {
+          shortcut: () => this.renderDiscoverabilityKeyboardShortcut(menuItem),
+        })}
       </>
     )
 
@@ -572,26 +582,44 @@ export class NoChanges extends React.Component<
 
     const description = (
       <>
-        The current branch (<Ref>{tip.branch.name}</Ref>) has{' '}
-        {aheadBehind.behind === 1 ? 'a commit' : 'commits'} on{' '}
-        {isGitHub ? 'GitHub' : 'the remote'} that{' '}
-        {aheadBehind.behind === 1 ? 'does not' : 'do not'} exist on your
-        machine.
+        {tNodes(
+          aheadBehind.behind === 1
+            ? isGitHub
+              ? 'The current branch (<ref>{{branch}}</ref>) has a commit on GitHub that does not exist on your machine.'
+              : 'The current branch (<ref>{{branch}}</ref>) has a commit on the remote that does not exist on your machine.'
+            : isGitHub
+            ? 'The current branch (<ref>{{branch}}</ref>) has commits on GitHub that do not exist on your machine.'
+            : 'The current branch (<ref>{{branch}}</ref>) has commits on the remote that do not exist on your machine.',
+          { ref: text => <Ref>{text}</Ref> },
+          { branch: tip.branch.name }
+        )}
       </>
     )
 
     const discoverabilityContent = (
       <>
-        Always available in the toolbar when there are remote changes or{' '}
-        {this.renderDiscoverabilityKeyboardShortcut(menuItem)}
+        {tNodes(
+          'Always available in the toolbar when there are remote changes or <shortcut></shortcut>',
+          {
+            shortcut: () =>
+              this.renderDiscoverabilityKeyboardShortcut(menuItem),
+          }
+        )}
       </>
     )
 
-    const title = `Pull ${formatNumber(aheadBehind.behind)} ${
-      aheadBehind.behind === 1 ? 'commit' : 'commits'
-    } from the ${remote.name} remote`
+    const title =
+      aheadBehind.behind === 1
+        ? t('Pull {{count}} commit from the {{remote}} remote', {
+            count: formatNumber(aheadBehind.behind),
+            remote: remote.name,
+          })
+        : t('Pull {{count}} commits from the {{remote}} remote', {
+            count: formatNumber(aheadBehind.behind),
+            remote: remote.name,
+          })
 
-    const buttonText = `Pull ${remote.name}`
+    const buttonText = t('Pull {{remoteName}}', { remoteName: remote.name })
 
     return (
       <MenuBackedSuggestedAction
@@ -623,43 +651,55 @@ export class NoChanges extends React.Component<
 
     const isGitHub = this.props.repository.gitHubRepository !== null
 
-    const itemsToPushTypes = []
     const itemsToPushDescriptions = []
 
     if (aheadBehind.ahead > 0) {
-      itemsToPushTypes.push('commits')
       itemsToPushDescriptions.push(
         aheadBehind.ahead === 1
-          ? '1 local commit'
-          : `${formatNumber(aheadBehind.ahead)} local commits`
+          ? t('1 local commit')
+          : t('{{count}} local commits', {
+              count: formatNumber(aheadBehind.ahead),
+            })
       )
     }
 
     if (tagsToPush !== null && tagsToPush.length > 0) {
-      itemsToPushTypes.push('tags')
       itemsToPushDescriptions.push(
         tagsToPush.length === 1
-          ? '1 tag'
-          : `${formatNumber(tagsToPush.length)} tags`
+          ? t('1 tag')
+          : t('{{count}} tags', { count: formatNumber(tagsToPush.length) })
       )
     }
 
-    const description = `You have ${itemsToPushDescriptions.join(
-      ' and '
-    )} waiting to be pushed to ${isGitHub ? 'GitHub' : 'the remote'}.`
+    const description = t(
+      isGitHub
+        ? 'You have {{items}} waiting to be pushed to GitHub.'
+        : 'You have {{items}} waiting to be pushed to the remote.',
+      { items: itemsToPushDescriptions.join(t(' and ')) }
+    )
 
     const discoverabilityContent = (
       <>
-        Always available in the toolbar when there are local commits waiting to
-        be pushed or {this.renderDiscoverabilityKeyboardShortcut(menuItem)}
+        {tNodes(
+          'Always available in the toolbar when there are local commits waiting to be pushed or <shortcut></shortcut>',
+          {
+            shortcut: () =>
+              this.renderDiscoverabilityKeyboardShortcut(menuItem),
+          }
+        )}
       </>
     )
 
-    const title = `Push ${itemsToPushTypes.join(' and ')} to the ${
-      remote.name
-    } remote`
+    const title =
+      aheadBehind.ahead > 0 && tagsToPush !== null && tagsToPush.length > 0
+        ? t('Push commits and tags to the {{remote}} remote', {
+            remote: remote.name,
+          })
+        : aheadBehind.ahead > 0
+        ? t('Push commits to the {{remote}} remote', { remote: remote.name })
+        : t('Push tags to the {{remote}} remote', { remote: remote.name })
 
-    const buttonText = `Push ${remote.name}`
+    const buttonText = t('Push {{remoteName}}', { remoteName: remote.name })
 
     return (
       <MenuBackedSuggestedAction
@@ -690,9 +730,11 @@ export class NoChanges extends React.Component<
 
     const description = (
       <>
-        The current branch (<Ref>{tip.branch.name}</Ref>) is already published
-        to GitHub. Create a pull request to propose and collaborate on your
-        changes.
+        {tNodes(
+          'The current branch (<ref>{{branch}}</ref>) is already published to GitHub. Create a pull request to propose and collaborate on your changes.',
+          { ref: text => <Ref>{text}</Ref> },
+          { branch: tip.branch.name }
+        )}
       </>
     )
 
@@ -719,13 +761,15 @@ export class NoChanges extends React.Component<
     }
 
     const previewPullRequestAction: IDropdownSuggestedActionOption = {
-      title: `Preview the Pull Request from your current branch`,
-      label: 'Preview Pull Request',
+      title: t('Preview the Pull Request from your current branch'),
+      label: t('Preview Pull Request'),
       description: (
         <>
-          The current branch (<Ref>{tip.branch.name}</Ref>) is already published
-          to GitHub. Preview the changes this pull request will have before
-          proposing your changes.
+          {tNodes(
+            'The current branch (<ref>{{branch}}</ref>) is already published to GitHub. Preview the changes this pull request will have before proposing your changes.',
+            { ref: text => <Ref>{text}</Ref> },
+            { branch: tip.branch.name }
+          )}
         </>
       ),
       id: PullRequestSuggestedNextAction.PreviewPullRequest,

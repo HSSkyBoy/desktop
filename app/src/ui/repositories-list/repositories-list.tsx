@@ -27,6 +27,7 @@ import { generateRepositoryListContextMenu } from '../repositories-list/reposito
 import { SectionFilterList } from '../lib/section-filter-list'
 import { assertNever } from '../../lib/fatal-error'
 import { IAheadBehind } from '../../models/branch'
+import { t, tNodes } from '../../lib/i18n'
 
 const BlankSlateImage = encodePathAsUrl(__dirname, 'static/empty-no-repo.svg')
 
@@ -211,7 +212,7 @@ export class RepositoriesList extends React.Component<
     const aheadBehindTooltip = this.getAheadBehindTooltip(aheadBehind)
     const hasChanges = changedFilesCount > 0
     const uncommittedChangesTooltip = hasChanges
-      ? `There are uncommitted changes in this repository.`
+      ? t('There are uncommitted changes in this repository.')
       : null
 
     const ahead = aheadBehind?.ahead ?? 0
@@ -220,12 +221,12 @@ export class RepositoriesList extends React.Component<
     return (
       <div className="repository-list-item-tooltip list-item-tooltip">
         <div>
-          <div className="label">Full Name: </div>
+          <div className="label">{t('Full Name:')} </div>
           {realName}
           {alias && <> ({alias})</>}
         </div>
         <div>
-          <div className="label">Path: </div>
+          <div className="label">{t('Path:')} </div>
           {repository.path}
         </div>
         {aheadBehindTooltip && (
@@ -260,17 +261,17 @@ export class RepositoriesList extends React.Component<
         ? ''
         : ` \u2014 ${
             group.accountLogin === null
-              ? 'Unassociated'
+              ? t('Unassociated')
               : `@${group.accountLogin}`
           }`
     if (kind === 'enterprise') {
       return group.host + qualifier
     } else if (kind === 'other') {
-      return 'Other' + qualifier
+      return t('Other') + qualifier
     } else if (kind === 'dotcom') {
       return group.owner.login + qualifier
     } else if (kind === 'recent') {
-      return 'Recent'
+      return t('Recent')
     } else {
       assertNever(kind, `Unknown repository group kind ${kind}`)
     }
@@ -398,7 +399,7 @@ export class RepositoriesList extends React.Component<
         ariaExpanded={this.state.newRepositoryMenuExpanded}
         onKeyDown={this.onNewRepositoryButtonKeyDown}
       >
-        Add
+        {t('Add')}
         <Octicon symbol={octicons.triangleDown} />
       </Button>
     )
@@ -416,21 +417,30 @@ export class RepositoriesList extends React.Component<
     return (
       <div className="no-items no-results-found">
         <img src={BlankSlateImage} className="blankslate-image" alt="" />
-        <div className="title">Sorry, I can't find that repository</div>
+        <div className="title">{t("Sorry, I can't find that repository")}</div>
 
         <div className="protip">
-          ProTip! Press{' '}
-          <div className="kbd-shortcut">
-            <KeyboardShortcut darwinKeys={['⌘', 'O']} keys={['Ctrl', 'O']} />
-          </div>{' '}
-          to quickly add a local repository, and{' '}
-          <div className="kbd-shortcut">
-            <KeyboardShortcut
-              darwinKeys={['⇧', '⌘', 'O']}
-              keys={['Ctrl', 'Shift', 'O']}
-            />
-          </div>{' '}
-          to clone from anywhere within the app
+          {tNodes(
+            'ProTip! Press <addShortcut></addShortcut> to quickly add a local repository, and <cloneShortcut></cloneShortcut> to clone from anywhere within the app',
+            {
+              addShortcut: () => (
+                <div className="kbd-shortcut">
+                  <KeyboardShortcut
+                    darwinKeys={['⌘', 'O']}
+                    keys={['Ctrl', 'O']}
+                  />
+                </div>
+              ),
+              cloneShortcut: () => (
+                <div className="kbd-shortcut">
+                  <KeyboardShortcut
+                    darwinKeys={['⇧', '⌘', 'O']}
+                    keys={['Ctrl', 'Shift', 'O']}
+                  />
+                </div>
+              ),
+            }
+          )}
         </div>
       </div>
     )
@@ -439,17 +449,19 @@ export class RepositoriesList extends React.Component<
   private onNewRepositoryButtonClick = () => {
     const items: IMenuItem[] = [
       {
-        label: __DARWIN__ ? 'Clone Repository…' : 'Clone repository…',
+        label: __DARWIN__ ? t('Clone Repository…') : t('Clone repository…'),
         action: this.onCloneRepository,
       },
       {
-        label: __DARWIN__ ? 'Create New Repository…' : 'Create new repository…',
+        label: __DARWIN__
+          ? t('Create New Repository…')
+          : t('Create new repository…'),
         action: this.onCreateNewRepository,
       },
       {
         label: __DARWIN__
-          ? 'Add Existing Repository…'
-          : 'Add existing repository…',
+          ? t('Add Existing Repository…')
+          : t('Add existing repository…'),
         action: this.onAddExistingRepository,
       },
     ]
