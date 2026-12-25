@@ -9,6 +9,8 @@ import { CustomIntegrationForm } from './custom-integration-form'
 import { ICustomIntegration } from '../../lib/custom-integration'
 import { TextBox } from '../lib/text-box'
 import { Button } from '../lib/button'
+import { Checkbox, CheckboxValue } from '../lib/checkbox'
+import { TabBar } from '../tab-bar'
 import { InputError } from '../lib/input-description/input-error'
 import { showOpenDialog } from '../main-process-proxy'
 import { copilotAppMarketingUrl } from '../../lib/copilot-app'
@@ -33,6 +35,12 @@ interface IIntegrationsPreferencesProps {
   readonly onUseCustomShellChanged: (useCustomShell: boolean) => void
   readonly onCustomShellChanged: (customShell: ICustomIntegration) => void
   readonly onCopilotAppPathChanged: (path: string) => void
+  readonly copilotUseCommitHistoryStyle: boolean
+  readonly onCopilotUseCommitHistoryStyleChanged: (value: boolean) => void
+  readonly copilotCustomStyle: string
+  readonly onCopilotCustomStyleChanged: (value: string) => void
+  readonly copilotDiffTruncationLimit: number
+  readonly onCopilotDiffTruncationLimitChanged: (value: number) => void
 }
 
 interface IIntegrationsPreferencesState {
@@ -43,6 +51,10 @@ interface IIntegrationsPreferencesState {
   readonly useCustomShell: boolean
   readonly customShell: ICustomIntegration
   readonly copilotAppPath: string
+  readonly copilotUseCommitHistoryStyle: boolean
+  readonly copilotCustomStyle: string
+  readonly copilotDiffTruncationLimit: number
+  readonly selectedTabIndex: number
 }
 
 export class Integrations extends React.Component<
@@ -63,6 +75,10 @@ export class Integrations extends React.Component<
       useCustomShell: this.props.useCustomShell,
       customShell: this.props.customShell,
       copilotAppPath: this.props.copilotAppPath,
+      copilotUseCommitHistoryStyle: this.props.copilotUseCommitHistoryStyle,
+      copilotCustomStyle: this.props.copilotCustomStyle,
+      copilotDiffTruncationLimit: this.props.copilotDiffTruncationLimit,
+      selectedTabIndex: 0,
     }
   }
 
@@ -98,6 +114,9 @@ export class Integrations extends React.Component<
       customShell: nextProps.customShell,
       customEditor: nextProps.customEditor,
       copilotAppPath: nextProps.copilotAppPath,
+      copilotUseCommitHistoryStyle: nextProps.copilotUseCommitHistoryStyle,
+      copilotCustomStyle: nextProps.copilotCustomStyle,
+      copilotDiffTruncationLimit: nextProps.copilotDiffTruncationLimit,
     })
   }
 
@@ -400,9 +419,107 @@ export class Integrations extends React.Component<
     )
   }
 
-  public render() {
+  private onTabClicked = (index: number) => {
+    this.setState({ selectedTabIndex: index })
+  }
+
+  private onCopilotUseCommitHistoryStyleChanged = (
+    event: React.FormEvent<HTMLInputElement>
+  ) => {
+    const checked = event.currentTarget.checked
+    this.setState({ copilotUseCommitHistoryStyle: checked })
+    this.props.onCopilotUseCommitHistoryStyleChanged(checked)
+  }
+
+  private onCopilotCustomStyleChanged = (value: string) => {
+    this.setState({ copilotCustomStyle: value })
+    this.props.onCopilotCustomStyleChanged(value)
+  }
+
+  private onCopilotDiffTruncationLimitChanged = (
+    event: React.FormEvent<HTMLSelectElement>
+  ) => {
+    const value = parseInt(event.currentTarget.value, 10)
+    if (!isNaN(value)) {
+      this.setState({ copilotDiffTruncationLimit: value })
+      this.props.onCopilotDiffTruncationLimitChanged(value)
+    }
+  }
+
+  private renderCopilotSettings() {
+    const copilotHistoryDescId = 'copilot-history-description'
+    const copilotCustomStyleDescId = 'copilot-custom-style-description'
+    const copilotDiffTruncationLimitDescId =
+      'copilot-diff-truncation-limit-description'
+    const truncationOptions = [
+      { value: 0, label: 'Unlimited' },
+      { value: 100000, label: '100k' },
+      { value: 200000, label: '200k' },
+      { value: 300000, label: '300k' },
+      { value: 400000, label: '400k' },
+      { value: 500000, label: '500k' },
+      { value: 600000, label: '600k' },
+      { value: 700000, label: '700k' },
+      { value: 800000, label: '800k' },
+      { value: 900000, label: '900k' },
+      { value: 1000000, label: '1000k' },
+    ]
     return (
-      <DialogContent>
+      <div className="copilot-settings-component">
+        <h2>GitHub Copilot</h2>
+        <p className="git-settings-description">
+          Enhanced commit message generation options.
+        </p>
+        <Checkbox
+          label="Reference recent commit history"
+          value={
+            this.state.copilotUseCommitHistoryStyle
+              ? CheckboxValue.On
+              : CheckboxValue.Off
+          }
+          onChange={this.onCopilotUseCommitHistoryStyleChanged}
+          ariaDescribedBy={copilotHistoryDescId}
+        />
+        <p id={copilotHistoryDescId} className="git-settings-description">
+          Include the 10 most recent commit messages as style examples when
+          generating commit messages.
+        </p>
+        <TextBox
+          label="Custom commit style"
+          value={this.state.copilotCustomStyle}
+          onValueChanged={this.onCopilotCustomStyleChanged}
+          placeholder="e.g. Use concise Conventional Commits style"
+          ariaDescribedBy={copilotCustomStyleDescId}
+        />
+        <p id={copilotCustomStyleDescId} className="git-settings-description">
+          Additional style instructions applied when generating commit messages.
+        </p>
+        <Select
+          label="Diff character limit"
+          value={this.state.copilotDiffTruncationLimit.toString()}
+          onChange={this.onCopilotDiffTruncationLimitChanged}
+          aria-describedby={copilotDiffTruncationLimitDescId}
+        >
+          {truncationOptions.map(o => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </Select>
+        <p
+          id={copilotDiffTruncationLimitDescId}
+          className="git-settings-description"
+        >
+          Maximum number of diff characters read when generating commit
+          messages. Excess content is truncated.
+        </p>
+      </div>
+    )
+  }
+
+  private renderGeneralSettings() {
+    return (
+      <>
         <fieldset>
           <legend>
             <h2>{__DARWIN__ ? 'External Editor' : 'External editor'}</h2>
@@ -419,6 +536,33 @@ export class Integrations extends React.Component<
           {this.state.useCustomShell && this.renderCustomShell()}
         </fieldset>
         {this.renderCopilotApp()}
+      </>
+    )
+  }
+
+  private renderCurrentTab() {
+    if (this.state.selectedTabIndex === 0) {
+      return this.renderGeneralSettings()
+    } else if (this.state.selectedTabIndex === 1) {
+      return this.renderCopilotSettings()
+    }
+
+    return null
+  }
+
+  public render() {
+    return (
+      <DialogContent className="integrations-preferences">
+        <TabBar
+          selectedIndex={this.state.selectedTabIndex}
+          onTabClicked={this.onTabClicked}
+        >
+          <span>General</span>
+          <span>Copilot</span>
+        </TabBar>
+        <div className="integrations-preferences-content">
+          {this.renderCurrentTab()}
+        </div>
       </DialogContent>
     )
   }

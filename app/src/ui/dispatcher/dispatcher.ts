@@ -4600,4 +4600,22 @@ export class Dispatcher {
       this.postError(e)
     }
   }
+
+  public async setCopilotUseCommitHistoryStyle(
+    copilotUseCommitHistoryStyle: boolean
+  ): Promise<void> {
+    await this.appStore._setCopilotUseCommitHistoryStyle(
+      copilotUseCommitHistoryStyle
+    )
+  }
+
+  public async setCopilotCustomStyle(
+    copilotCustomStyle: string
+  ): Promise<void> {
+    await this.appStore._setCopilotCustomStyle(copilotCustomStyle)
+  }
+
+  public async setCopilotDiffTruncationLimit(limit: number): Promise<void> {
+    await this.appStore._setCopilotDiffTruncationLimit(limit)
+  }
 }

@@ -448,6 +448,11 @@ export interface IAppState {
    * the user has not configured any custom providers.
    */
   readonly byokProviders: ReadonlyArray<IBYOKProvider>
+
+  /** Custom Copilot commit message settings */
+  readonly copilotUseCommitHistoryStyle: boolean
+  readonly copilotCustomStyle: string
+  readonly copilotDiffTruncationLimit: number
 }
 
 export enum FoldoutType {
@@ -970,6 +975,9 @@ export interface ICompareState {
   /** The text entered into the compare branch filter text box */
   readonly filterText: string
 
+  /** The text entered into the commit search text box */
+  readonly commitSearchText: string
+
   /** The SHA associated with the most recent history state */
   readonly tip: string | null
 
@@ -1009,6 +1017,9 @@ export interface ICompareState {
 export interface ICompareFormUpdate {
   /** The updated filter text to set */
   readonly filterText: string
+
+  /** The updated commit search text to set */
+  readonly commitSearchText: string
 
   /** Thew new state of the branches list */
   readonly showBranchList: boolean
