@@ -28,6 +28,7 @@ import { CommitOneLine } from '../../models/commit'
 import { PopupType } from '../../models/popup'
 import { RepositorySettingsTab } from '../repository-settings/repository-settings'
 import { isRepositoryWithForkedGitHubRepository } from '../../models/repository'
+import { t } from '../../lib/i18n'
 import { IAPIRepoRuleset } from '../../lib/api'
 import { Account } from '../../models/account'
 import {
@@ -237,7 +238,7 @@ export class CreateBranch extends React.Component<
       >
         <DialogContent>
           <RefNameTextBox
-            label="Name"
+            label={t('Name')}
             ariaDescribedBy={hasError ? this.ERRORS_ID : undefined}
             initialValue={this.props.initialName}
             onValueChange={this.onBranchNameChange}
@@ -272,7 +273,7 @@ export class CreateBranch extends React.Component<
       return this.props.headerText
     }
 
-    return __DARWIN__ ? 'Create a Branch' : 'Create a branch'
+    return __DARWIN__ ? t('Create a Branch') : t('Create a branch')
   }
 
   private getOkButtonText = (): string => {
@@ -280,7 +281,7 @@ export class CreateBranch extends React.Component<
       return this.props.okButtonText
     }
 
-    return __DARWIN__ ? 'Create Branch' : 'Create branch'
+    return __DARWIN__ ? t('Create Branch') : t('Create branch')
   }
 
   private onBranchNameChange = (name: string) => {
@@ -295,7 +296,11 @@ export class CreateBranch extends React.Component<
 
     const currentError = alreadyExists
       ? {
-          error: new Error(`A branch named ${branchName} already exists.`),
+          error: new Error(
+            t('A branch named {{branch}} already exists.', {
+              branch: branchName,
+            })
+          ),
           isWarning: false,
         }
       : null

@@ -7,6 +7,7 @@ import { RadioGroup } from '../lib/radio-group'
 import { assertNever } from '../../lib/fatal-error'
 import memoizeOne from 'memoize-one'
 import { IManagedCommitIdentity } from '../../lib/managed-commit-identity'
+import { t } from '../../lib/i18n'
 
 interface IGitConfigProps {
   readonly managedCommitIdentityEnabled?: boolean
@@ -43,9 +44,9 @@ export class GitConfig extends React.Component<IGitConfigProps> {
   private renderConfigOptionLabel = (key: GitConfigLocation) => {
     switch (key) {
       case GitConfigLocation.Global:
-        return 'Use my global Git config'
+        return t('Use my global Git config')
       case GitConfigLocation.Local:
-        return 'Use a local Git config'
+        return t('Use a local Git config')
       default:
         return assertNever(key, `Unknown git config location: ${key}`)
     }
@@ -56,11 +57,14 @@ export class GitConfig extends React.Component<IGitConfigProps> {
     if (this.props.managedCommitIdentityEnabled) {
       return (
         <DialogContent>
-          <h2>GitHub Desktop manages this repository's commit identity</h2>
+          <h2>
+            {t("GitHub Desktop manages this repository's commit identity")}
+          </h2>
           {identity === undefined ? (
             <p role="alert">
-              Sign in to this repository's account once to initialize its commit
-              identity.
+              {t(
+                "Sign in to this repository's account once to initialize its commit identity."
+              )}
             </p>
           ) : (
             <p>
@@ -68,10 +72,10 @@ export class GitConfig extends React.Component<IGitConfigProps> {
             </p>
           )}
           <p className="settings-description">
-            Edit this account's identity in{' '}
-            {__DARWIN__ ? 'Preferences' : 'Options'} &gt; Git. External
-            applications continue using the repository's existing Git
-            configuration.
+            {t(
+              "Edit this account's identity in {{settings}} > Git. External applications continue using the repository's existing Git configuration.",
+              { settings: __DARWIN__ ? t('Preferences') : t('Options') }
+            )}
           </p>
         </DialogContent>
       )
@@ -84,7 +88,7 @@ export class GitConfig extends React.Component<IGitConfigProps> {
     return (
       <DialogContent>
         <div className="advanced-section">
-          <h2 id="git-config-heading">For this repository I wish to</h2>
+          <h2 id="git-config-heading">{t('For this repository I wish to')}</h2>
           <Row>
             <RadioGroup<GitConfigLocation>
               ariaLabelledBy="git-config-heading"

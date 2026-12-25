@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { LinkButton } from '../lib/link-button'
 import { CallToAction } from '../lib/call-to-action'
+import { t, tNodes } from '../../lib/i18n'
 
 const HelpURL = 'https://help.github.com/articles/about-remote-repositories/'
 
@@ -13,12 +14,14 @@ interface INoRemoteProps {
 export class NoRemote extends React.Component<INoRemoteProps, {}> {
   public render() {
     return (
-      <CallToAction actionTitle="Publish" onAction={this.props.onPublish}>
+      <CallToAction actionTitle={t('Publish')} onAction={this.props.onPublish}>
         <div className="no-remote-publish-message">
-          Publish your repository to GitHub. Need help?{' '}
-          <LinkButton uri={HelpURL}>
-            Learn more about remote repositories.
-          </LinkButton>
+          {tNodes(
+            'Publish your repository to GitHub. Need help? <link>Learn more about remote repositories.</link>',
+            {
+              link: text => <LinkButton uri={HelpURL}>{text}</LinkButton>,
+            }
+          )}
         </div>
       </CallToAction>
     )

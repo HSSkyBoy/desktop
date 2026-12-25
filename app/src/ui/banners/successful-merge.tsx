@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { SuccessBanner } from './success-banner'
+import { tNodes } from '../../lib/i18n'
 
 export function SuccessfulMerge({
   ourBranch,
@@ -13,15 +14,22 @@ export function SuccessfulMerge({
   const message =
     theirBranch !== undefined ? (
       <span>
-        {'Successfully merged '}
-        <strong>{theirBranch}</strong>
-        {' into '}
-        <strong>{ourBranch}</strong>
+        {tNodes(
+          'Successfully merged <their>{{theirBranch}}</their> into <our>{{ourBranch}}</our>',
+          {
+            their: text => <strong>{text}</strong>,
+            our: text => <strong>{text}</strong>,
+          },
+          { theirBranch, ourBranch }
+        )}
       </span>
     ) : (
       <span>
-        {'Successfully merged into '}
-        <strong>{ourBranch}</strong>
+        {tNodes(
+          'Successfully merged into <our>{{ourBranch}}</our>',
+          { our: text => <strong>{text}</strong> },
+          { ourBranch }
+        )}
       </span>
     )
 

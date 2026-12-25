@@ -7,6 +7,7 @@ import { Checkbox, CheckboxValue } from '../lib/checkbox'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { Ref } from '../lib/ref'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
+import { t, tNodes } from '../../lib/i18n'
 
 interface IDeleteBranchProps {
   readonly dispatcher: Dispatcher
@@ -39,7 +40,7 @@ export class DeleteBranch extends React.Component<
     return (
       <Dialog
         id="delete-branch"
-        title={__DARWIN__ ? 'Delete Branch' : 'Delete branch'}
+        title={__DARWIN__ ? t('Delete Branch') : t('Delete branch')}
         type="warning"
         onSubmit={this.deleteBranch}
         onDismissed={this.props.onDismissed}
@@ -51,15 +52,19 @@ export class DeleteBranch extends React.Component<
         <DialogContent>
           <div id="delete-branch-confirmation-message">
             <p>
-              Delete branch <Ref>{this.props.branch.name}</Ref>?
+              {tNodes(
+                'Delete branch <ref>{{branch}}</ref>?',
+                { ref: text => <Ref>{text}</Ref> },
+                { branch: this.props.branch.name }
+              )}
             </p>
-            <p>This action cannot be undone.</p>
+            <p>{t('This action cannot be undone.')}</p>
 
             {this.renderDeleteOnRemote()}
           </div>
         </DialogContent>
         <DialogFooter>
-          <OkCancelButtonGroup destructive={true} okButtonText="Delete" />
+          <OkCancelButtonGroup destructive={true} okButtonText={t('Delete')} />
         </DialogFooter>
       </Dialog>
     )
@@ -71,12 +76,13 @@ export class DeleteBranch extends React.Component<
         <div>
           <p id="delete-branch-confirmation-message-remote">
             <strong>
-              The branch also exists on the remote, do you wish to delete it
-              there as well?
+              {t(
+                'The branch also exists on the remote, do you wish to delete it there as well?'
+              )}
             </strong>
           </p>
           <Checkbox
-            label="Yes, delete this branch on the remote"
+            label={t('Yes, delete this branch on the remote')}
             value={
               this.state.includeRemoteBranch
                 ? CheckboxValue.On
