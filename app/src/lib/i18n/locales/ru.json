@@ -943,6 +943,7 @@
   "No models found.": "Модели не найдены.",
   "No models yet. Add at least one to use this provider.": "Моделей пока нет. Добавьте хотя бы одну для использования этого провайдера.",
   "No name": "Нет имени",
+  "No newline at end of file": "В конце файла нет символа новой строки",
   "No open pull requests in <ref>{{repo}}</ref>": "Нет открытых Pull Request в <ref>{{repo}}</ref>",
   "No other editors found. <link>Install {{name}}?</link>": "Другие редакторы не найдены. <link>Установить {{name}}?</link>",
   "No repositories match your filter.": "Нет репозиториев, соответствующих фильтру.",

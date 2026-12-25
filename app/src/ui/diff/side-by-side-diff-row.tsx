@@ -456,7 +456,7 @@ export class SideBySideDiffRow extends React.Component<
           {data.noNewLineIndicator && (
             <span className="no-newline-indicator">
               <Octicon symbol={narrowNoNewlineSymbol} />
-              <span> No newline at end of file</span>
+              <span> {t('No newline at end of file')}</span>
             </span>
           )}
         </div>
