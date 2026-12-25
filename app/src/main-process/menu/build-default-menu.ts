@@ -4,6 +4,7 @@ import { MenuEvent } from './menu-event'
 import { truncateWithEllipsis } from '../../lib/truncate-with-ellipsis'
 import { getLogDirectoryPath } from '../../lib/logging/get-log-path'
 import { openInBrowser, UNSAFE_openDirectory } from '../shell'
+import { localizeGitHubDocsUrl, t } from '../../lib/i18n'
 import { MenuLabelsEvent } from '../../models/menu-labels'
 import * as ipcWebContents from '../ipc-webcontents'
 import { mkdir } from 'fs/promises'
@@ -529,14 +530,16 @@ export function buildDefaultMenuTemplate({
   }
 
   const submitIssueItem: Electron.MenuItemConstructorOptions = {
-    label: __DARWIN__ ? 'Report Issue…' : 'Report issue…',
+    label: t(__DARWIN__ ? 'Report Issue…' : 'Report issue…'),
     click() {
       openInBrowser('https://github.com/HSSkyBoy/desktop/issues/new/choose')
     },
   }
 
   const contactSupportItem: Electron.MenuItemConstructorOptions = {
-    label: __DARWIN__ ? 'Contact GitHub Support…' : '&Contact GitHub support…',
+    label: t(
+      __DARWIN__ ? 'Contact GitHub Support…' : '&Contact GitHub support…'
+    ),
     click() {
       openInBrowser(
         `https://github.com/contact?from_desktop_app=1&app_version=${app.getVersion()}`
@@ -545,17 +548,21 @@ export function buildDefaultMenuTemplate({
   }
 
   const showUserGuides: Electron.MenuItemConstructorOptions = {
-    label: 'Show User Guides',
+    label: t('Show User Guides'),
     click() {
-      openInBrowser('https://docs.github.com/en/desktop')
+      openInBrowser(localizeGitHubDocsUrl('https://docs.github.com/en/desktop'))
     },
   }
 
   const showKeyboardShortcuts: Electron.MenuItemConstructorOptions = {
-    label: __DARWIN__ ? 'Show Keyboard Shortcuts' : 'Show keyboard shortcuts',
+    label: t(
+      __DARWIN__ ? 'Show Keyboard Shortcuts' : 'Show keyboard shortcuts'
+    ),
     click() {
       openInBrowser(
-        'https://docs.github.com/en/desktop/installing-and-configuring-github-desktop/overview/keyboard-shortcuts'
+        localizeGitHubDocsUrl(
+          'https://docs.github.com/en/desktop/installing-and-configuring-github-desktop/overview/keyboard-shortcuts'
+        )
       )
     },
   }

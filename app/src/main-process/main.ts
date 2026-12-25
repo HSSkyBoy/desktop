@@ -55,6 +55,11 @@ import { initializeDesktopNotifications } from './notifications'
 import { openNotificationSettings } from './notification-settings'
 import parseCommandLineArgs from 'minimist'
 import { CLIAction } from '../lib/cli-action'
+import {
+  initializeMainProcessI18n,
+  writeLanguagePreferenceSync,
+} from './language-preference'
+import { AppLanguagePreference } from '../lib/i18n/types'
 
 app.setAppLogsPath()
 enableSourceMaps()
@@ -342,6 +347,8 @@ app.on('ready', () => {
   }
 
   readyTime = now() - launchTime
+
+  initializeMainProcessI18n()
 
   possibleProtocols.forEach(protocol => setAsDefaultProtocolClient(protocol))
 
@@ -730,6 +737,21 @@ app.on('ready', () => {
     'is-window-focused',
     async () => mainWindow?.isFocused() ?? false
   )
+
+  /** Persist the user's preferred UI language in userData. */
+  ipcMain.handle(
+    'set-language-preference',
+    async (_, language: AppLanguagePreference) => {
+      writeLanguagePreferenceSync(language)
+      process.env.GITHUB_DESKTOP_LANGUAGE_PREFERENCE = language
+    }
+  )
+
+  /** Relaunch the application so the newly chosen language takes effect. */
+  ipcMain.on('relaunch-app', () => {
+    app.relaunch()
+    app.exit(0)
+  })
 
   /** An event sent by the renderer asking to focus the main window. */
   ipcMain.on('focus-window', () => {
