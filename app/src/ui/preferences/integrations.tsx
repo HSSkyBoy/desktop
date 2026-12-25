@@ -247,10 +247,17 @@ export class Integrations extends React.Component<
       <Row>
         <div className="no-options-found">
           <span>
-            No other editors found.{' '}
-            <LinkButton uri={suggestedExternalEditor.url}>
-              Install {suggestedExternalEditor.name}?
-            </LinkButton>
+            {tNodes(
+              'No other editors found. <link>Install {{name}}?</link>',
+              {
+                link: text => (
+                  <LinkButton uri={suggestedExternalEditor.url}>
+                    {text}
+                  </LinkButton>
+                ),
+              },
+              { name: suggestedExternalEditor.name }
+            )}
           </span>
         </div>
       </Row>
@@ -362,7 +369,7 @@ export class Integrations extends React.Component<
 
   private onChooseCopilotAppPath = async () => {
     const path = await showOpenDialog({
-      title: 'Choose GitHub Copilot',
+      title: t('Choose GitHub Copilot'),
       properties: __DARWIN__ ? ['openFile', 'openDirectory'] : ['openFile'],
       filters: [
         { name: 'GitHub Copilot', extensions: [__DARWIN__ ? 'app' : 'exe'] },
@@ -398,8 +405,8 @@ export class Integrations extends React.Component<
                 value={this.state.copilotAppPath}
                 placeholder={
                   __DARWIN__
-                    ? 'path to GitHub Copilot.app'
-                    : 'path to github.exe'
+                    ? t('path to GitHub Copilot.app')
+                    : t('path to github.exe')
                 }
                 onValueChanged={this.onCopilotAppPathChanged}
                 ariaDescribedBy={

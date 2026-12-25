@@ -10,6 +10,7 @@ import {
   TargetPathArgument,
   WindowsExecutableExtensions,
 } from '../../lib/custom-integration'
+import { t } from '../../lib/i18n'
 
 interface ICustomIntegrationFormProps {
   /** ID used to prefix the IDs of some child elements */
@@ -69,21 +70,21 @@ export class CustomIntegrationForm extends React.Component<
       <div className="custom-integration-form-container">
         <div className="custom-integration-form-path-container">
           <TextBox
-            label="Path"
+            label={t('Path')}
             value={this.state.path}
             ref={this.pathInputRef}
             onValueChanged={this.onPathChanged}
-            placeholder="Path to executable"
+            placeholder={t('Path to executable')}
             ariaDescribedBy={`${this.props.id}-custom-integration-path-error`}
           />
-          <Button onClick={this.onChoosePath}>Choose…</Button>
+          <Button onClick={this.onChoosePath}>{t('Choose…')}</Button>
         </div>
         {this.renderPathErrors()}
         <TextBox
-          label="Arguments"
+          label={t('Arguments')}
           value={this.state.arguments}
           onValueChanged={this.onParamsChanged}
-          placeholder="Command line arguments"
+          placeholder={t('Command line arguments')}
           ariaDescribedBy={`${this.props.id}-custom-integration-args-error`}
         />
         {this.renderArgsErrors()}
@@ -96,8 +97,9 @@ export class CustomIntegrationForm extends React.Component<
       return null
     }
 
-    const errorDescription =
+    const errorDescription = t(
       'This path does not appear to be a valid executable.'
+    )
 
     return (
       <div className="custom-integration-form-error">
@@ -121,8 +123,11 @@ export class CustomIntegrationForm extends React.Component<
     }
 
     const errorDescription = this.state.showNonValidArgsError
-      ? 'These arguments are not valid.'
-      : `Arguments must include the target path placeholder (${TargetPathArgument}).`
+      ? t('These arguments are not valid.')
+      : t(
+          'Arguments must include the target path placeholder ({{placeholder}}).',
+          { placeholder: TargetPathArgument }
+        )
 
     return (
       <div className="custom-integration-form-error">
@@ -148,7 +153,7 @@ export class CustomIntegrationForm extends React.Component<
       filters: __WIN32__
         ? [
             {
-              name: 'Executables',
+              name: t('Executables'),
               extensions: [...WindowsExecutableExtensions],
             },
           ]
