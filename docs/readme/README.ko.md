@@ -1,3 +1,13 @@
+<h1 align="center">GitHub Desktop (다국어 커뮤니티 에디션)</h1>
+
+<p align="center">
+  <img
+    width="260"
+    src="../../app/static/logos/win32-installer-splash.gif"
+    alt="GitHub Desktop 커스텀 Windows 설치 프로그램 애니메이션"
+  />
+</p>
+
 <p align="center">
   <a href="../../README.md">English</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
@@ -7,23 +17,18 @@
   <a href="README.ru.md">Русский</a>
 </p>
 
-> [!TIP]
-> [GitHub Desktop](https://github.com/desktop/desktop)의 커뮤니티 다국어 지속 유지보수 포크입니다. **English, 简体中文, 繁體中文, 日本語, 한국어, Русский** 6개 언어를 기본 지원하며(기본값: 시스템 설정 따르기), 초기 번역과 일부 기능은 [zetaloop/desktop](https://github.com/zetaloop/desktop) 및 [PR #19](https://github.com/zetaloop/desktop/pull/19)에서 이어받았습니다.
-
-# GitHub Desktop (다국어 커뮤니티 에디션)
-
 [Electron](https://www.electronjs.org/) 기반 오픈소스 Git 데스크톱 클라이언트의 다국어 커뮤니티 버전입니다. 저장소 복제, 파일 변경 및 줄 단위 스테이징, 시각적 Diff 비교, 브랜치 및 워크트리 관리, 커밋 기록 검색, Pull Request 협업, 다중 계정 및 계정별 관리형 커밋 ID, GitHub Copilot 지원 커밋 등 일상적인 Git 워크플로를 직관적인 인터페이스에 통합했으며, 공식 최신 버전을 따라가며 6개 언어 UI와 실용적인 확장 기능을 제공합니다.
 
 <img
-  width="1072"
-  src="../assets/screenshot-changes.png"
-  alt="GitHub Desktop 변경 사항 및 Diff 화면 스크린샷"
+  width="760"
+  src="../assets/screenshot-history.jpg"
+  alt="GitHub Desktop 커밋 기록, 검색 및 Diff 화면 스크린샷"
 />
 
 <img
-  width="1072"
-  src="../assets/screenshot-history.jpg"
-  alt="GitHub Desktop 커밋 기록 및 검색 화면 스크린샷"
+  width="760"
+  src="../assets/screenshot-language.jpg"
+  alt="GitHub Desktop 모양 설정 및 언어 전환 화면 스크린샷"
 />
 
 ## 설치
@@ -36,7 +41,7 @@
 | Windows (ARM64) | GitHubDesktopSetup-arm64.exe | ARM64 Windows 장치용                        |
 | macOS (Apple)   | GitHub Desktop-arm64.zip     | Apple Silicon (M 시리즈)                    |
 | macOS (Intel)   | GitHub Desktop-x64.zip       | Intel Mac                                   |
-| Linux           | 미지원                       |                                             |
+| Linux           | 미지원                       | 아래 커뮤니티 빌드를 참고하세요             |
 
 \* Windows 릴리스에는 `.msi` 설치 파일(예: `GitHubDesktopSetup-x64.msi`)도 함께 제공되지만, 이는 기업 관리자가 GPO / Intune / `msiexec`로 대량 무인 배포하기 위한 래퍼입니다. 일반 개인 사용자는 관리자 권한이 필요 없고 자동 업데이트가 지원되는 `.exe`를 설치하는 것이 좋습니다.
 
@@ -70,12 +75,16 @@
 업데이트 서버는 이 저장소의 `gh-pages` 브랜치에 호스팅됩니다: [https://hsskyboy.github.io/desktop](https://hsskyboy.github.io/desktop) (GitHub Pages).
 
 Windows: 자동 업데이트 지원.<br>
-macOS: macOS 릴리스 패키지 게시 시 지원.<br>
-Linux: 미지원.
+macOS: macOS 릴리스 패키지 게시 시 지원.
 
 ## 문제 신고
 
 번역 오류, 부자연스러운 표현 또는 기능 버그를 발견하시면 [Issue](https://github.com/HSSkyBoy/desktop/issues)로 알려주세요.
+
+## 감사의 글
+
+- 커뮤니티 현지화 및 기능 확장의 토대를 마련한 [zetaloop/desktop](https://github.com/zetaloop/desktop)에 감사드립니다.
+- 공식 업스트림 프로젝트인 [desktop/desktop](https://github.com/desktop/desktop)에 감사드립니다.
 
 ## 라이선스
 

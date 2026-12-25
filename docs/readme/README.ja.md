@@ -1,3 +1,13 @@
+<h1 align="center">GitHub Desktop（多言語コミュニティ版）</h1>
+
+<p align="center">
+  <img
+    width="260"
+    src="../../app/static/logos/win32-installer-splash.gif"
+    alt="GitHub Desktop カスタム Windows インストーラーアニメーション"
+  />
+</p>
+
 <p align="center">
   <a href="../../README.md">English</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
@@ -7,23 +17,18 @@
   <a href="README.ru.md">Русский</a>
 </p>
 
-> [!TIP]
-> これは [GitHub Desktop](https://github.com/desktop/desktop) のコミュニティ多言語・継続メンテナンス版フォークです。**English・简体中文・繁體中文・日本語・한국어・Русский** の 6 言語に対応しています（デフォルトはシステム設定に従う）。初期ローカライズと一部機能は [zetaloop/desktop](https://github.com/zetaloop/desktop) および [PR #19](https://github.com/zetaloop/desktop/pull/19) を継承しています。
-
-# GitHub Desktop（多言語コミュニティ版）
-
 [Electron](https://www.electronjs.org/) ベースのオープンソース Git デスクトップクライアントの多言語コミュニティ版です。リポジトリのクローン、ファイル変更と行単位のステージング、視覚的な差分比較、ブランチとワークツリー管理、コミット履歴検索、Pull Request コラボレーション、マルチアカウントとアカウント別コミット ID 管理、GitHub Copilot アシストコミットといった日常の Git ワークフローを直感的な UI に統合し、公式最新版へ追従しながら 6 言語 UI と便利な拡張機能を提供します。
 
 <img
-  width="1072"
-  src="../assets/screenshot-changes.png"
-  alt="GitHub Desktop 変更と差分表示のスクリーンショット"
+  width="760"
+  src="../assets/screenshot-history.jpg"
+  alt="GitHub Desktop コミット履歴・検索・差分表示のスクリーンショット"
 />
 
 <img
-  width="1072"
-  src="../assets/screenshot-history.jpg"
-  alt="GitHub Desktop コミット履歴と検索のスクリーンショット"
+  width="760"
+  src="../assets/screenshot-language.jpg"
+  alt="GitHub Desktop 外観設定と言語切り替えのスクリーンショット"
 />
 
 ## インストール
@@ -36,7 +41,7 @@
 | Windows (ARM64) | GitHubDesktopSetup-arm64.exe | ARM64 Windows 端末向け                      |
 | macOS (Apple)   | GitHub Desktop-arm64.zip     | Apple Silicon (M シリーズ)                  |
 | macOS (Intel)   | GitHub Desktop-x64.zip       | Intel Mac                                   |
-| Linux           | 未ビルド                     |                                             |
+| Linux           | 非対応                       | 下記コミュニティ版ビルドをご利用ください    |
 
 \* Windows リリースには `.msi`（例：`GitHubDesktopSetup-x64.msi`）も同梱されていますが、これは GPO / Intune / `msiexec` による企業向け一括サイレント展開用のラッパーです。個人での日常利用は管理者権限不要で自動更新にも対応する `.exe` をご使用ください。
 
@@ -70,12 +75,16 @@
 更新サーバーは本リポジトリの `gh-pages` ブランチでホストしています：[https://hsskyboy.github.io/desktop](https://hsskyboy.github.io/desktop) (GitHub Pages)。
 
 Windows：自動更新に対応。<br>
-macOS：macOS ビルド公開後に対応。<br>
-Linux：未対応。
+macOS：macOS ビルド公開後に対応。
 
 ## 問題の報告
 
 翻訳の誤りや不自然な表現、機能の不具合を見つけた場合は [Issue](https://github.com/HSSkyBoy/desktop/issues) からお知らせください。
+
+## 謝辞
+
+- コミュニティローカライズおよび機能拡張の先駆けとなった [zetaloop/desktop](https://github.com/zetaloop/desktop) に感謝します。
+- アップストリームの [desktop/desktop](https://github.com/desktop/desktop) プロジェクトに感謝します。
 
 ## ライセンス
 
