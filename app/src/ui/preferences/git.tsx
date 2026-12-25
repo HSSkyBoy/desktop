@@ -33,6 +33,7 @@ import {
   shellFriendlyNames,
   SupportedHooksEnvShell,
 } from '../../lib/hooks/config'
+import { t } from '../../lib/i18n'
 
 interface IGitProps {
   readonly commitIdentityMode: CommitIdentityMode
@@ -115,7 +116,7 @@ export class Git extends React.Component<IGitProps, IGitState> {
     return (
       <>
         <Checkbox
-          label="Load Git hook environment variables from shell"
+          label={t('Load Git hook environment variables from shell')}
           ariaDescribedBy="git-hooks-env-description"
           value={
             this.props.enableGitHookEnv ? CheckboxValue.On : CheckboxValue.Off
@@ -123,18 +124,16 @@ export class Git extends React.Component<IGitProps, IGitState> {
           onChange={this.onEnableGitHookEnvChanged}
         />
         <p id="git-hooks-env-description" className="settings-description">
-          When enabled, GitHub Desktop will attempt to load environment
-          variables from your shell when executing Git hooks. This is useful if
-          your Git hooks depend on environment variables set in your shell
-          configuration files, a common practice for version managers such as
-          nvm, rbenv, asdf, etc.
+          {t(
+            'When enabled, GitHub Desktop will attempt to load environment variables from your shell when executing Git hooks. This is useful if your Git hooks depend on environment variables set in your shell configuration files, a common practice for version managers such as nvm, rbenv, asdf, etc.'
+          )}
         </p>
 
         {this.props.enableGitHookEnv && __WIN32__ && (
           <>
             <Select
               className="git-hook-shell-select"
-              label={'Shell to use when loading environment'}
+              label={t('Shell to use when loading environment')}
               value={this.props.selectedShell}
               onChange={this.onSelectedShellChanged}
             >
@@ -152,7 +151,7 @@ export class Git extends React.Component<IGitProps, IGitState> {
         {this.props.enableGitHookEnv && (
           <>
             <Checkbox
-              label="Cache Git hook environment variables"
+              label={t('Cache Git hook environment variables')}
               ariaDescribedBy="git-hooks-cache-description"
               onChange={this.onCacheGitHookEnvChanged}
               value={
@@ -166,8 +165,9 @@ export class Git extends React.Component<IGitProps, IGitState> {
               id="git-hooks-cache-description"
               className="settings-description"
             >
-              Cache hook environment variables to improve performance. Disable
-              if your hooks rely on frequently changing environment variables.
+              {t(
+                'Cache hook environment variables to improve performance. Disable if your hooks rely on frequently changing environment variables.'
+              )}
             </div>
           </>
         )}
@@ -182,9 +182,9 @@ export class Git extends React.Component<IGitProps, IGitState> {
           selectedIndex={this.selectedTabIndex}
           onTabClicked={this.onTabClicked}
         >
-          <span>Author</span>
-          <span>Default branch</span>
-          <span>Hooks</span>
+          <span>{t('Author')}</span>
+          <span>{t('Default branch')}</span>
+          <span>{t('Hooks')}</span>
         </TabBar>
         <div className="git-preferences-content">{this.renderCurrentTab()}</div>
       </DialogContent>
@@ -206,7 +206,7 @@ export class Git extends React.Component<IGitProps, IGitState> {
   private renderGitConfigAuthorInfo() {
     return (
       <>
-        <h2 id="commit-identity-management">Commit name and email</h2>
+        <h2 id="commit-identity-management">{t('Commit name and email')}</h2>
         <RadioGroup<CommitIdentityMode>
           ariaLabelledBy="commit-identity-management"
           className="commit-identity-mode"
@@ -225,13 +225,17 @@ export class Git extends React.Component<IGitProps, IGitState> {
 
   private renderIdentityModeLabel = (mode: CommitIdentityMode) =>
     mode === 'git'
-      ? 'Use Git configuration'
-      : 'Use a separate identity for each account'
+      ? t('Use Git configuration')
+      : t('Use a separate identity for each account')
 
   private renderIdentityModeDescription = (mode: CommitIdentityMode) =>
     mode === 'git'
-      ? 'Commits use your Git name and email, including any repository-specific settings. Changes here update your global Git config, which other apps also use.'
-      : "Commits use the identity configured for the repository's assigned account. Unassigned repositories keep using Git configuration."
+      ? t(
+          'Commits use your Git name and email, including any repository-specific settings. Changes here update your global Git config, which other apps also use.'
+        )
+      : t(
+          "Commits use the identity configured for the repository's assigned account. Unassigned repositories keep using Git configuration."
+        )
 
   private onManageExternalApplicationsChanged = (
     event: React.FormEvent<HTMLInputElement>

@@ -31,6 +31,7 @@ import { PopupType } from '../../models/popup'
 import { generateBranchContextMenuItems } from '../branches/branch-list-item-context-menu'
 import { showContextualMenu } from '../../lib/menu-item'
 import { Emoji } from '../../lib/emoji'
+import { t } from '../../lib/i18n'
 
 interface IBranchDropdownProps {
   readonly dispatcher: Dispatcher
@@ -160,7 +161,7 @@ export class BranchDropdown extends React.Component<IBranchDropdownProps> {
     let icon: OcticonSymbol = octicons.gitBranch
     let iconClassName: string | undefined = undefined
     let title: string
-    let description = __DARWIN__ ? 'Current Branch' : 'Current branch'
+    let description = __DARWIN__ ? t('Current Branch') : t('Current branch')
     let canOpen = true
     let disabled =
       isAssistedCommitRepositoryLocked(changesState.assistedCommit) ||
@@ -176,15 +177,15 @@ export class BranchDropdown extends React.Component<IBranchDropdownProps> {
       return null
     } else if (tip.kind === TipState.Unborn) {
       title = tip.ref
-      tooltip = `Current branch is ${tip.ref}`
+      tooltip = t('Current branch is {{ref}}', { ref: tip.ref })
       canOpen = branchesState.allBranches.some(
         b => !b.isDesktopForkRemoteBranch
       )
     } else if (tip.kind === TipState.Detached) {
-      title = `On ${tip.currentSha.substring(0, 7)}`
-      tooltip = 'Currently on a detached HEAD'
+      title = t('On {{sha}}', { sha: tip.currentSha.substring(0, 7) })
+      tooltip = t('Currently on a detached HEAD')
       icon = octicons.gitCommit
-      description = 'Detached HEAD'
+      description = t('Detached HEAD')
     } else if (tip.kind === TipState.Valid) {
       title = tooltip = tip.branch.name
     } else {
@@ -202,18 +203,20 @@ export class BranchDropdown extends React.Component<IBranchDropdownProps> {
         description = `${description} (${friendlyProgress}%)`
       }
 
-      tooltip = `Checking out ${checkoutProgress.target}`
+      tooltip = t('Checking out {{target}}', {
+        target: checkoutProgress.target,
+      })
       progressValue = checkoutProgress.value
       icon = syncClockwise
       iconClassName = 'spin'
       canOpen = false
     } else if (conflictState !== null && isRebaseConflictState(conflictState)) {
       title = conflictState.targetBranch
-      description = 'Rebasing branch'
+      description = t('Rebasing branch')
       icon = octicons.gitBranch
       canOpen = false
       disabled = true
-      tooltip = `Rebasing ${conflictState.targetBranch}`
+      tooltip = t('Rebasing {{branch}}', { branch: conflictState.targetBranch })
     }
 
     const isOpen = this.props.isOpen

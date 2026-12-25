@@ -7,6 +7,7 @@ import {
   DropdownItemType,
   forcePushIcon,
 } from './push-pull-button'
+import { t, tNodes } from '../../lib/i18n'
 
 interface IPushPullButtonDropDownProps {
   readonly itemTypes: ReadonlyArray<DropdownItemType>
@@ -71,8 +72,10 @@ export class PushPullButtonDropDown extends React.Component<IPushPullButtonDropD
     switch (type) {
       case DropdownItemType.Fetch:
         return {
-          title: `Fetch ${remoteName}`,
-          description: `Fetch the latest changes from ${remoteName}`,
+          title: t('Fetch {{remoteName}}', { remoteName }),
+          description: t('Fetch the latest changes from {{remoteName}}', {
+            remoteName,
+          }),
           action: this.props.fetch,
           icon: syncClockwise,
         }
@@ -80,17 +83,22 @@ export class PushPullButtonDropDown extends React.Component<IPushPullButtonDropD
         const forcePushWarning = this.props
           .askForConfirmationOnForcePush ? null : (
           <div className="warning">
-            <span className="warning-title">Warning:</span> A force push will
-            rewrite history on the remote. Any collaborators working on this
-            branch will need to reset their own local branch to match the
-            history of the remote.
+            {tNodes(
+              '<title>Warning:</title> A force push will rewrite history on the remote. Any collaborators working on this branch will need to reset their own local branch to match the history of the remote.',
+              {
+                title: text => <span className="warning-title">{text}</span>,
+              }
+            )}
           </div>
         )
         return {
-          title: `Force push ${remoteName}`,
+          title: t('Force push {{remoteName}}', { remoteName }),
           description: (
             <>
-              Overwrite any changes on {remoteName} with your local changes
+              {t(
+                'Overwrite any changes on {{remoteName}} with your local changes',
+                { remoteName }
+              )}
               {forcePushWarning}
             </>
           ),

@@ -43,6 +43,7 @@ import { ChangedFile } from './changed-file'
 import { IAutocompletionProvider } from '../autocompletion'
 import { showContextualMenu } from '../../lib/menu-item'
 import { arrayEquals } from '../../lib/equality'
+import { t } from '../../lib/i18n'
 import { writeClipboardText } from '../main-process-proxy'
 import { basename } from 'path'
 import { Commit, ICommitContext } from '../../models/commit'
@@ -1252,7 +1253,7 @@ export class FilterChangesList extends React.Component<
         }
       >
         <Octicon className="stack-icon" symbol={StashIcon} />
-        <div className="text">Stashed Changes</div>
+        <div className="text">{t('Stashed Changes')}</div>
         <Octicon symbol={octicons.chevronRight} />
       </button>
     )
@@ -1391,10 +1392,20 @@ export class FilterChangesList extends React.Component<
       this.isSelectionDisabled ||
       rebaseConflictState !== null
 
-    const checkAllLabel = `${
-      visibleFiles !== files.length ? `${formatNumber(visibleFiles)} of ` : ''
-    }
-    ${formatNumber(files.length)} changed file${plural(files.length)}`
+    const checkAllLabel =
+      visibleFiles !== files.length
+        ? files.length === 1
+          ? t('{{visible}} of {{total}} changed file', {
+              visible: formatNumber(visibleFiles),
+              total: formatNumber(files.length),
+            })
+          : t('{{visible}} of {{total}} changed files', {
+              visible: formatNumber(visibleFiles),
+              total: formatNumber(files.length),
+            })
+        : files.length === 1
+        ? t('{{total}} changed file', { total: formatNumber(files.length) })
+        : t('{{total}} changed files', { total: formatNumber(files.length) })
 
     return (
       <div className="checkbox-container">
@@ -1434,7 +1445,7 @@ export class FilterChangesList extends React.Component<
         <TextBox
           ref={this.onTextBoxRef}
           displayClearButton={true}
-          placeholder={'Filter'}
+          placeholder={t('Filter')}
           className="filter-list-filter-field"
           onValueChanged={this.onFilterTextChanged}
           onKeyDown={this.onFilterKeyDown}
@@ -1569,7 +1580,7 @@ export class FilterChangesList extends React.Component<
       <div className="no-changes-filtered">
         <img src={BlankSlateImage} className="blankslate-image" alt="" />
 
-        <div className="title">No files match your current filters</div>
+        <div className="title">{t('No files match your current filters')}</div>
 
         <div className="subtitle">
           {getNoResultsMessage(this.props.fileListFilter)}
@@ -1580,7 +1591,7 @@ export class FilterChangesList extends React.Component<
             className="clear-filters-button"
             onClick={this.onClearAllFilters}
           >
-            Clear filters
+            {t('Clear filters')}
           </Button>
         )}
       </div>

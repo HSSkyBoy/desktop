@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { t } from '../../lib/i18n'
+import { t, tNodes } from '../../lib/i18n'
 
 import { Commit, CommitOneLine, ICommitContext } from '../../models/commit'
 import {
@@ -234,13 +234,19 @@ export class CompareSidebar extends React.Component<
       emptyListMessage =
         formState.comparisonMode === ComparisonMode.Ahead ? (
           <p>
-            The compared branch (<Ref>{currentlyComparedBranchName}</Ref>) is up
-            to date with your branch
+            {tNodes(
+              'The compared branch (<ref>{{branch}}</ref>) is up to date with your branch',
+              { ref: text => <Ref>{text}</Ref> },
+              { branch: currentlyComparedBranchName }
+            )}
           </p>
         ) : (
           <p>
-            Your branch is up to date with the compared branch (
-            <Ref>{currentlyComparedBranchName}</Ref>)
+            {tNodes(
+              'Your branch is up to date with the compared branch (<ref>{{branch}}</ref>)',
+              { ref: text => <Ref>{text}</Ref> },
+              { branch: currentlyComparedBranchName }
+            )}
           </p>
         )
     }
@@ -809,11 +815,13 @@ function getPlaceholderText(state: ICompareState) {
   const { branches, formState } = state
 
   if (!branches.some(b => !b.isDesktopForkRemoteBranch)) {
-    return __DARWIN__ ? 'No Branches to Compare' : 'No branches to compare'
+    return __DARWIN__
+      ? t('No Branches to Compare')
+      : t('No branches to compare')
   } else if (formState.kind === HistoryTabMode.History) {
     return __DARWIN__
-      ? 'Select Branch to Compare…'
-      : 'Select branch to compare…'
+      ? t('Select Branch to Compare…')
+      : t('Select branch to compare…')
   } else {
     return undefined
   }

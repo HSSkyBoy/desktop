@@ -19,6 +19,7 @@ import { getFileFromExceedsError } from '../lib/helpers/regex'
 import { CopilotError, getCopilotErrorDisplayInfo } from '../lib/copilot-error'
 import { Terminal } from './terminal'
 import { coerceToString } from '../lib/git/coerce-to-string'
+import { t, tNodes } from '../lib/i18n'
 
 interface IAppErrorProps {
   /** The error to be displayed  */
@@ -112,7 +113,7 @@ export class AppError extends React.Component<IAppErrorProps, IAppErrorState> {
           <p>{error.message}</p>
           {files.length > 0 && (
             <>
-              <p>Files that exceed the limit</p>
+              <p>{t('Files that exceed the limit')}</p>
               <ul>
                 {files.map(file => (
                   <li key={file}>{file}</li>
@@ -121,9 +122,14 @@ export class AppError extends React.Component<IAppErrorProps, IAppErrorState> {
             </>
           )}
           <p>
-            See{' '}
-            <LinkButton uri="https://gh.io/lfs">https://gh.io/lfs</LinkButton>{' '}
-            for more information on managing large files on GitHub
+            {tNodes(
+              'See <link>https://gh.io/lfs</link> for more information on managing large files on GitHub',
+              {
+                link: text => (
+                  <LinkButton uri="https://gh.io/lfs">{text}</LinkButton>
+                ),
+              }
+            )}
           </p>
         </>
       )
@@ -166,27 +172,27 @@ export class AppError extends React.Component<IAppErrorProps, IAppErrorState> {
 
     switch (getDugiteError(error)) {
       case DugiteError.PushWithFileSizeExceedingLimit:
-        return 'File size limit exceeded'
+        return t('File size limit exceeded')
     }
 
     switch (getRetryActionType(error)) {
       case RetryActionType.Clone:
-        return 'Clone failed'
+        return t('Clone failed')
       case RetryActionType.Push:
-        return 'Failed to push'
+        return t('Failed to push')
     }
 
     if (isErrorWithMetaData(error)) {
       const { gitContext } = error.metadata
       switch (gitContext?.kind) {
         case 'create-repository':
-          return `Failed creating repository`
+          return t('Failed creating repository')
         case 'commit':
-          return `Commit failed`
+          return t('Commit failed')
       }
     }
 
-    return 'Error'
+    return t('Error')
   }
 
   private renderContentAfterErrorMessage(error: Error) {
@@ -199,7 +205,11 @@ export class AppError extends React.Component<IAppErrorProps, IAppErrorState> {
     if (retryAction && retryAction.type === RetryActionType.Clone) {
       return (
         <p>
-          Would you like to retry cloning <Ref>{retryAction.name}</Ref>?
+          {tNodes(
+            'Would you like to retry cloning <ref>{{name}}</ref>?',
+            { ref: text => <Ref>{text}</Ref> },
+            { name: retryAction.name }
+          )}
         </p>
       )
     }
@@ -258,9 +268,9 @@ export class AppError extends React.Component<IAppErrorProps, IAppErrorState> {
       return (
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText="Retry push"
+            okButtonText={t('Retry push')}
             onOkButtonClick={this.onRetryAction}
-            cancelButtonText="Close"
+            cancelButtonText={t('Close')}
             onCancelButtonClick={this.onCloseButtonClick}
           />
         </DialogFooter>
@@ -274,7 +284,7 @@ export class AppError extends React.Component<IAppErrorProps, IAppErrorState> {
     return (
       <DialogFooter>
         <OkCancelButtonGroup
-          okButtonText={__DARWIN__ ? 'Retry Clone' : 'Retry clone'}
+          okButtonText={__DARWIN__ ? t('Retry Clone') : t('Retry clone')}
           onOkButtonClick={this.onRetryAction}
           onCancelButtonClick={this.onCloseButtonClick}
         />
@@ -286,9 +296,11 @@ export class AppError extends React.Component<IAppErrorProps, IAppErrorState> {
     return (
       <DialogFooter>
         <OkCancelButtonGroup
-          okButtonText="Close"
+          okButtonText={t('Close')}
           onOkButtonClick={this.onCloseButtonClick}
-          cancelButtonText={__DARWIN__ ? 'Open Preferences' : 'Open options'}
+          cancelButtonText={
+            __DARWIN__ ? t('Open Preferences') : t('Open options')
+          }
           onCancelButtonClick={this.showPreferencesDialog}
         />
       </DialogFooter>

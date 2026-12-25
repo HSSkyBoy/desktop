@@ -19,6 +19,7 @@ import {
   EnterpriseServerConfirmation,
   enterpriseServerConfirmationDescriptionId,
 } from '../lib/enterprise-server-confirmation'
+import { t, tNodes } from '../../lib/i18n'
 
 interface ISignInProps {
   readonly dispatcher: Dispatcher
@@ -30,17 +31,16 @@ interface ISignInState {
   readonly endpoint: string
 }
 
-const SignInWithBrowserTitle = __DARWIN__
-  ? 'Sign in Using Your Browser'
-  : 'Sign in using your browser'
+const getSignInWithBrowserTitle = () =>
+  __DARWIN__ ? t('Sign in Using Your Browser') : t('Sign in using your browser')
 
-const DefaultTitle = 'Sign in'
+const getDefaultTitle = () => t('Sign in')
 
-const browserSignInInfoContent = (
+const renderBrowserSignInInfoContent = () => (
   <p>
-    Your browser will redirect you back to GitHub Desktop once you've signed in.
-    If your browser asks for your permission to launch GitHub Desktop, please
-    allow it.
+    {t(
+      "Your browser will redirect you back to GitHub Desktop once you've signed in. If your browser asks for your permission to launch GitHub Desktop, please allow it."
+    )}
   </p>
 )
 
@@ -116,13 +116,13 @@ export class SignIn extends React.Component<ISignInProps, ISignInState> {
     let primaryButtonText: string
     const stepKind = state.kind
     const continueWithBrowserLabel = __DARWIN__
-      ? 'Continue With Browser'
-      : 'Continue with browser'
+      ? t('Continue With Browser')
+      : t('Continue with browser')
 
     switch (state.kind) {
       case SignInStep.EndpointEntry:
         disableSubmit = this.state.endpoint.length === 0
-        primaryButtonText = 'Continue'
+        primaryButtonText = t('Continue')
         break
       case SignInStep.Authentication:
         primaryButtonText = continueWithBrowserLabel
@@ -148,7 +148,7 @@ export class SignIn extends React.Component<ISignInProps, ISignInState> {
       <DialogContent>
         <Row>
           <TextBox
-            label="Enterprise address"
+            label={t('Enterprise address')}
             value={this.state.endpoint}
             onValueChanged={this.onEndpointChanged}
             placeholder="https://example.ghe.com"
@@ -163,7 +163,7 @@ export class SignIn extends React.Component<ISignInProps, ISignInState> {
       return (
         <DialogContent>
           <EnterpriseServerConfirmation endpoint={state.endpoint} />
-          {browserSignInInfoContent}
+          {renderBrowserSignInInfoContent()}
         </DialogContent>
       )
     }
@@ -172,11 +172,20 @@ export class SignIn extends React.Component<ISignInProps, ISignInState> {
       <DialogContent>
         {state.expectedLogin !== undefined && (
           <p>
-            Sign in as <Ref>{state.expectedLogin}</Ref> on{' '}
-            <Ref>{new URL(getHTMLURL(state.endpoint)).host}</Ref> to continue.
+            {tNodes(
+              'Sign in as <login>{{login}}</login> on <host>{{host}}</host> to continue.',
+              {
+                login: text => <Ref>{text}</Ref>,
+                host: text => <Ref>{text}</Ref>,
+              },
+              {
+                login: state.expectedLogin,
+                host: new URL(getHTMLURL(state.endpoint)).host,
+              }
+            )}
           </p>
         )}
-        {browserSignInInfoContent}
+        {renderBrowserSignInInfoContent()}
       </DialogContent>
     )
   }
@@ -215,8 +224,8 @@ export class SignIn extends React.Component<ISignInProps, ISignInState> {
 
     const title =
       state.kind === SignInStep.Authentication
-        ? SignInWithBrowserTitle
-        : DefaultTitle
+        ? getSignInWithBrowserTitle()
+        : getDefaultTitle()
 
     const confirmationDialogProps =
       state.kind === SignInStep.Authentication &&

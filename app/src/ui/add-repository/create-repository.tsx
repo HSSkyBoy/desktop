@@ -43,6 +43,7 @@ import {
 import { Repository } from '../../models/repository'
 import { Account, isSameAccount } from '../../models/account'
 import { AccountPicker } from '../account-picker'
+import { t, tNodes } from '../../lib/i18n'
 
 /** URL used to provide information about submodules to the user. */
 const submoduleDocsUrl = 'https://gh.io/git-submodules'
@@ -599,7 +600,7 @@ export class CreateRepository extends React.Component<
     return (
       <Row>
         <Select
-          label="License"
+          label={t('License')}
           value={this.state.license}
           onChange={this.onLicenseChange}
         >
@@ -629,8 +630,9 @@ export class CreateRepository extends React.Component<
 
     return (
       <DialogError>
-        Directory could not be created at this path. You may not have
-        permissions to create a directory here.
+        {t(
+          'Directory could not be created at this path. You may not have permissions to create a directory here.'
+        )}
       </DialogError>
     )
   }
@@ -720,7 +722,11 @@ export class CreateRepository extends React.Component<
 
     return (
       <div id="create-repo-path-msg">
-        The repository will be created at <Ref>{fullPath}</Ref>.
+        {tNodes(
+          'The repository will be created at <ref>{{path}}</ref>.',
+          { ref: text => <Ref>{text}</Ref> },
+          { path: fullPath }
+        )}
       </div>
     )
   }
@@ -757,7 +763,9 @@ export class CreateRepository extends React.Component<
       <Dialog
         id="create-repository"
         title={
-          __DARWIN__ ? 'Create a New Repository' : 'Create a new repository'
+          __DARWIN__
+            ? t('Create a New Repository')
+            : t('Create a new repository')
         }
         loading={this.state.creating}
         onSubmit={this.createRepository}
@@ -786,8 +794,8 @@ export class CreateRepository extends React.Component<
             onFullPathChanged={this.onFullPathChanged}
             onNameChanged={this.onNameChanged}
             onPathChanged={this.onPathChanged}
-            namePlaceholder="repository name"
-            pathPlaceholder="repository path"
+            namePlaceholder={t('repository name')}
+            pathPlaceholder={t('repository path')}
             nameAriaDescribedBy="existing-repository-path-error repo-sanitized-name-warning"
             pathAriaDescribedBy="existing-repository-path-error path-is-subfolder-of-repository"
           />
@@ -795,7 +803,7 @@ export class CreateRepository extends React.Component<
           <Row>
             <TextBox
               value={this.state.description}
-              label="Description"
+              label={t('Description')}
               onValueChanged={this.onDescriptionChanged}
             />
           </Row>
@@ -807,7 +815,7 @@ export class CreateRepository extends React.Component<
 
           <Row>
             <Checkbox
-              label="Initialize this repository with a README"
+              label={t('Initialize this repository with a README')}
               value={
                 this.state.createWithReadme
                   ? CheckboxValue.On
@@ -827,7 +835,7 @@ export class CreateRepository extends React.Component<
           {this.renderPathMessage()}
           <OkCancelButtonGroup
             okButtonText={
-              __DARWIN__ ? 'Create Repository' : 'Create repository'
+              __DARWIN__ ? t('Create Repository') : t('Create repository')
             }
             okButtonDisabled={disabled}
             okButtonAriaDescribedBy="create-repo-path-msg"

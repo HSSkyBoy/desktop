@@ -14,7 +14,7 @@ import { TabBar } from '../tab-bar'
 import { InputError } from '../lib/input-description/input-error'
 import { showOpenDialog } from '../main-process-proxy'
 import { copilotAppMarketingUrl } from '../../lib/copilot-app'
-import { t } from '../../lib/i18n'
+import { t, tNodes } from '../../lib/i18n'
 
 const CustomIntegrationValue = 'other'
 
@@ -229,7 +229,9 @@ export class Integrations extends React.Component<
           </option>
         ))}
         <option key={CustomIntegrationValue} value={CustomIntegrationValue}>
-          {__DARWIN__ ? 'Configure Custom Editor…' : 'Configure custom editor…'}
+          {__DARWIN__
+            ? t('Configure Custom Editor…')
+            : t('Configure custom editor…')}
         </option>
       </Select>
     )
@@ -308,7 +310,9 @@ export class Integrations extends React.Component<
           </option>
         ))}
         <option key={CustomIntegrationValue} value={CustomIntegrationValue}>
-          {__DARWIN__ ? 'Configure Custom Shell…' : 'Configure custom shell…'}
+          {__DARWIN__
+            ? t('Configure Custom Shell…')
+            : t('Configure custom shell…')}
         </option>
       </Select>
     )
@@ -377,17 +381,20 @@ export class Integrations extends React.Component<
           <h2>GitHub Copilot</h2>
         </legend>
         <p>
-          Experience agent-driven development built natively on GitHub.{' '}
-          <LinkButton uri={copilotAppMarketingUrl}>
-            Learn more about GitHub Copilot
-          </LinkButton>
-          .
+          {tNodes(
+            'Experience agent-driven development built natively on GitHub. <link>Learn more about GitHub Copilot</link>.',
+            {
+              link: text => (
+                <LinkButton uri={copilotAppMarketingUrl}>{text}</LinkButton>
+              ),
+            }
+          )}
         </p>
         <Row>
           <div className="custom-integration-form-container">
             <div className="custom-integration-form-path-container">
               <TextBox
-                label="App location"
+                label={t('App location')}
                 value={this.state.copilotAppPath}
                 placeholder={
                   __DARWIN__
@@ -401,7 +408,9 @@ export class Integrations extends React.Component<
                     : 'copilot-app-path-error'
                 }
               />
-              <Button onClick={this.onChooseCopilotAppPath}>Choose…</Button>
+              <Button onClick={this.onChooseCopilotAppPath}>
+                {t('Choose…')}
+              </Button>
             </div>
             {this.props.copilotAppPathError !== undefined && (
               <div className="custom-integration-form-error">
@@ -527,7 +536,7 @@ export class Integrations extends React.Component<
       <>
         <fieldset>
           <legend>
-            <h2>{__DARWIN__ ? 'External Editor' : 'External editor'}</h2>
+            <h2>{__DARWIN__ ? t('External Editor') : t('External editor')}</h2>
           </legend>
           <Row>{this.renderExternalEditor()}</Row>
           {this.state.useCustomEditor && this.renderCustomExternalEditor()}
@@ -535,7 +544,7 @@ export class Integrations extends React.Component<
         </fieldset>
         <fieldset>
           <legend>
-            <h2>Shell</h2>
+            <h2>{t('Shell')}</h2>
           </legend>
           <Row>{this.renderSelectedShell()}</Row>
           {this.state.useCustomShell && this.renderCustomShell()}
