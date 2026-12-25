@@ -6,6 +6,7 @@ import * as octicons from '../../octicons/octicons.generated'
 import { getFullTextForAuthor, getDisplayTextForAuthor } from './author-text'
 import { Tooltip } from '../tooltip'
 import { createObservableRef } from '../observable-ref'
+import { t } from '../../../lib/i18n'
 
 interface IAuthorHandleProps {
   /** Author to render */
@@ -62,20 +63,28 @@ export class AuthorHandle extends React.Component<IAuthorHandleProps> {
 
   private getAriaLabel() {
     const { author } = this.props
-    const instruction = this.props.readOnly
-      ? ''
-      : 'press backspace or delete to remove'
     if (isKnownAuthor(author)) {
-      return `${getFullTextForAuthor(author)}${
-        instruction ? ` ${instruction}` : ''
-      }`
+      const fullText = getFullTextForAuthor(author)
+      return this.props.readOnly
+        ? fullText
+        : t('{{author}} press backspace or delete to remove', {
+            author: fullText,
+          })
     }
 
     const isError = author.state === 'error'
-    const stateAriaLabel = isError ? 'user not found' : 'searching'
-    return `${author.username}, ${stateAriaLabel}${
-      instruction ? `, ${instruction}` : ''
-    }`
+    if (this.props.readOnly) {
+      return isError
+        ? t('{{username}}, user not found', { username: author.username })
+        : t('{{username}}, searching', { username: author.username })
+    }
+    return isError
+      ? t('{{username}}, user not found, press backspace or delete to remove', {
+          username: author.username,
+        })
+      : t('{{username}}, searching, press backspace or delete to remove', {
+          username: author.username,
+        })
   }
 
   private getClassName() {
@@ -96,8 +105,10 @@ export class AuthorHandle extends React.Component<IAuthorHandleProps> {
     }
 
     return author.state === 'error'
-      ? `Could not find user with username ${author.username}`
-      : `Searching for @${author.username}`
+      ? t('Could not find user with username {{username}}', {
+          username: author.username,
+        })
+      : t('Searching for @{{username}}', { username: author.username })
   }
 
   private getTabIndex() {
@@ -155,7 +166,9 @@ export class AuthorHandle extends React.Component<IAuthorHandleProps> {
           onClick={this.onRemoveClick}
           tabIndex={-1}
           disabled={this.props.readOnly}
-          aria-label={`Remove ${getDisplayTextForAuthor(author)}`}
+          aria-label={t('Remove {{author}}', {
+            author: getDisplayTextForAuthor(author),
+          })}
         >
           <Octicon className="delete" symbol={octicons.x} />
         </button>

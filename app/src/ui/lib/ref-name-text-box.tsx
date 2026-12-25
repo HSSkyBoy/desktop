@@ -6,6 +6,7 @@ import { Ref } from './ref'
 import { InputWarning } from './input-description/input-warning'
 import { InputError } from './input-description/input-error'
 import { AutocompletingInput, IAutocompletionProvider } from '../autocompletion'
+import { t, tNodes } from '../../lib/i18n'
 
 interface IRefNameProps {
   /**
@@ -213,9 +214,15 @@ export class RefNameTextBox extends React.Component<
           id="branch-name-error"
           className="warning-helper-text"
           trackedUserInput={proposedValue}
-          ariaLiveMessage={`Error: ${proposedValue} is not a valid name.`}
+          ariaLiveMessage={t('Error: {{name}} is not a valid name.', {
+            name: proposedValue,
+          })}
         >
-          <Ref>{proposedValue}</Ref> is not a valid name.
+          {tNodes(
+            '<ref>{{name}}</ref> is not a valid name.',
+            { ref: text => <Ref>{text}</Ref> },
+            { name: proposedValue }
+          )}
         </InputError>
       )
     }
@@ -233,18 +240,51 @@ export class RefNameTextBox extends React.Component<
   }
 
   private getWarningMessageAsString(sanitizedValue: string): string {
-    return `Warning: Will be ${
-      this.props.warningMessageVerb ?? 'created '
-    } as ${sanitizedValue}. Spaces and invalid characters have been replaced by hyphens.`
+    const verb = this.props.warningMessageVerb
+    if (verb === 'saved') {
+      return t(
+        'Warning: Will be saved as {{name}}. Spaces and invalid characters have been replaced by hyphens.',
+        { name: sanitizedValue }
+      )
+    }
+    if (verb !== undefined && verb !== 'created' && verb !== 'created ') {
+      return t(
+        'Warning: Will be {{verb}} as {{name}}. Spaces and invalid characters have been replaced by hyphens.',
+        { verb: verb.trim(), name: sanitizedValue }
+      )
+    }
+    return t(
+      'Warning: Will be created as {{name}}. Spaces and invalid characters have been replaced by hyphens.',
+      { name: sanitizedValue }
+    )
   }
 
   private renderWarningMessage(sanitizedValue: string) {
+    const verb = this.props.warningMessageVerb
+    const main =
+      verb === 'saved'
+        ? tNodes(
+            'Will be saved as <ref>{{name}}</ref>.',
+            { ref: text => <Ref>{text}</Ref> },
+            { name: sanitizedValue }
+          )
+        : verb !== undefined && verb !== 'created' && verb !== 'created '
+        ? tNodes(
+            'Will be {{verb}} as <ref>{{name}}</ref>.',
+            { ref: text => <Ref>{text}</Ref> },
+            { verb: verb.trim(), name: sanitizedValue }
+          )
+        : tNodes(
+            'Will be created as <ref>{{name}}</ref>.',
+            { ref: text => <Ref>{text}</Ref> },
+            { name: sanitizedValue }
+          )
+
     return (
       <>
-        Will be {this.props.warningMessageVerb ?? 'created'} as{' '}
-        <Ref>{sanitizedValue}</Ref>.{' '}
+        {main}{' '}
         <span className="sr-only">
-          Spaces and invalid characters have been replaced by hyphens.
+          {t('Spaces and invalid characters have been replaced by hyphens.')}
         </span>
       </>
     )

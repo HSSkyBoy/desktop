@@ -10,6 +10,7 @@ import {
 } from '../models/status'
 import { assertNever } from './fatal-error'
 import { ManualConflictResolution } from '../models/manual-conflict-resolution'
+import { t } from './i18n'
 
 /**
  * Convert a given `AppFileStatusKind` value to a human-readable string to be
@@ -98,15 +99,19 @@ export function getUnmergedStatusEntryDescription(
   entry: UnmergedStatusEntry,
   branch?: string
 ): string {
-  const suffix = branch ? ` from ${branch}` : ''
-
   switch (entry) {
     case GitStatusEntry.Added:
-      return `Using the added file${suffix}`
+      return branch
+        ? t('Using the added file from {{branch}}', { branch })
+        : t('Using the added file')
     case GitStatusEntry.UpdatedButUnmerged:
-      return `Using the modified file${suffix}`
+      return branch
+        ? t('Using the modified file from {{branch}}', { branch })
+        : t('Using the modified file')
     case GitStatusEntry.Deleted:
-      return `Using the deleted file${suffix}`
+      return branch
+        ? t('Using the deleted file from {{branch}}', { branch })
+        : t('Using the deleted file')
     default:
       return assertNever(entry, 'Unknown status entry to format')
   }
@@ -119,16 +124,19 @@ export function getLabelForManualResolutionOption(
   entry: UnmergedStatusEntry,
   branch?: string
 ): string {
-  const suffix = branch ? ` from ${branch}` : ''
-
   switch (entry) {
     case GitStatusEntry.Added:
-      return `Use the added file${suffix}`
+      return branch
+        ? t('Use the added file from {{branch}}', { branch })
+        : t('Use the added file')
     case GitStatusEntry.UpdatedButUnmerged:
-      return `Use the modified file${suffix}`
+      return branch
+        ? t('Use the modified file from {{branch}}', { branch })
+        : t('Use the modified file')
     case GitStatusEntry.Deleted:
-      const deleteSuffix = branch ? ` on ${branch}` : ''
-      return `Do not include this file${deleteSuffix}`
+      return branch
+        ? t('Do not include this file on {{branch}}', { branch })
+        : t('Do not include this file')
     default:
       return assertNever(entry, 'Unknown status entry to format')
   }

@@ -72,6 +72,7 @@ import { findDOMNode } from 'react-dom'
 import escapeRegExp from 'lodash/escapeRegExp'
 import ReactDOM from 'react-dom'
 import { AriaLiveContainer } from '../accessibility/aria-live-container'
+import { t } from '../../lib/i18n'
 
 const DefaultRowHeight = 20
 
@@ -1380,7 +1381,7 @@ export class SideBySideDiff extends React.Component<
     this.expandHunk(diff.hunks[hunkIndex], kind)
 
     this.ariaLiveChangeSignal = !this.ariaLiveChangeSignal
-    this.setState({ ariaLiveMessage: 'Expanded' })
+    this.setState({ ariaLiveMessage: t('Expanded') })
   }
 
   private onClickHunk = (hunkStartLine: number, select: boolean) => {
@@ -1419,13 +1420,13 @@ export class SideBySideDiff extends React.Component<
 
     const items: IMenuItem[] = [
       {
-        label: 'Copy',
+        label: t('Copy'),
         // When using role="copy", the enabled attribute is not taken into account.
         role: selectionLength > 0 ? 'copy' : undefined,
         enabled: selectionLength > 0,
       },
       {
-        label: __DARWIN__ ? 'Select All' : 'Select all',
+        label: __DARWIN__ ? t('Select All') : t('Select all'),
         action: () => this.onSelectAll(),
       },
     ]
@@ -1480,7 +1481,7 @@ export class SideBySideDiff extends React.Component<
 
     return this.diffToRestore === null
       ? {
-          label: __DARWIN__ ? 'Expand Whole File' : 'Expand whole file',
+          label: __DARWIN__ ? t('Expand Whole File') : t('Expand whole file'),
           action: this.onExpandWholeFile,
           // If there is only one hunk that can't be expanded, disable this item
           enabled:
@@ -1489,8 +1490,8 @@ export class SideBySideDiff extends React.Component<
         }
       : {
           label: __DARWIN__
-            ? 'Collapse Expanded Lines'
-            : 'Collapse expanded lines',
+            ? t('Collapse Expanded Lines')
+            : t('Collapse expanded lines'),
           action: this.onCollapseExpandedLines,
         }
   }
@@ -1514,7 +1515,7 @@ export class SideBySideDiff extends React.Component<
     this.ariaLiveChangeSignal = !this.ariaLiveChangeSignal
     this.setState({
       diff: updatedDiff,
-      ariaLiveMessage: 'Expanded',
+      ariaLiveMessage: t('Expanded'),
     })
   }
 
@@ -1568,23 +1569,60 @@ export class SideBySideDiff extends React.Component<
   }
 
   private getDiscardLabel(rangeType: DiffRangeType, numLines: number): string {
-    const suffix = this.props.askForConfirmationOnDiscardChanges ? '…' : ''
-    let type = ''
+    const confirm = this.props.askForConfirmationOnDiscardChanges
+    const plural = numLines > 1
 
     if (rangeType === DiffRangeType.Additions) {
-      type = __DARWIN__ ? 'Added' : 'added'
+      return __DARWIN__
+        ? confirm
+          ? plural
+            ? t('Discard Added Lines…')
+            : t('Discard Added Line…')
+          : plural
+          ? t('Discard Added Lines')
+          : t('Discard Added Line')
+        : confirm
+        ? plural
+          ? t('Discard added lines…')
+          : t('Discard added line…')
+        : plural
+        ? t('Discard added lines')
+        : t('Discard added line')
     } else if (rangeType === DiffRangeType.Deletions) {
-      type = __DARWIN__ ? 'Removed' : 'removed'
+      return __DARWIN__
+        ? confirm
+          ? plural
+            ? t('Discard Removed Lines…')
+            : t('Discard Removed Line…')
+          : plural
+          ? t('Discard Removed Lines')
+          : t('Discard Removed Line')
+        : confirm
+        ? plural
+          ? t('Discard removed lines…')
+          : t('Discard removed line…')
+        : plural
+        ? t('Discard removed lines')
+        : t('Discard removed line')
     } else if (rangeType === DiffRangeType.Mixed) {
-      type = __DARWIN__ ? 'Modified' : 'modified'
+      return __DARWIN__
+        ? confirm
+          ? plural
+            ? t('Discard Modified Lines…')
+            : t('Discard Modified Line…')
+          : plural
+          ? t('Discard Modified Lines')
+          : t('Discard Modified Line')
+        : confirm
+        ? plural
+          ? t('Discard modified lines…')
+          : t('Discard modified line…')
+        : plural
+        ? t('Discard modified lines')
+        : t('Discard modified line')
     } else {
       assertNever(rangeType, `Invalid range type: ${rangeType}`)
     }
-
-    const plural = numLines > 1 ? 's' : ''
-    return __DARWIN__
-      ? `Discard ${type} Line${plural}${suffix}`
-      : `Discard ${type} line${plural}${suffix}`
   }
 
   private onDiscardChanges(startLine: number, endLine: number = startLine) {
@@ -1631,7 +1669,7 @@ export class SideBySideDiff extends React.Component<
     const { searchResults } = this.state
 
     if (searchQuery?.trim() === '') {
-      this.resetSearch(true, 'No results')
+      this.resetSearch(true, t('No results'))
     } else if (searchQuery === this.state.searchQuery && searchResults) {
       this.continueSearch(searchResults, direction)
     } else {
@@ -1648,9 +1686,19 @@ export class SideBySideDiff extends React.Component<
     )
 
     if (searchResults === undefined || searchResults.length === 0) {
-      this.resetSearch(true, `No results for "${searchQuery}"`)
+      this.resetSearch(
+        true,
+        t('No results for "{{query}}"', { query: searchQuery })
+      )
     } else {
-      const ariaLiveMessage = `Result 1 of ${searchResults.length} for "${searchQuery}"`
+      const ariaLiveMessage = t(
+        'Result {{current}} of {{total}} for "{{query}}"',
+        {
+          current: 1,
+          total: searchResults.length,
+          query: searchQuery,
+        }
+      )
 
       this.scrollToSearchResult(0)
 
@@ -1679,9 +1727,14 @@ export class SideBySideDiff extends React.Component<
       (selectedSearchResult + delta + searchResults.length) %
       searchResults.length
 
-    const ariaLiveMessage = `Result ${selectedSearchResult + 1} of ${
-      searchResults.length
-    } for "${searchQuery}"`
+    const ariaLiveMessage = t(
+      'Result {{current}} of {{total}} for "{{query}}"',
+      {
+        current: selectedSearchResult + 1,
+        total: searchResults.length,
+        query: searchQuery,
+      }
+    )
 
     this.scrollToSearchResult(selectedSearchResult)
 

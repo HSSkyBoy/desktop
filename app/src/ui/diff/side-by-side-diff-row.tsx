@@ -19,6 +19,7 @@ import { WhitespaceHintPopover } from './whitespace-hint-popover'
 import { TooltipDirection } from '../lib/tooltip'
 import { Button } from '../lib/button'
 import { diffCheck, diffDash } from '../octicons/diff'
+import { t } from '../../lib/i18n'
 
 // This is a custom version of the no-newline octicon that's exactly as
 // tall as it needs to be (8px) which helps with aligning it on the line.
@@ -472,7 +473,7 @@ export class SideBySideDiffRow extends React.Component<
       case DiffHunkExpansionType.Up:
         return {
           icon: octicons.foldUp,
-          title: 'Expand Up',
+          title: t('Expand Up'),
           handler: this.onExpandHunk(hunkIndex, expansionType),
         }
       // This can only be the last dummy hunk. In this case, we expand the
@@ -480,13 +481,13 @@ export class SideBySideDiffRow extends React.Component<
       case DiffHunkExpansionType.Down:
         return {
           icon: octicons.foldDown,
-          title: 'Expand Down',
+          title: t('Expand Down'),
           handler: this.onExpandHunk(hunkIndex - 1, expansionType),
         }
       case DiffHunkExpansionType.Short:
         return {
           icon: octicons.fold,
-          title: 'Expand All',
+          title: t('Expand All'),
           handler: this.onExpandHunk(hunkIndex, expansionType),
         }
     }
@@ -645,12 +646,20 @@ export class SideBySideDiffRow extends React.Component<
           {!isOnlyOneCheckInRow && (
             <span className="sr-only">
               {' '}
-              Lines {lineNumbers.at(0)} to {lineNumbers.at(-1)}{' '}
               {diffType === DiffRowType.Added
-                ? 'added'
+                ? t('Lines {{start}} to {{end}} added', {
+                    start: lineNumbers.at(0),
+                    end: lineNumbers.at(-1),
+                  })
                 : diffType === DiffRowType.Deleted
-                ? 'deleted'
-                : 'modified'}
+                ? t('Lines {{start}} to {{end}} deleted', {
+                    start: lineNumbers.at(0),
+                    end: lineNumbers.at(-1),
+                  })
+                : t('Lines {{start}} to {{end}} modified', {
+                    start: lineNumbers.at(0),
+                    end: lineNumbers.at(-1),
+                  })}
             </span>
           )}
         </span>
@@ -785,11 +794,12 @@ export class SideBySideDiffRow extends React.Component<
           {this.renderLineNumberCheck(isSelected)}
           {lineNumbers.map((lineNumber, index) => (
             <span key={index}>
-              {lineNumber && <span className="sr-only">Line </span>}
+              {lineNumber && <span className="sr-only">{t('Line')} </span>}
               {lineNumber}
               {lineNumber && isSelected !== undefined && (
                 <span className="sr-only">
-                  {column === DiffColumn.After ? ' added' : ' deleted'}
+                  {' '}
+                  {column === DiffColumn.After ? t('added') : t('deleted')}
                 </span>
               )}
             </span>

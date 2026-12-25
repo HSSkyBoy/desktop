@@ -17,6 +17,7 @@ import {
   PopoverAnchorPosition,
   PopoverDecoration,
 } from '../lib/popover'
+import { t } from '../../lib/i18n'
 
 interface IRange {
   readonly start: number
@@ -587,8 +588,8 @@ export abstract class AutocompletingTextInput<
 
     const suggestionsMessage =
       autoCompleteItems.length === 1
-        ? '1 suggestion'
-        : `${autoCompleteItems.length} suggestions`
+        ? t('1 suggestion')
+        : t('{{count}} suggestions', { count: autoCompleteItems.length })
 
     return (
       <div className={className}>
