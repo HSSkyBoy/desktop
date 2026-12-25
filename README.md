@@ -1,121 +1,79 @@
-# [GitHub Desktop](https://desktop.github.com)
+> [!TIP]
+> 这是 GitHub Desktop 的社区中文汉化与持续维护版本，上游原版请访问 [desktop/desktop](https://github.com/desktop/desktop)，汉化与增强特性继承自 [zetaloop/desktop](https://github.com/zetaloop/desktop) 及 [PR #19](https://github.com/zetaloop/desktop/pull/19)。
 
-[GitHub Desktop](https://desktop.github.com/) is an open-source [Electron](https://www.electronjs.org/)-based
-GitHub app. It is written in [TypeScript](https://www.typescriptlang.org) and
-uses [React](https://reactjs.org/).
+# GitHub Desktop 中文版
 
-<picture>
-  <source
-    srcset="https://user-images.githubusercontent.com/634063/202742848-63fa1488-6254-49b5-af7c-96a6b50ea8af.png"
-    media="(prefers-color-scheme: dark)"
-  />
-  <img
-    width="1072"
-    src="https://user-images.githubusercontent.com/634063/202742985-bb3b3b94-8aca-404a-8d8a-fd6a6f030672.png"
-    alt="A screenshot of the GitHub Desktop application showing changes being viewed and committed with two attributed co-authors"
-  />
-</picture>
+基于 [Electron](https://www.electronjs.org/) 构建的开源 Git 桌面客户端中文社区版。它将常用的 Git 工作流（仓库克隆、文件改动与逐行暂存、可视化差异对比、分支与工作树管理、提交历史检索、Pull Request 协作、多账号与托管提交身份、GitHub Copilot 辅助提交等）整合在直观的桌面界面中，并在此基础上持续跟进官方新版，提供更彻底的中文汉化与实用增强特性。
 
-## Where can I get it?
+<img
+  width="1072"
+  src="docs/assets/screenshot-changes.png"
+  alt="GitHub Desktop 中文版文件改动与差异对比界面截图"
+/>
 
-Download the official installer for your operating system:
+<img
+  width="1072"
+  src="docs/assets/screenshot-history.jpg"
+  alt="GitHub Desktop 中文版历史提交与提交搜索界面截图"
+/>
 
- - [macOS](https://central.github.com/deployments/desktop/desktop/latest/darwin)
- - [macOS (Apple silicon)](https://central.github.com/deployments/desktop/desktop/latest/darwin-arm64)
- - [Windows](https://central.github.com/deployments/desktop/desktop/latest/win32)
- - [Windows machine-wide install](https://central.github.com/deployments/desktop/desktop/latest/win32?format=msi)
+## 安装
 
-Linux is not officially supported; however, you can find installers created for Linux from a fork of GitHub Desktop in the [Community Releases](https://github.com/desktop/desktop#community-releases) section.
+请前往 [**最新发行版**](https://github.com/HSSkyBoy/desktop/releases/latest) 中下载中文版安装包。
 
-### Beta Channel
+| 系统            | 下载哪个安装包               | 说明                                     |
+| --------------- | ---------------------------- | ---------------------------------------- |
+| Windows (x64)   | GitHubDesktopSetup-x64.exe   | 一般个人用户请下载这个（支持自动更新）   |
+| Windows (ARM64) | GitHubDesktopSetup-arm64.exe | ARM64 架构 Windows 设备                  |
+| macOS (M)       | GitHub Desktop-arm64.zip     | Apple Silicon (M 系列芯片)               |
+| macOS (Intel)   | GitHub Desktop-x64.zip       | Intel 芯片 Mac                           |
+| Linux           | 暂未汉化                     |                                          |
 
-Want to test out new features and get fixes before everyone else? Install the
-beta channel to get access to early builds of Desktop:
+\* Windows 发行版同时提供 `.msi` 安装包（如 `GitHubDesktopSetup-x64.msi`），它本质上是面向企业/管理员通过 GPO、Intune 等工具批量静默部署（`msiexec`）的封装；个人日常使用直接下载 `.exe` 即可，无需管理员权限且支持后续原地增量/覆盖更新。
 
- - [macOS](https://central.github.com/deployments/desktop/desktop/latest/darwin?env=beta)
- - [macOS (Apple silicon)](https://central.github.com/deployments/desktop/desktop/latest/darwin-arm64?env=beta)
- - [Windows](https://central.github.com/deployments/desktop/desktop/latest/win32?env=beta)
- - [Windows (ARM64)](https://central.github.com/deployments/desktop/desktop/latest/win32-arm64?env=beta)
+\* macOS 安装后如提示损坏，请运行 `xattr -rd com.apple.quarantine "GitHub Desktop.app"`。
 
-The release notes for the latest beta versions are available [here](https://desktop.github.com/release-notes/?env=beta).
+\* Linux 可以试试这些英文版：[shiftkey/desktop](https://github.com/shiftkey/desktop)、[pol-rivero/github-desktop-plus](https://github.com/pol-rivero/github-desktop-plus)
 
-### Past Releases
-You can find past releases at https://desktop.githubusercontent.com. After installation of a past version, the auto update functionality will attempt to download the latest version. 
+## 特色
 
-### Community Releases
+更彻底的汉化，深入到
+- 日期时间
+- 报错内容
+- 文档链接（改为官方中文版）
+- 图片素材
+- 无障碍读屏文本
+- Git 命令行输出替换
+- Electron 右键菜单替换
+- 命令行工具汉化和 UTF8 编码问题修复
 
-There are several community-supported package managers that can be used to
-install GitHub Desktop:
-- Windows users can install using [winget](https://docs.microsoft.com/windows/package-manager/winget/) or [Chocolatey](https://chocolatey.org/):
+增强特性
+- 可模糊搜索历史提交记录
+- GitHub Copilot
+  - 参考最近提交内容
+  - 自定义提示词
+  - 限制最大读取字数
+- 可以接入 Difftastic
+- 基于 GitHub Pages 的自动更新渠道
+- CI 自动构建
+- macOS 版本修改了 Squirrel 来支持自动更新
 
-  ```shell
-  winget install github-desktop
-  ```
+## 自动更新
 
-  ```shell
-  choco install github-desktop
-  ```
-- macOS users can install using the [Homebrew](https://brew.sh/) package manager:
+更新服务器托管于本仓库的 `gh-pages` 分支：[https://hsskyboy.github.io/desktop](https://hsskyboy.github.io/desktop) (GitHub Pages)
 
-  ```shell
-  brew install --cask github
-  ```
+Windows：支持自动更新。<br>
+macOS：支持自动更新。<br>
+Linux：不支持，也许以后会开个软件包仓库。
 
-Installers for various Linux distributions can be found on the
-[`shiftkey/desktop`](https://github.com/shiftkey/desktop) fork.
+## 问题
 
-## Is GitHub Desktop right for me? What are the primary areas of focus?
+如果您发现有翻译文本造成误解，或者有功能异常的，请开启 Issue，或者邮箱联系。
 
-[This document](https://github.com/desktop/desktop/blob/development/docs/process/what-is-desktop.md) describes the focus of GitHub Desktop and who the product is most useful for.
+## 许可证
 
-## I have a problem with GitHub Desktop
+**[MIT 许可证](LICENSE)**
 
-Note: The [GitHub Desktop Code of Conduct](https://github.com/desktop/desktop/blob/development/CODE_OF_CONDUCT.md) applies in all interactions relating to the GitHub Desktop project.
+MIT 许可证所授予的权利不适用于 GitHub 的商标，包括但不限于标志设计。GitHub 对其所有商标拥有完整的商标权和著作权保护。GitHub 的标志包含，例如，在 [logos](app/static/logos) 文件夹中的，文件名含有 "logo" 的 Invertocat（章鱼猫剪影）风格化设计图。
 
-First, please search the [open issues](https://github.com/desktop/desktop/issues?q=is%3Aopen)
-and [closed issues](https://github.com/desktop/desktop/issues?q=is%3Aclosed)
-to see if your issue hasn't already been reported (it may also be fixed).
-
-There is also a list of [known issues](https://github.com/desktop/desktop/blob/development/docs/known-issues.md)
-that are being tracked against Desktop, and some of these issues have workarounds.
-
-If you can't find an issue that matches what you're seeing, open a [new issue](https://github.com/desktop/desktop/issues/new/choose),
-choose the right template and provide us with enough information to investigate
-further.
-
-## The issue I reported isn't fixed yet. What can I do?
-
-If nobody has responded to your issue in a few days, you're welcome to respond to it with a friendly ping in the issue. Please do not respond more than a second time if nobody has responded. The GitHub Desktop maintainers are constrained in time and resources, and diagnosing individual configurations can be difficult and time consuming. While we'll try to at least get you pointed in the right direction, we can't guarantee we'll be able to dig too deeply into any one person's issue.
-
-## How can I contribute to GitHub Desktop?
-
-The [CONTRIBUTING.md](./.github/CONTRIBUTING.md) document will help you get setup and
-familiar with the source. The [documentation](docs/) folder also contains more
-resources relevant to the project.
-
-If you're looking for something to work on, check out the [help wanted](https://github.com/desktop/desktop/issues?q=is%3Aissue+is%3Aopen+label%3A%22help%20wanted%22) label.
-
-## Building Desktop
-
-To setup your development environment for building Desktop, check out: [`setup.md`](./docs/contributing/setup.md).
-
-## More Resources
-
-See [desktop.github.com](https://desktop.github.com) for more product-oriented
-information about GitHub Desktop.
-
-See our [getting started documentation](https://docs.github.com/en/desktop/overview/getting-started-with-github-desktop) for more information on how to set up, authenticate, and configure GitHub Desktop.
-
-## License
-
-**[MIT](LICENSE)**
-
-The MIT license grant is not for GitHub's trademarks, which include the logo
-designs. GitHub reserves all trademark and copyright rights in and to all
-GitHub trademarks. GitHub's logos include, for instance, the stylized
-Invertocat designs that include "logo" in the file title in the following
-folder: [logos](app/static/logos).
-
-GitHub® and its stylized versions and the Invertocat mark are GitHub's
-Trademarks or registered Trademarks. When using GitHub's logos, be sure to
-follow the GitHub [logo guidelines](https://github.com/logos).
+GitHub® 及其风格化变体，以及 Invertocat 标志，均为 GitHub 的商标或已注册商标。使用 GitHub 的标志时，请务必遵守 GitHub 的 [标志使用指南](https://github.com/logos)。

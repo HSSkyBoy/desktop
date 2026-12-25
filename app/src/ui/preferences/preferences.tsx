@@ -129,6 +129,9 @@ interface IPreferencesProps {
   readonly copilotQuotaSnapshotsByAccount: CopilotQuotaSnapshotsByAccount
   readonly byokProviders: ReadonlyArray<IBYOKProvider>
   readonly alwaysUseCopilotForConflictResolution: boolean
+  readonly copilotUseCommitHistoryStyle: boolean
+  readonly copilotCustomStyle: string
+  readonly copilotDiffTruncationLimit: number
 }
 
 interface IPreferencesState {
@@ -183,6 +186,9 @@ interface IPreferencesState {
   readonly initiallySelectedTheme: ApplicationTheme
   readonly initiallySelectedTabSize: number
   readonly alwaysShowWorktreeList: boolean
+  readonly copilotUseCommitHistoryStyle: boolean
+  readonly copilotCustomStyle: string
+  readonly copilotDiffTruncationLimit: number
 
   readonly isLoadingGitConfig: boolean
 
@@ -275,6 +281,9 @@ export class Preferences extends React.Component<
       selectedCopilotModelsByAccount: this.props.selectedCopilotModelsByAccount,
       alwaysUseCopilotForConflictResolution:
         this.props.alwaysUseCopilotForConflictResolution,
+      copilotUseCommitHistoryStyle: this.props.copilotUseCommitHistoryStyle,
+      copilotCustomStyle: this.props.copilotCustomStyle,
+      copilotDiffTruncationLimit: this.props.copilotDiffTruncationLimit,
       selectedDateFormat: getDateFormatPreference(),
       selectedTimeFormat: getTimeFormatPreference(),
       selectedNumberFormat: getNumberFormatPreference(),
@@ -583,6 +592,18 @@ export class Preferences extends React.Component<
             onUseCustomShellChanged={this.onUseCustomShellChanged}
             onCustomShellChanged={this.onCustomShellChanged}
             onCopilotAppPathChanged={this.onCopilotAppPathChanged}
+            copilotUseCommitHistoryStyle={
+              this.state.copilotUseCommitHistoryStyle
+            }
+            onCopilotUseCommitHistoryStyleChanged={
+              this.onCopilotUseCommitHistoryStyleChanged
+            }
+            copilotCustomStyle={this.state.copilotCustomStyle}
+            onCopilotCustomStyleChanged={this.onCopilotCustomStyleChanged}
+            copilotDiffTruncationLimit={this.state.copilotDiffTruncationLimit}
+            onCopilotDiffTruncationLimitChanged={
+              this.onCopilotDiffTruncationLimitChanged
+            }
           />
         )
         break
@@ -944,6 +965,18 @@ export class Preferences extends React.Component<
     this.setState({ copilotAppPath, copilotAppPathError: undefined })
   }
 
+  private onCopilotUseCommitHistoryStyleChanged = (value: boolean) => {
+    this.setState({ copilotUseCommitHistoryStyle: value })
+  }
+
+  private onCopilotCustomStyleChanged = (value: string) => {
+    this.setState({ copilotCustomStyle: value })
+  }
+
+  private onCopilotDiffTruncationLimitChanged = (value: number) => {
+    this.setState({ copilotDiffTruncationLimit: value })
+  }
+
   private onSelectedThemeChanged = (theme: ApplicationTheme) => {
     this.props.dispatcher.setSelectedTheme(theme)
   }
@@ -1282,6 +1315,14 @@ export class Preferences extends React.Component<
     if (this.state.preferAbsoluteDates !== undefined) {
       dispatcher.setPreferAbsoluteDates(this.state.preferAbsoluteDates)
     }
+
+    dispatcher.setCopilotUseCommitHistoryStyle(
+      this.state.copilotUseCommitHistoryStyle
+    )
+    dispatcher.setCopilotCustomStyle(this.state.copilotCustomStyle)
+    dispatcher.setCopilotDiffTruncationLimit(
+      this.state.copilotDiffTruncationLimit
+    )
 
     this.props.onDismissed()
   }

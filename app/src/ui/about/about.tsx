@@ -237,7 +237,7 @@ export class About extends React.Component<IAboutProps> {
         <p className="no-padding">Looking for the latest features?</p>
         <p className="no-padding">
           Check out the{' '}
-          <LinkButton uri="https://desktop.github.com/beta">
+          <LinkButton uri="https://github.com/HSSkyBoy/desktop/releases">
             Beta Channel
           </LinkButton>
         </p>

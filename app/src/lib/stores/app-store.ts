@@ -228,6 +228,7 @@ import {
   getAuthorIdentity,
   getChangedFiles,
   getCommitDiff,
+  getCommits,
   getMergeBase,
   getRemotes,
   isCoAuthoredByTrailer,
@@ -339,6 +340,8 @@ import {
   setBoolean,
   getBoolean,
   getNumber,
+  getString,
+  setString,
   getNumberArray,
   setNumberArray,
   getEnum,
@@ -637,6 +640,9 @@ export const showChangesFilterKey = 'show-changes-filter'
 // per account, not globally.
 const selectedCopilotModelsKey = 'selected-copilot-models'
 const selectedCopilotModelsByAccountKey = 'selected-copilot-models-by-account'
+const copilotUseCommitHistoryStyleKey = 'copilot-enable-commit-history-style'
+const copilotCustomStyleKey = 'copilot-custom-commit-style'
+const copilotDiffTruncationLimitKey = 'copilot-diff-truncation-limit'
 export const showChangesFilterDefault = true
 
 export class AppStore extends TypedBaseStore<IAppState> {
@@ -852,6 +858,9 @@ export class AppStore extends TypedBaseStore<IAppState> {
   private copilotQuotaSnapshotsByAccount: CopilotQuotaSnapshotsByAccount =
     new Map()
   private byokProviders: ReadonlyArray<IBYOKProvider> = []
+  private copilotUseCommitHistoryStyle: boolean
+  private copilotCustomStyle: string
+  private copilotDiffTruncationLimit: number
 
   public constructor(
     private readonly gitHubUserStore: GitHubUserStore,
@@ -917,6 +926,15 @@ export class AppStore extends TypedBaseStore<IAppState> {
     )
 
     this.showWelcomeFlow = !hasShownWelcomeFlow()
+    this.copilotUseCommitHistoryStyle = getBoolean(
+      copilotUseCommitHistoryStyleKey,
+      false
+    )
+    this.copilotCustomStyle = getString(copilotCustomStyleKey, '')
+    this.copilotDiffTruncationLimit = getNumber(
+      copilotDiffTruncationLimitKey,
+      0
+    )
 
     if (__WIN32__) {
       const useWindowsOpenSSH = getBoolean(UseWindowsOpenSSHKey)
@@ -1521,6 +1539,9 @@ export class AppStore extends TypedBaseStore<IAppState> {
       copilotModelsByAccount: this.copilotModelsByAccount,
       copilotQuotaSnapshotsByAccount: this.copilotQuotaSnapshotsByAccount,
       byokProviders: this.byokProviders,
+      copilotUseCommitHistoryStyle: this.copilotUseCommitHistoryStyle,
+      copilotCustomStyle: this.copilotCustomStyle,
+      copilotDiffTruncationLimit: this.copilotDiffTruncationLimit,
     }
   }
 
@@ -7849,9 +7870,63 @@ export class AppStore extends TypedBaseStore<IAppState> {
           return false
         }
 
+        const promptPrefixParts: string[] = []
+
+        if (this.copilotCustomStyle && this.copilotCustomStyle.trim() !== '') {
+          promptPrefixParts.push(
+            '// BEGIN CUSTOM INSTRUCTIONS\n' +
+              this.copilotCustomStyle.trim() +
+              '\n// END CUSTOM INSTRUCTIONS'
+          )
+        }
+
+        if (this.copilotUseCommitHistoryStyle) {
+          try {
+            const recentCommits: ReadonlyArray<Commit> = await getCommits(
+              repository,
+              undefined,
+              10
+            )
+
+            if (recentCommits.length > 0) {
+              const historyExamples = recentCommits
+                .map(
+                  commit =>
+                    `- ${commit.summary}${
+                      commit.body ? `\n\n${commit.body}` : ''
+                    }`
+                )
+                .join('\n---\n')
+              promptPrefixParts.push(
+                '// BEGIN RECENT COMMITS\n' +
+                  historyExamples +
+                  '\n// END RECENT COMMITS'
+              )
+            }
+          } catch (error) {
+            log.error('Failed to get recent commits for Copilot style:', error)
+            promptPrefixParts.push(
+              '// BEGIN RECENT COMMITS\n// (Could not fetch recent commits)\n// END RECENT COMMITS'
+            )
+          }
+        }
+
+        let finalDiffContent = diff
+        const limit = this.copilotDiffTruncationLimit
+        if (limit > 0 && finalDiffContent.length > limit) {
+          finalDiffContent = finalDiffContent.substring(0, limit)
+          finalDiffContent +=
+            '\n// ... (diff truncated to ' + limit + ' characters)\n'
+        }
+
+        if (promptPrefixParts.length > 0) {
+          const prefixComment = promptPrefixParts.join('\n')
+          finalDiffContent = `${prefixComment}\n\n${finalDiffContent}`
+        }
+
         const response = await this.copilotStore.generateCommitMessage(
           account,
-          diff,
+          finalDiffContent,
           repository.path,
           await this.resolveCopilotModelRequest(
             this.getSelectedCopilotModels(account)[
@@ -13129,6 +13204,28 @@ export class AppStore extends TypedBaseStore<IAppState> {
     this.showChangesFilter = !this.showChangesFilter
     setBoolean(showChangesFilterKey, this.showChangesFilter)
     this.updateMenuLabelsForSelectedRepository()
+    this.emitUpdate()
+  }
+
+  public async _setCopilotUseCommitHistoryStyle(
+    copilotUseCommitHistoryStyle: boolean
+  ): Promise<void> {
+    setBoolean(copilotUseCommitHistoryStyleKey, copilotUseCommitHistoryStyle)
+    this.copilotUseCommitHistoryStyle = copilotUseCommitHistoryStyle
+    this.emitUpdate()
+  }
+
+  public async _setCopilotCustomStyle(
+    copilotCustomStyle: string
+  ): Promise<void> {
+    setString(copilotCustomStyleKey, copilotCustomStyle)
+    this.copilotCustomStyle = copilotCustomStyle
+    this.emitUpdate()
+  }
+
+  public async _setCopilotDiffTruncationLimit(limit: number): Promise<void> {
+    setNumber(copilotDiffTruncationLimitKey, limit)
+    this.copilotDiffTruncationLimit = limit
     this.emitUpdate()
   }
 }

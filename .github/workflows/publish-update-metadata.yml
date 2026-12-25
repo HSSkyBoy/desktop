@@ -1,0 +1,152 @@
+name: Publish Update Metadata
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. release-4.0.1)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  update-metadata:
+    name: Update gh-pages metadata
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout gh-pages
+        uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          fetch-depth: 1
+
+      - name: Generate Squirrel metadata from release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: |
+          python3 - <<'PY'
+          import datetime
+          import hashlib
+          import json
+          import os
+          import subprocess
+          import tempfile
+          import urllib.request
+
+          repo = os.environ['REPO']
+          tag = os.environ['TAG']
+          version = tag.removeprefix('release-')
+          channel = 'beta' if 'beta' in version else 'production'
+
+          raw = subprocess.check_output(
+              ['gh', 'api', f'repos/{repo}/releases/tags/{tag}'],
+              text=True,
+          )
+          release = json.loads(raw)
+          assets = {a['name']: a for a in release.get('assets', [])}
+          pub_date = release.get('published_at') or datetime.datetime.now(
+              datetime.timezone.utc
+          ).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+          def sha1_and_size(url: str) -> tuple[str, int]:
+              h = hashlib.sha1()
+              total = 0
+              with urllib.request.urlopen(url) as resp:
+                  while True:
+                      chunk = resp.read(1024 * 1024)
+                      if not chunk:
+                          break
+                      h.update(chunk)
+                      total += len(chunk)
+              return h.hexdigest().upper(), total
+
+          updated = []
+
+          for arch, candidates in [
+              (
+                  'x64',
+                  [
+                      f'GitHubDesktop-{version}-full.nupkg',
+                      f'GitHubDesktop-{version}-x64-full.nupkg',
+                  ],
+              ),
+              (
+                  'arm64',
+                  [
+                      f'GitHubDesktop-{version}-arm64-full.nupkg',
+                      f'GitHubDesktop-{version}.nupkg',
+                  ],
+              ),
+          ]:
+              asset = next((assets[n] for n in candidates if n in assets), None)
+              if asset is None:
+                  continue
+              url = asset['browser_download_url']
+              sha1, size = sha1_and_size(url)
+              out_dir = f'win32-{arch}-{channel}'
+              os.makedirs(out_dir, exist_ok=True)
+              out_file = os.path.join(out_dir, 'RELEASES')
+              with open(out_file, 'w', encoding='utf-8') as f:
+                  f.write(f'{sha1} {url} {size}')
+              updated.append(out_file)
+
+          for arch, candidates in [
+              (
+                  'x64',
+                  [
+                      f'GitHubDesktop-macOS-x64.zip',
+                      f'GitHub Desktop-x64.zip',
+                      f'GitHub.Desktop-x64.zip',
+                  ],
+              ),
+              (
+                  'arm64',
+                  [
+                      f'GitHubDesktop-macOS-arm64.zip',
+                      f'GitHub Desktop-arm64.zip',
+                      f'GitHub.Desktop-arm64.zip',
+                  ],
+              ),
+          ]:
+              asset = next((assets[n] for n in candidates if n in assets), None)
+              if asset is None:
+                  continue
+              url = asset['browser_download_url']
+              out_dir = f'darwin-{arch}-{channel}'
+              os.makedirs(out_dir, exist_ok=True)
+              out_file = os.path.join(out_dir, 'releases.json')
+              payload = {
+                  'url': url,
+                  'name': '',
+                  'notes': [],
+                  'pub_date': pub_date,
+                  'version': version,
+              }
+              with open(out_file, 'w', encoding='utf-8') as f:
+                  json.dump(payload, f)
+              updated.append(out_file)
+
+          print('Updated metadata files:', updated)
+          if not updated:
+              raise SystemExit(f'No matching release assets found for {tag}')
+          PY
+
+      - name: Commit and push gh-pages
+        env:
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No metadata changes to commit."
+            exit 0
+          fi
+          git commit -m "Update release metadata for ${TAG}"
+          git push origin gh-pages

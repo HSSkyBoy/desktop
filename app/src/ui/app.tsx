@@ -1788,6 +1788,11 @@ export class App extends React.Component<IAppProps, IAppState> {
             alwaysUseCopilotForConflictResolution={
               this.state.alwaysUseCopilotForConflictResolution
             }
+            copilotUseCommitHistoryStyle={
+              this.state.copilotUseCommitHistoryStyle
+            }
+            copilotCustomStyle={this.state.copilotCustomStyle}
+            copilotDiffTruncationLimit={this.state.copilotDiffTruncationLimit}
           />
         )
       case PopupType.CopilotUserSettings:
