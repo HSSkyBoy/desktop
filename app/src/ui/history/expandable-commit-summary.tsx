@@ -21,6 +21,7 @@ import { Avatar } from '../lib/avatar'
 import { CopyButton } from '../copy-button'
 import { Account } from '../../models/account'
 import { Emoji } from '../../lib/emoji'
+import { t, tNodes } from '../../lib/i18n'
 
 interface IExpandableCommitSummaryProps {
   readonly repository: Repository
@@ -125,7 +126,7 @@ function createState(
 
 function getCommitSummary(selectedCommits: ReadonlyArray<Commit>) {
   return selectedCommits[0].summary.length === 0
-    ? 'Empty commit message'
+    ? t('Empty commit message')
     : selectedCommits[0].summary
 }
 
@@ -220,11 +221,11 @@ export class ExpandableCommitSummary extends React.Component<
       <Button
         onClick={isExpanded ? this.onCollapse : this.onExpand}
         className="expander"
-        tooltip={isExpanded ? 'Collapse' : 'Expand'}
+        tooltip={isExpanded ? t('Collapse') : t('Expand')}
         applyTooltipAriaDescribedBy={false}
         ariaExpanded={isExpanded}
         ariaLabel={
-          isExpanded ? 'Collapse commit details' : 'Expand commit details'
+          isExpanded ? t('Collapse commit details') : t('Expand commit details')
         }
         ariaControls="expandable-commit-summary"
       >
@@ -359,26 +360,33 @@ export class ExpandableCommitSummary extends React.Component<
       return
     }
 
-    const commitsPluralized = excludedCommitsCount > 1 ? 'commits' : 'commit'
-
     return (
       <div className="commit-unreachable-info">
         <Octicon symbol={octicons.info} />
-        <LinkButton
-          onClick={this.showUnreachableCommits}
-          onMouseOver={this.onHighlightShasNotInDiff}
-          onMouseOut={this.onRemoveHighlightOfShas}
-        >
-          {excludedCommitsCount} unreachable {commitsPluralized}
-        </LinkButton>{' '}
-        not included.
+        {tNodes(
+          excludedCommitsCount === 1
+            ? '<link>{{count}} unreachable commit</link> not included.'
+            : '<link>{{count}} unreachable commits</link> not included.',
+          {
+            link: text => (
+              <LinkButton
+                onClick={this.showUnreachableCommits}
+                onMouseOver={this.onHighlightShasNotInDiff}
+                onMouseOut={this.onRemoveHighlightOfShas}
+              >
+                {text}
+              </LinkButton>
+            ),
+          },
+          { count: excludedCommitsCount }
+        )}
       </div>
     )
   }
 
   private renderExpandedAuthor(user: IAvatarUser): string | JSX.Element {
     if (!user) {
-      return 'Unknown user'
+      return t('Unknown user')
     }
 
     if (user.name) {
@@ -443,7 +451,7 @@ export class ExpandableCommitSummary extends React.Component<
       <div className="ecs-meta-item commit-ref">
         <Octicon symbol={octicons.gitCommit} />
         <div className="ref selectable">{isExpanded ? sha : shortSha}</div>
-        <CopyButton ariaLabel="Copy the full SHA" copyContent={sha} />
+        <CopyButton ariaLabel={t('Copy the full SHA')} copyContent={sha} />
       </div>
     )
   }
@@ -468,25 +476,39 @@ export class ExpandableCommitSummary extends React.Component<
       shasInDiff
     )
     const numInDiff = selectedCommits.length - commitsNotInDiff
-    const commitsPluralized = numInDiff > 1 ? 'commits' : 'commit'
+
+    if (commitsNotInDiff > 0) {
+      return (
+        <>
+          {tNodes(
+            numInDiff === 1
+              ? 'Showing changes from <link>{{count}} commit</link>'
+              : 'Showing changes from <link>{{count}} commits</link>',
+            {
+              link: text => (
+                <LinkButton
+                  className="commits-in-diff"
+                  onMouseOver={this.onHighlightShasInDiff}
+                  onMouseOut={this.onRemoveHighlightOfShas}
+                  onClick={this.showReachableCommits}
+                >
+                  {text}
+                </LinkButton>
+              ),
+            },
+            { count: numInDiff }
+          )}
+        </>
+      )
+    }
 
     return (
       <>
-        Showing changes from{' '}
-        {commitsNotInDiff > 0 ? (
-          <LinkButton
-            className="commits-in-diff"
-            onMouseOver={this.onHighlightShasInDiff}
-            onMouseOut={this.onRemoveHighlightOfShas}
-            onClick={this.showReachableCommits}
-          >
-            {numInDiff} {commitsPluralized}
-          </LinkButton>
-        ) : (
-          <>
-            {' '}
-            {numInDiff} {commitsPluralized}
-          </>
+        {t(
+          numInDiff === 1
+            ? 'Showing changes from {{count}} commit'
+            : 'Showing changes from {{count}} commits',
+          { count: numInDiff }
         )}
       </>
     )
@@ -553,13 +575,17 @@ export class ExpandableCommitSummary extends React.Component<
       <div className="ecs-meta-item lines-added-deleted">
         {isExpanded ? <Octicon symbol={octicons.diff} /> : null}
         <div className="lines-added">
-          {!isExpanded ? <>+{linesAdded}</> : <>{linesAdded} added lines</>}
+          {!isExpanded ? (
+            <>+{linesAdded}</>
+          ) : (
+            <>{t('{{count}} added lines', { count: linesAdded })}</>
+          )}
         </div>
         <div className="lines-deleted">
           {!isExpanded ? (
             <>-{linesDeleted}</>
           ) : (
-            <>{linesDeleted} removed lines</>
+            <>{t('{{count}} removed lines', { count: linesDeleted })}</>
           )}
         </div>
       </div>

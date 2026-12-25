@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
 import { Terminal } from '../terminal'
 import { TerminalOutput } from '../../lib/git'
+import { t } from '../../lib/i18n'
 
 interface IHookFailedProps {
   readonly hookName: string
@@ -15,7 +16,9 @@ interface IHookFailedProps {
 /** A component to confirm and then discard changes. */
 export class HookFailed extends React.Component<IHookFailedProps> {
   private getDialogTitle() {
-    return `${this.props.hookName} ${__DARWIN__ ? 'Failed' : 'failed'}`
+    return __DARWIN__
+      ? t('{{hookName}} Failed', { hookName: this.props.hookName })
+      : t('{{hookName}} failed', { hookName: this.props.hookName })
   }
 
   private onDismissed = () => {
@@ -41,7 +44,9 @@ export class HookFailed extends React.Component<IHookFailedProps> {
       >
         <DialogContent>
           <p id="hook-failure-message">
-            The {this.props.hookName} hook failed. What would you like to do?
+            {t('The {{hookName}} hook failed. What would you like to do?', {
+              hookName: this.props.hookName,
+            })}
           </p>
           <Terminal
             terminalOutput={this.props.terminalOutput}
@@ -53,8 +58,8 @@ export class HookFailed extends React.Component<IHookFailedProps> {
         <DialogFooter>
           <OkCancelButtonGroup
             destructive={true}
-            okButtonText={'Ignore and Continue'}
-            cancelButtonText={'Abort'}
+            okButtonText={t('Ignore and Continue')}
+            cancelButtonText={t('Abort')}
           />
         </DialogFooter>
       </Dialog>

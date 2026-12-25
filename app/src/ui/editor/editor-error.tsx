@@ -9,6 +9,7 @@ import {
 } from '../dialog'
 import { shell } from '../../lib/app-shell'
 import { suggestedExternalEditor } from '../../lib/editors/shared'
+import { t } from '../../lib/i18n'
 
 interface IEditorErrorProps {
   /**
@@ -62,8 +63,10 @@ export class EditorError extends React.Component<IEditorErrorProps, {}> {
       return (
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText="Close"
-            cancelButtonText={__DARWIN__ ? 'Open Preferences' : 'Open options'}
+            okButtonText={t('Close')}
+            cancelButtonText={
+              __DARWIN__ ? t('Open Preferences') : t('Open options')
+            }
             onCancelButtonClick={this.onShowPreferencesDialog}
           />
         </DialogFooter>
@@ -72,8 +75,10 @@ export class EditorError extends React.Component<IEditorErrorProps, {}> {
       return (
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText="Close"
-            cancelButtonText={`Download ${suggestedExternalEditor.name}`}
+            okButtonText={t('Close')}
+            cancelButtonText={t('Download {{name}}', {
+              name: suggestedExternalEditor.name,
+            })}
             onCancelButtonClick={this.onExternalLink}
           />
         </DialogFooter>
@@ -85,8 +90,8 @@ export class EditorError extends React.Component<IEditorErrorProps, {}> {
 
   public render() {
     const title = __DARWIN__
-      ? 'Unable to Open External Editor'
-      : 'Unable to open external editor'
+      ? t('Unable to Open External Editor')
+      : t('Unable to open external editor')
 
     return (
       <Dialog

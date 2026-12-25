@@ -3,6 +3,7 @@ import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
 import { Banner } from './banner'
 import { LinkButton } from '../lib/link-button'
+import { t } from '../../lib/i18n'
 
 interface IConflictsFoundBannerProps {
   /**
@@ -44,9 +45,12 @@ export class ConflictsFoundBanner extends React.Component<
         <Octicon className="alert-icon" symbol={octicons.alert} />
         <div className="banner-message">
           <span>
-            Resolve conflicts to continue {this.props.operationDescription}.
+            {t('Resolve conflicts to continue')}{' '}
+            {this.props.operationDescription}.
           </span>
-          <LinkButton onClick={this.openDialog}>View conflicts</LinkButton>
+          <LinkButton onClick={this.openDialog}>
+            {t('View conflicts')}
+          </LinkButton>
         </div>
       </Banner>
     )

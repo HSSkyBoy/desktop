@@ -12,6 +12,7 @@ import memoizeOne from 'memoize-one'
 import { RepositoryPath } from '../lib/repository-path'
 import { Ref } from '../lib/ref'
 import { sanitizedRefName } from '../../lib/sanitize-ref-name'
+import { t, tNodes } from '../../lib/i18n'
 
 interface IAddWorktreeDialogProps {
   readonly repository: Repository
@@ -125,15 +126,17 @@ export class AddWorktreeDialog extends React.Component<
     return (
       <Row>
         <p className="branch-status-hint">
-          {branch.type === BranchType.Remote ? (
-            <>
-              Will check out remote branch <Ref>{effectiveName}</Ref>.
-            </>
-          ) : (
-            <>
-              Will check out existing branch <Ref>{effectiveName}</Ref>.
-            </>
-          )}
+          {branch.type === BranchType.Remote
+            ? tNodes(
+                'Will check out remote branch <ref>{{branch}}</ref>.',
+                { ref: text => <Ref>{text}</Ref> },
+                { branch: effectiveName }
+              )
+            : tNodes(
+                'Will check out existing branch <ref>{{branch}}</ref>.',
+                { ref: text => <Ref>{text}</Ref> },
+                { branch: effectiveName }
+              )}
         </p>
       </Row>
     )
@@ -147,7 +150,11 @@ export class AddWorktreeDialog extends React.Component<
 
     return (
       <div id="add-worktree-path-msg">
-        Worktree will be created at <Ref>{fullPath}</Ref>.
+        {tNodes(
+          'Worktree will be created at <ref>{{path}}</ref>.',
+          { ref: text => <Ref>{text}</Ref> },
+          { path: fullPath }
+        )}
       </div>
     )
   }
@@ -162,7 +169,7 @@ export class AddWorktreeDialog extends React.Component<
     return (
       <Dialog
         id="add-worktree"
-        title={__DARWIN__ ? 'Add Worktree' : 'Add worktree'}
+        title={__DARWIN__ ? t('Add Worktree') : t('Add worktree')}
         loading={this.state.creating}
         onSubmit={this.onSubmit}
         onDismissed={this.props.onDismissed}
@@ -174,14 +181,14 @@ export class AddWorktreeDialog extends React.Component<
             }
             onFullPathChanged={this.onFullPathChanged}
             onNameChanged={this.onWorktreeNameChanged}
-            nameLabel={__DARWIN__ ? 'Worktree Name' : 'Worktree name'}
-            namePlaceholder="worktree name"
-            pathPlaceholder="worktree path"
+            nameLabel={__DARWIN__ ? t('Worktree Name') : t('Worktree name')}
+            namePlaceholder={t('worktree name')}
+            pathPlaceholder={t('worktree path')}
           />
 
           <Row>
             <RefNameTextBox
-              label={__DARWIN__ ? 'Branch Name' : 'Branch name'}
+              label={__DARWIN__ ? t('Branch Name') : t('Branch name')}
               placeholder={branchPlaceholder}
               initialValue={this.state.branchName}
               onValueChange={this.onBranchNameChanged}
@@ -196,7 +203,9 @@ export class AddWorktreeDialog extends React.Component<
         <DialogFooter>
           {this.renderPathMessage()}
           <OkCancelButtonGroup
-            okButtonText={__DARWIN__ ? 'Create Worktree' : 'Create worktree'}
+            okButtonText={
+              __DARWIN__ ? t('Create Worktree') : t('Create worktree')
+            }
             okButtonDisabled={disabled}
           />
         </DialogFooter>

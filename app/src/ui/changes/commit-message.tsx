@@ -92,19 +92,20 @@ import { getRepositoryAccountIdentity } from '../../models/repository'
 /** Duration (in milliseconds) of the transition between commit modes */
 const CommitModeTransitionDuration = 300
 
-const commitModeOptions: ReadonlyArray<
+const getCommitModeOptions = (): ReadonlyArray<
   IDropdownSelectButtonOption & { readonly id: CommitMode }
-> = [
+> => [
   {
     id: 'manual',
-    label: 'Commit',
-    description: 'Write the commit summary and description yourself.',
+    label: t('Commit'),
+    description: t('Write the commit summary and description yourself.'),
   },
   {
     id: 'copilot',
-    label: 'Commit with Copilot',
-    description:
-      'Copilot groups the selected changes into one or more commits and writes a message for each.',
+    label: t('Commit with Copilot'),
+    description: t(
+      'Copilot groups the selected changes into one or more commits and writes a message for each.'
+    ),
   },
 ]
 
@@ -1701,11 +1702,17 @@ export class CommitMessage extends React.Component<
     if (commitToAmend !== null) {
       return (
         <CommitWarning icon={CommitWarningIcon.Information}>
-          Your changes will modify your <strong>most recent commit</strong>.{' '}
-          <LinkButton onClick={this.props.onStopAmending}>
-            Stop amending
-          </LinkButton>{' '}
-          to make these changes as a new commit.
+          {tNodes(
+            'Your changes will modify your <strong>most recent commit</strong>. <link>Stop amending</link> to make these changes as a new commit.',
+            {
+              strong: text => <strong>{text}</strong>,
+              link: text => (
+                <LinkButton onClick={this.props.onStopAmending}>
+                  {text}
+                </LinkButton>
+              ),
+            }
+          )}
         </CommitWarning>
       )
     } else {
@@ -1781,12 +1788,18 @@ export class CommitMessage extends React.Component<
     if (showNoWriteAccess) {
       return (
         <CommitWarning icon={CommitWarningIcon.Warning}>
-          You don't have write access to <strong>{repository.name}</strong>.
-          Want to{' '}
-          <LinkButton onClick={this.props.onShowCreateForkDialog}>
-            create a fork
-          </LinkButton>
-          ?
+          {tNodes(
+            "You don't have write access to <strong>{{repo}}</strong>. Want to <link>create a fork</link>?",
+            {
+              strong: text => <strong>{text}</strong>,
+              link: text => (
+                <LinkButton onClick={this.props.onShowCreateForkDialog}>
+                  {text}
+                </LinkButton>
+              ),
+            },
+            { repo: repository.name }
+          )}
         </CommitWarning>
       )
     } else if (showBranchProtected) {
@@ -1800,9 +1813,16 @@ export class CommitMessage extends React.Component<
 
       return (
         <CommitWarning icon={CommitWarningIcon.Warning}>
-          <strong>{branch}</strong> is a protected branch. Want to{' '}
-          <LinkButton onClick={this.onSwitchBranch}>switch branches</LinkButton>
-          ?
+          {tNodes(
+            '<strong>{{branch}}</strong> is a protected branch. Want to <link>switch branches</link>?',
+            {
+              strong: text => <strong>{text}</strong>,
+              link: text => (
+                <LinkButton onClick={this.onSwitchBranch}>{text}</LinkButton>
+              ),
+            },
+            { branch }
+          )}
         </CommitWarning>
       )
     } else if (repoRuleWarningToDisplay === 'publish') {
@@ -2102,7 +2122,7 @@ export class CommitMessage extends React.Component<
       <DropdownSelectButton
         ref={this.commitModeButtonRef}
         className="commit-button-dropdown"
-        options={commitModeOptions}
+        options={getCommitModeOptions()}
         checkedOption={isCopilotCommitMode ? 'copilot' : 'manual'}
         disabled={!buttonEnabled}
         dropdownDisabled={this.isBusy}
@@ -2110,7 +2130,7 @@ export class CommitMessage extends React.Component<
         tooltipDismissable={false}
         onlyShowTooltipWhenOverflowed={buttonEnabled}
         ariaDescribedBy={ariaDescribedBy}
-        dropdownAriaLabel="Choose how to commit"
+        dropdownAriaLabel={t('Choose how to commit')}
         onCheckedOptionChange={this.onCommitModeChanged}
         onDropdownOpened={this.onCommitModeDropdownOpened}
         onSubmit={this.onSubmit}
@@ -2167,16 +2187,16 @@ export class CommitMessage extends React.Component<
         tooltip={
           <>
             <div className="title">
-              Great commit summaries contain fewer than 50 characters
+              {t('Great commit summaries contain fewer than 50 characters')}
             </div>
             <div className="description">
-              Place extra information in the description field.
+              {t('Place extra information in the description field.')}
             </div>
           </>
         }
-        ariaLiveMessage={
+        ariaLiveMessage={t(
           'Great commit summaries contain fewer than 50 characters. Place extra information in the description field.'
-        }
+        )}
         direction={TooltipDirection.NORTH}
         className="length-hint"
         tooltipClassName="length-hint-tooltip"

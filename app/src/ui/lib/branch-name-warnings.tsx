@@ -5,6 +5,7 @@ import { Row } from './row'
 import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
 import { Ref } from './ref'
+import { tNodes } from '../../lib/i18n'
 
 export function renderBranchHasRemoteWarning(branch: Branch) {
   if (branch.upstream != null) {
@@ -12,8 +13,11 @@ export function renderBranchHasRemoteWarning(branch: Branch) {
       <Row className="warning-helper-text">
         <Octicon symbol={octicons.alert} />
         <p>
-          This branch is tracking <Ref>{branch.upstream}</Ref> and renaming this
-          branch will not change the branch name on the remote.
+          {tNodes(
+            'This branch is tracking <ref>{{upstream}}</ref> and renaming this branch will not change the branch name on the remote.',
+            { ref: text => <Ref>{text}</Ref> },
+            { upstream: branch.upstream }
+          )}
         </p>
       </Row>
     )
@@ -39,7 +43,11 @@ export function renderBranchNameExistsOnRemoteWarning(
     <Row className="warning-helper-text">
       <Octicon symbol={octicons.alert} />
       <p>
-        A branch named <Ref>{sanitizedName}</Ref> already exists on the remote.
+        {tNodes(
+          'A branch named <ref>{{branch}}</ref> already exists on the remote.',
+          { ref: text => <Ref>{text}</Ref> },
+          { branch: sanitizedName }
+        )}
       </p>
     </Row>
   )

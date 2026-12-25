@@ -13,6 +13,7 @@ import { CloneableRepositoryFilterList } from '../clone-repository/cloneable-rep
 import { IAPIRepository } from '../../lib/api'
 import { ClickSource } from '../lib/list'
 import { AccountPicker } from '../account-picker'
+import { t, tNodes } from '../../lib/i18n'
 
 interface INoRepositoriesProps {
   /** A function to call when the user chooses to create a repository. */
@@ -94,10 +95,12 @@ export class NoRepositoriesView extends React.Component<
   public render() {
     return (
       <UiView id="no-repositories">
-        <section aria-label="Let's get started!">
+        <section aria-label={t("Let's get started!")}>
           <header>
-            <h1>Let's get started!</h1>
-            <p>Add a repository to GitHub Desktop to start collaborating</p>
+            <h1>{t("Let's get started!")}</h1>
+            <p>
+              {t('Add a repository to GitHub Desktop to start collaborating')}
+            </p>
           </header>
 
           <div className="content">
@@ -247,10 +250,11 @@ export class NoRepositoriesView extends React.Component<
         className="clone-selected-repository"
         onClick={this.onCloneSelectedRepository}
       >
-        Clone{' '}
-        <strong>
-          {selectedItem.owner.login}/{selectedItem.name}
-        </strong>
+        {tNodes(
+          'Clone <strong>{{repo}}</strong>',
+          { strong: text => <strong>{text}</strong> },
+          { repo: `${selectedItem.owner.login}/${selectedItem.name}` }
+        )}
       </Button>
     )
   }
@@ -304,8 +308,8 @@ export class NoRepositoriesView extends React.Component<
       return this.renderButtonGroupButton(
         octicons.mortarBoard,
         __DARWIN__
-          ? 'Return to In Progress Tutorial'
-          : 'Return to in progress tutorial',
+          ? t('Return to In Progress Tutorial')
+          : t('Return to in progress tutorial'),
         this.props.onResumeTutorialRepository,
         'submit'
       )
@@ -313,8 +317,8 @@ export class NoRepositoriesView extends React.Component<
       return this.renderButtonGroupButton(
         octicons.mortarBoard,
         __DARWIN__
-          ? 'Create a Tutorial Repository…'
-          : 'Create a tutorial repository…',
+          ? t('Create a Tutorial Repository…')
+          : t('Create a tutorial repository…'),
         this.props.onCreateTutorialRepository,
         'submit'
       )
@@ -325,8 +329,8 @@ export class NoRepositoriesView extends React.Component<
     return this.renderButtonGroupButton(
       octicons.repoClone,
       __DARWIN__
-        ? 'Clone a Repository from the Internet…'
-        : 'Clone a repository from the Internet…',
+        ? t('Clone a Repository from the Internet…')
+        : t('Clone a repository from the Internet…'),
       this.onShowClone,
       undefined,
       !this.isUserSignedIn()
@@ -337,8 +341,8 @@ export class NoRepositoriesView extends React.Component<
     return this.renderButtonGroupButton(
       octicons.plus,
       __DARWIN__
-        ? 'Create a New Repository on your Local Drive…'
-        : 'Create a New Repository on your local drive…',
+        ? t('Create a New Repository on your Local Drive…')
+        : t('Create a New Repository on your local drive…'),
       this.props.onCreate
     )
   }
@@ -347,8 +351,8 @@ export class NoRepositoriesView extends React.Component<
     return this.renderButtonGroupButton(
       octicons.fileDirectory,
       __DARWIN__
-        ? 'Add an Existing Repository from your Local Drive…'
-        : 'Add an Existing Repository from your local drive…',
+        ? t('Add an Existing Repository from your Local Drive…')
+        : t('Add an Existing Repository from your local drive…'),
       this.props.onAdd
     )
   }
@@ -366,8 +370,10 @@ export class NoRepositoriesView extends React.Component<
         <div className="drag-drop-info">
           <Octicon symbol={octicons.lightBulb} />
           <div>
-            <strong>ProTip!</strong> You can drag &amp; drop an existing
-            repository folder here to add it to Desktop
+            {tNodes(
+              '<strong>ProTip!</strong> You can drag & drop an existing repository folder here to add it to Desktop',
+              { strong: text => <strong>{text}</strong> }
+            )}
           </div>
         </div>
       </div>

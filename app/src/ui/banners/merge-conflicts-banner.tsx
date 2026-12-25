@@ -5,6 +5,7 @@ import { Banner } from './banner'
 import { Dispatcher } from '../dispatcher'
 import { Popup } from '../../models/popup'
 import { LinkButton } from '../lib/link-button'
+import { t, tNodes } from '../../lib/i18n'
 
 interface IMergeConflictsBannerProps {
   readonly dispatcher: Dispatcher
@@ -34,10 +35,15 @@ export class MergeConflictsBanner extends React.Component<
         <Octicon className="alert-icon" symbol={octicons.alert} />
         <div className="banner-message">
           <span>
-            Resolve conflicts and commit to merge into{' '}
-            <strong>{this.props.ourBranch}</strong>.
+            {tNodes(
+              'Resolve conflicts and commit to merge into <strong>{{branch}}</strong>.',
+              { strong: text => <strong>{text}</strong> },
+              { branch: this.props.ourBranch }
+            )}
           </span>
-          <LinkButton onClick={this.openDialog}>View conflicts</LinkButton>
+          <LinkButton onClick={this.openDialog}>
+            {t('View conflicts')}
+          </LinkButton>
         </div>
       </Banner>
     )

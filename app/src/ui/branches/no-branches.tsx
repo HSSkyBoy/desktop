@@ -2,6 +2,7 @@ import * as React from 'react'
 import { encodePathAsUrl } from '../../lib/path'
 import { Button } from '../lib/button'
 import { KeyboardShortcut } from '../keyboard-shortcut/keyboard-shortcut'
+import { t, tNodes } from '../../lib/i18n'
 
 const BlankSlateImage = encodePathAsUrl(
   __dirname,
@@ -24,10 +25,10 @@ export class NoBranches extends React.Component<INoBranchesProps> {
         <div className="no-branches">
           <img src={BlankSlateImage} className="blankslate-image" alt="" />
 
-          <div className="title">Sorry, I can't find that branch</div>
+          <div className="title">{t("Sorry, I can't find that branch")}</div>
 
           <div className="subtitle">
-            Do you want to create a new branch instead?
+            {t('Do you want to create a new branch instead?')}
           </div>
 
           <Button
@@ -35,16 +36,21 @@ export class NoBranches extends React.Component<INoBranchesProps> {
             onClick={this.props.onCreateNewBranch}
             type="submit"
           >
-            {__DARWIN__ ? 'Create New Branch' : 'Create new branch'}
+            {__DARWIN__ ? t('Create New Branch') : t('Create new branch')}
           </Button>
 
           <div className="protip">
-            ProTip! Press{' '}
-            <KeyboardShortcut
-              darwinKeys={['⌘', '⇧', 'N']}
-              keys={['Ctrl', 'Shift', 'N']}
-            />{' '}
-            to quickly create a new branch from anywhere within the app
+            {tNodes(
+              'ProTip! Press <shortcut></shortcut> to quickly create a new branch from anywhere within the app',
+              {
+                shortcut: () => (
+                  <KeyboardShortcut
+                    darwinKeys={['⌘', '⇧', 'N']}
+                    keys={['Ctrl', 'Shift', 'N']}
+                  />
+                ),
+              }
+            )}
           </div>
         </div>
       )
@@ -52,7 +58,7 @@ export class NoBranches extends React.Component<INoBranchesProps> {
 
     return (
       <div className="no-branches">
-        {this.props.noBranchesMessage ?? "Sorry, I can't find that branch"}
+        {this.props.noBranchesMessage ?? t("Sorry, I can't find that branch")}
       </div>
     )
   }

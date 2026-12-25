@@ -9,6 +9,7 @@ import { TooltipDirection } from '../lib/tooltip'
 import { TooltippedContent } from '../lib/tooltipped-content'
 import { AriaLiveContainer } from '../accessibility/aria-live-container'
 import { IMatches } from '../../lib/fuzzy-find'
+import { t } from '../../lib/i18n'
 
 interface IChangedFileProps {
   readonly file: WorkingDirectoryFileChange
@@ -110,7 +111,7 @@ export class ChangedFile extends React.Component<IChangedFileProps, {}> {
         <TooltippedContent
           ancestorFocused={focused}
           openOnFocus={true}
-          tooltip={fileStatus}
+          tooltip={t(fileStatus)}
           direction={TooltipDirection.EAST}
         >
           <Octicon

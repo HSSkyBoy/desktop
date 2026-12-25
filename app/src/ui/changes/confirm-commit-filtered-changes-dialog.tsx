@@ -4,6 +4,7 @@ import { Row } from '../lib/row'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
 import { Checkbox, CheckboxValue } from '../lib/checkbox'
 import { LinkButton } from '../lib/link-button'
+import { t, tNodes } from '../../lib/i18n'
 
 interface IConfirmCommitFilteredChangesProps {
   readonly onCommitAnyway: () => void
@@ -34,7 +35,9 @@ export class ConfirmCommitFilteredChanges extends React.Component<
         id="hidden-changes"
         type="warning"
         title={
-          __DARWIN__ ? 'Commit Filtered Changes?' : 'Commit filtered changes?'
+          __DARWIN__
+            ? t('Commit Filtered Changes?')
+            : t('Commit filtered changes?')
         }
         onSubmit={this.onSubmit}
         onDismissed={this.props.onDismissed}
@@ -43,16 +46,20 @@ export class ConfirmCommitFilteredChanges extends React.Component<
       >
         <DialogContent>
           <p id="confirm-commit-filtered-changes-message">
-            You have a filter applied. There are{' '}
-            <LinkButton onClick={this.showFilesToBeCommitted}>
-              hidden changes
-            </LinkButton>{' '}
-            that will be committed. Are you sure you want to commit these
-            changes?
+            {tNodes(
+              'You have a filter applied. There are <link>hidden changes</link> that will be committed. Are you sure you want to commit these changes?',
+              {
+                link: text => (
+                  <LinkButton onClick={this.showFilesToBeCommitted}>
+                    {text}
+                  </LinkButton>
+                ),
+              }
+            )}
           </p>
           <Row>
             <Checkbox
-              label="Do not show this message again"
+              label={t('Do not show this message again')}
               value={
                 this.state.askForConfirmationOnCommitFilteredChanges
                   ? CheckboxValue.Off
@@ -65,8 +72,8 @@ export class ConfirmCommitFilteredChanges extends React.Component<
         <DialogFooter>
           <OkCancelButtonGroup
             destructive={true}
-            okButtonText={__DARWIN__ ? 'Commit Anyway' : 'Commit anyway'}
-            cancelButtonText={'Cancel'}
+            okButtonText={__DARWIN__ ? t('Commit Anyway') : t('Commit anyway')}
+            cancelButtonText={t('Cancel')}
             onCancelButtonClick={this.props.onDismissed}
           />
         </DialogFooter>

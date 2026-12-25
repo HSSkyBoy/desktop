@@ -10,6 +10,7 @@ import { IAPIRepository } from '../../lib/api'
 import { CloneableRepositoryFilterList } from './cloneable-repository-filter-list'
 import { ClickSource } from '../lib/list'
 import { AccountPicker } from '../account-picker'
+import { t } from '../../lib/i18n'
 
 interface ICloneGithubRepositoryProps {
   /** The account to clone from. */
@@ -122,11 +123,11 @@ export class CloneGithubRepository extends React.PureComponent<ICloneGithubRepos
         <Row className="local-path-field">
           <TextBox
             value={this.props.path}
-            label={__DARWIN__ ? 'Local Path' : 'Local path'}
-            placeholder="repository path"
+            label={__DARWIN__ ? t('Local Path') : t('Local path')}
+            placeholder={t('repository path')}
             onValueChanged={this.props.onPathChanged}
           />
-          <Button onClick={this.props.onChooseDirectory}>Choose…</Button>
+          <Button onClick={this.props.onChooseDirectory}>{t('Choose…')}</Button>
         </Row>
       </DialogContent>
     )

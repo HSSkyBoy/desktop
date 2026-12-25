@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { SuccessBanner } from './success-banner'
+import { tNodes } from '../../lib/i18n'
 
 export function SuccessfulRebase({
   baseBranch,
@@ -13,15 +14,22 @@ export function SuccessfulRebase({
   const message =
     baseBranch !== undefined ? (
       <span>
-        {'Successfully rebased '}
-        <strong>{targetBranch}</strong>
-        {' onto '}
-        <strong>{baseBranch}</strong>
+        {tNodes(
+          'Successfully rebased <target>{{targetBranch}}</target> onto <base>{{baseBranch}}</base>',
+          {
+            target: text => <strong>{text}</strong>,
+            base: text => <strong>{text}</strong>,
+          },
+          { targetBranch, baseBranch }
+        )}
       </span>
     ) : (
       <span>
-        {'Successfully rebased '}
-        <strong>{targetBranch}</strong>
+        {tNodes(
+          'Successfully rebased <target>{{targetBranch}}</target>',
+          { target: text => <strong>{text}</strong> },
+          { targetBranch }
+        )}
       </span>
     )
 

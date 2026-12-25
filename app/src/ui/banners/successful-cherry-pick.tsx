@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { SuccessBanner } from './success-banner'
+import { tNodes } from '../../lib/i18n'
 
 interface ISuccessfulCherryPickBannerProps {
   readonly targetBranchName: string
@@ -16,13 +17,16 @@ export class SuccessfulCherryPick extends React.Component<
     const { countCherryPicked, onDismissed, onUndo, targetBranchName } =
       this.props
 
-    const pluralized = countCherryPicked === 1 ? 'commit' : 'commits'
-
     return (
       <SuccessBanner timeout={15000} onDismissed={onDismissed} onUndo={onUndo}>
         <span>
-          Successfully copied {countCherryPicked} {pluralized} to{' '}
-          <strong>{targetBranchName}</strong>.
+          {tNodes(
+            countCherryPicked === 1
+              ? 'Successfully copied {{count}} commit to <strong>{{branch}}</strong>.'
+              : 'Successfully copied {{count}} commits to <strong>{{branch}}</strong>.',
+            { strong: text => <strong>{text}</strong> },
+            { count: countCherryPicked, branch: targetBranchName }
+          )}
         </span>
       </SuccessBanner>
     )

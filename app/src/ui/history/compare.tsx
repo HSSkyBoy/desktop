@@ -503,10 +503,16 @@ export class CompareSidebar extends React.Component<
     return (
       <div className="compare-content">
         <TabBar selectedIndex={selectedTab} onTabClicked={this.onTabClicked}>
-          <span>{`Behind (${formatNumber(
-            formState.aheadBehind.behind
-          )})`}</span>
-          <span>{`Ahead (${formatNumber(formState.aheadBehind.ahead)})`}</span>
+          <span>
+            {t('Behind ({{count}})', {
+              count: formatNumber(formState.aheadBehind.behind),
+            })}
+          </span>
+          <span>
+            {t('Ahead ({{count}})', {
+              count: formatNumber(formState.aheadBehind.ahead),
+            })}
+          </span>
         </TabBar>
         {this.renderActiveTab(formState)}
       </div>
@@ -792,8 +798,12 @@ export class CompareSidebar extends React.Component<
         description: squashedDescription,
         timestamp: Date.now(),
       },
-      dialogTitle: `Squash ${allCommitsInSquash.length} Commits`,
-      dialogButtonText: `Squash ${allCommitsInSquash.length} Commits`,
+      dialogTitle: t('Squash {{count}} Commits', {
+        count: allCommitsInSquash.length,
+      }),
+      dialogButtonText: t('Squash {{count}} Commits', {
+        count: allCommitsInSquash.length,
+      }),
       prepopulateCommitSummary: true,
       onSubmitCommitMessage: async (context: ICommitContext) => {
         this.props.dispatcher.closePopup(PopupType.CommitMessage)

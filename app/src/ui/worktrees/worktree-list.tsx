@@ -14,6 +14,7 @@ import { Button } from '../lib/button'
 import { IMatches } from '../../lib/fuzzy-find'
 import { ClickSource } from '../lib/list'
 import memoizeOne from 'memoize-one'
+import { t } from '../../lib/i18n'
 
 const RowHeight = 30
 
@@ -96,8 +97,10 @@ export class WorktreeList extends React.Component<IWorktreeListProps> {
     renderWorktreeListItemTooltip(item.worktree)
 
   private getGroupLabel(identifier: WorktreeGroupIdentifier) {
-    const worktree = __DARWIN__ ? 'Worktree' : 'worktree'
-    return identifier === 'main' ? `Main ${worktree}` : `Linked ${worktree}s`
+    if (identifier === 'main') {
+      return __DARWIN__ ? t('Main Worktree') : t('Main worktree')
+    }
+    return __DARWIN__ ? t('Linked Worktrees') : t('Linked worktrees')
   }
 
   private getGroupAriaLabel = (group: number) => {
@@ -125,13 +128,13 @@ export class WorktreeList extends React.Component<IWorktreeListProps> {
         className="new-worktree-button"
         onClick={this.props.onCreateNewWorktree}
       >
-        {__DARWIN__ ? 'New Worktree' : 'New worktree'}
+        {__DARWIN__ ? t('New Worktree') : t('New worktree')}
       </Button>
     )
   }
 
   private onRenderNoItems = () => {
-    return <div className="no-items-found">No worktrees found</div>
+    return <div className="no-items-found">{t('No worktrees found')}</div>
   }
 
   private onItemClick = (item: IWorktreeListItem, source: ClickSource) => {

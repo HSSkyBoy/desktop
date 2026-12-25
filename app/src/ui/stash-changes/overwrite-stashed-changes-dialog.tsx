@@ -6,6 +6,7 @@ import { Dispatcher } from '../dispatcher'
 import { Row } from '../lib/row'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
 import { UncommittedChangesStrategy } from '../../models/uncommitted-changes-strategy'
+import { t } from '../../lib/i18n'
 
 interface IOverwriteStashProps {
   readonly dispatcher: Dispatcher
@@ -31,7 +32,7 @@ export class OverwriteStash extends React.Component<
   }
 
   public render() {
-    const title = __DARWIN__ ? 'Overwrite Stash?' : 'Overwrite stash?'
+    const title = __DARWIN__ ? t('Overwrite Stash?') : t('Overwrite stash?')
 
     return (
       <Dialog
@@ -47,12 +48,16 @@ export class OverwriteStash extends React.Component<
       >
         <DialogContent>
           <Row id="overwrite-stash-warning-message">
-            Are you sure you want to proceed? This will overwrite your existing
-            stash with your current changes.
+            {t(
+              'Are you sure you want to proceed? This will overwrite your existing stash with your current changes.'
+            )}
           </Row>
         </DialogContent>
         <DialogFooter>
-          <OkCancelButtonGroup destructive={true} okButtonText="Overwrite" />
+          <OkCancelButtonGroup
+            destructive={true}
+            okButtonText={t('Overwrite')}
+          />
         </DialogFooter>
       </Dialog>
     )

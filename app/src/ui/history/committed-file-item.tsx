@@ -6,6 +6,7 @@ import { PathLabel } from '../lib/path-label'
 import { Octicon, iconForStatus } from '../octicons'
 import { TooltippedContent } from '../lib/tooltipped-content'
 import { TooltipDirection } from '../lib/tooltip'
+import { t } from '../../lib/i18n'
 
 interface ICommittedFileItemProps {
   readonly availableWidth: number
@@ -39,7 +40,7 @@ export class CommittedFileItem extends React.Component<ICommittedFileItemProps> 
         <TooltippedContent
           ancestorFocused={focused}
           openOnFocus={true}
-          tooltip={fileStatus}
+          tooltip={t(fileStatus)}
           direction={TooltipDirection.NORTH}
         >
           <Octicon

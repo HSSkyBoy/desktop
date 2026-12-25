@@ -3,6 +3,7 @@ import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
 import { Banner } from './banner'
 import { LinkButton } from '../lib/link-button'
+import { t, tNodes } from '../../lib/i18n'
 
 interface ICherryPickConflictsBannerProps {
   /** branch the user is rebasing into */
@@ -38,10 +39,15 @@ export class CherryPickConflictsBanner extends React.Component<
         <Octicon className="alert-icon" symbol={octicons.alert} />
         <div className="banner-message">
           <span>
-            Resolve conflicts to continue cherry-picking onto{' '}
-            <strong>{this.props.targetBranchName}</strong>.
+            {tNodes(
+              'Resolve conflicts to continue cherry-picking onto <strong>{{branch}}</strong>.',
+              { strong: text => <strong>{text}</strong> },
+              { branch: this.props.targetBranchName }
+            )}
           </span>
-          <LinkButton onClick={this.openDialog}>View conflicts</LinkButton>
+          <LinkButton onClick={this.openDialog}>
+            {t('View conflicts')}
+          </LinkButton>
         </div>
       </Banner>
     )

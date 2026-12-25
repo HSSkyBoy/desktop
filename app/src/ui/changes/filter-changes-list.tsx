@@ -1563,11 +1563,12 @@ export class FilterChangesList extends React.Component<
     return (
       <div className="hidden-changes-warning" id="hidden-changes-warning">
         <Octicon symbol={octicons.alert} />
-        <span className="sr-only">Warning:</span>
-        <span>Hidden changes will be committed. </span>
+        <span className="sr-only">{t('Warning:')}</span>
+        <span>{t('Hidden changes will be committed.')} </span>
         <LinkButton onClick={this.showFilesToBeCommitted}>
-          Adjust the filters to see all {formatNumber(filesSelected.length)}{' '}
-          changes
+          {t('Adjust the filters to see all {{count}} changes', {
+            count: formatNumber(filesSelected.length),
+          })}
         </LinkButton>
       </div>
     )

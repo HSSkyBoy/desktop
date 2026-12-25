@@ -17,6 +17,7 @@ import {
   isIdMultiCommitOperation,
 } from '../../models/multi-commit-operation'
 import { RebasePreview } from '../../models/rebase'
+import { t, tNodes } from '../../lib/i18n'
 
 interface IMergeCallToActionWithConflictsProps {
   readonly repository: Repository
@@ -191,7 +192,7 @@ export class MergeCallToActionWithConflicts extends React.Component<
         <DropdownSelectButton
           checkedOption={this.state.selectedOperation}
           options={getMergeOptions()}
-          dropdownAriaLabel="Merge options"
+          dropdownAriaLabel={t('Merge options')}
           disabled={disabled}
           onCheckedOptionChange={this.onOperationChange}
           onSubmit={this.onOperationInvoked}
@@ -247,12 +248,13 @@ export class MergeCallToActionWithConflicts extends React.Component<
   }
 
   private renderLoadingMessage() {
-    return (
-      <div className="merge-message merge-message-loading">
-        Checking for ability to {this.state.selectedOperation.toLowerCase()}{' '}
-        automatically…
-      </div>
-    )
+    const key =
+      this.state.selectedOperation === MultiCommitOperationKind.Rebase
+        ? 'Checking for ability to rebase automatically…'
+        : this.state.selectedOperation === MultiCommitOperationKind.Squash
+        ? 'Checking for ability to squash automatically…'
+        : 'Checking for ability to merge automatically…'
+    return <div className="merge-message merge-message-loading">{t(key)}</div>
   }
 
   private renderCleanMessage(currentBranch: Branch, branch: Branch) {
@@ -260,28 +262,45 @@ export class MergeCallToActionWithConflicts extends React.Component<
       return null
     }
 
-    const pluralized = this.commitCount === 1 ? 'commit' : 'commits'
-
     if (this.state.selectedOperation === MultiCommitOperationKind.Rebase) {
       return (
         <div className="merge-message">
-          This will update <strong>{currentBranch.name}</strong>
-          {` by applying its `}
-          <strong>{`${this.commitCount} ${pluralized}`}</strong>
-          {` on top of `}
-          <strong>{branch.name}</strong>
+          {tNodes(
+            this.commitCount === 1
+              ? 'This will update <current>{{currentBranch}}</current> by applying its <strong>{{count}} commit</strong> on top of <target>{{targetBranch}}</target>'
+              : 'This will update <current>{{currentBranch}}</current> by applying its <strong>{{count}} commits</strong> on top of <target>{{targetBranch}}</target>',
+            {
+              current: text => <strong>{text}</strong>,
+              strong: text => <strong>{text}</strong>,
+              target: text => <strong>{text}</strong>,
+            },
+            {
+              currentBranch: currentBranch.name,
+              count: this.commitCount,
+              targetBranch: branch.name,
+            }
+          )}
         </div>
       )
     }
 
     return (
       <div className="merge-message">
-        This will merge
-        <strong>{` ${this.commitCount} ${pluralized}`}</strong>
-        {` from `}
-        <strong>{branch.name}</strong>
-        {` into `}
-        <strong>{currentBranch.name}</strong>
+        {tNodes(
+          this.commitCount === 1
+            ? 'This will merge <strong>{{count}} commit</strong> from <target>{{targetBranch}}</target> into <current>{{currentBranch}}</current>'
+            : 'This will merge <strong>{{count}} commits</strong> from <target>{{targetBranch}}</target> into <current>{{currentBranch}}</current>',
+          {
+            strong: text => <strong>{text}</strong>,
+            target: text => <strong>{text}</strong>,
+            current: text => <strong>{text}</strong>,
+          },
+          {
+            count: this.commitCount,
+            targetBranch: branch.name,
+            currentBranch: currentBranch.name,
+          }
+        )}
       </div>
     )
   }
@@ -290,14 +309,14 @@ export class MergeCallToActionWithConflicts extends React.Component<
     if (this.state.selectedOperation === MultiCommitOperationKind.Rebase) {
       return (
         <div className="merge-message">
-          Unable to start rebase. Check you have chosen a valid branch.
+          {t('Unable to start rebase. Check you have chosen a valid branch.')}
         </div>
       )
     }
 
     return (
       <div className="merge-message">
-        Unable to merge unrelated histories in this repository
+        {t('Unable to merge unrelated histories in this repository')}
       </div>
     )
   }
@@ -307,15 +326,23 @@ export class MergeCallToActionWithConflicts extends React.Component<
     branch: Branch,
     count: number
   ) {
-    const pluralized = count === 1 ? 'file' : 'files'
     return (
       <div className="merge-message">
-        There will be
-        <strong>{` ${count} conflicted ${pluralized}`}</strong>
-        {` when merging `}
-        <strong>{branch.name}</strong>
-        {` into `}
-        <strong>{currentBranch.name}</strong>
+        {tNodes(
+          count === 1
+            ? 'There will be <strong>{{count}} conflicted file</strong> when merging <target>{{targetBranch}}</target> into <current>{{currentBranch}}</current>'
+            : 'There will be <strong>{{count}} conflicted files</strong> when merging <target>{{targetBranch}}</target> into <current>{{currentBranch}}</current>',
+          {
+            strong: text => <strong>{text}</strong>,
+            target: text => <strong>{text}</strong>,
+            current: text => <strong>{text}</strong>,
+          },
+          {
+            count,
+            targetBranch: branch.name,
+            currentBranch: currentBranch.name,
+          }
+        )}
       </div>
     )
   }

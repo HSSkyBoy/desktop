@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { SuccessBanner } from './success-banner'
+import { t } from '../../lib/i18n'
 
 interface ISuccessfulSquashedBannerProps {
   readonly count: number
@@ -14,12 +15,15 @@ export class SuccessfulSquash extends React.Component<
   public render() {
     const { count, onDismissed, onUndo } = this.props
 
-    const pluralized = count === 1 ? 'commit' : 'commits'
-
     return (
       <SuccessBanner timeout={15000} onDismissed={onDismissed} onUndo={onUndo}>
         <span>
-          Successfully squashed {count} {pluralized}.
+          {t(
+            count === 1
+              ? 'Successfully squashed {{count}} commit.'
+              : 'Successfully squashed {{count}} commits.',
+            { count }
+          )}
         </span>
       </SuccessBanner>
     )

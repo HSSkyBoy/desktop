@@ -1,6 +1,7 @@
 import { IFileListFilterState } from '../../lib/app-state'
 import { IChangesListItem } from './filter-changes-list'
 import memoizeOne from 'memoize-one'
+import { t } from '../../lib/i18n'
 
 /**
  * Apply filter options to determine if a file should be shown
@@ -88,23 +89,23 @@ export function getNoResultsMessage(
   }
 
   if (filters.isIncludedInCommit) {
-    activeFilters.push('Included in commit')
+    activeFilters.push(t('Included in commit'))
   }
 
   if (filters.isExcludedFromCommit) {
-    activeFilters.push('Excluded from commit')
+    activeFilters.push(t('Excluded from commit'))
   }
 
   if (filters.isNewFile) {
-    activeFilters.push('New files')
+    activeFilters.push(t('New files'))
   }
 
   if (filters.isModifiedFile) {
-    activeFilters.push('Modified files')
+    activeFilters.push(t('Modified files'))
   }
 
   if (filters.isDeletedFile) {
-    activeFilters.push('Deleted files')
+    activeFilters.push(t('Deleted files'))
   }
 
   if (activeFilters.length === 0) {
@@ -116,13 +117,16 @@ export function getNoResultsMessage(
   if (activeFilters.length === 1) {
     filterList = activeFilters[0]
   } else if (activeFilters.length === 2) {
-    filterList = `${activeFilters[0]} and ${activeFilters[1]}`
+    filterList = `${activeFilters[0]}${t(' and ')}${activeFilters[1]}`
   } else {
     const lastFilter = activeFilters[activeFilters.length - 1]
     const otherFilters = activeFilters.slice(0, -1)
-    filterList = `${otherFilters.join(', ')}, and ${lastFilter}`
+    filterList = `${otherFilters.join(t(', '))}${t(', and ')}${lastFilter}`
   }
-  return `Sorry, I can't find any changed files matching the following filters: ${filterList}`
+  return t(
+    "Sorry, I can't find any changed files matching the following filters: {{filters}}",
+    { filters: filterList }
+  )
 }
 
 /**
