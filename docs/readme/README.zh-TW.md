@@ -1,3 +1,13 @@
+<h1 align="center">GitHub Desktop 多語言社群版</h1>
+
+<p align="center">
+  <img
+    width="260"
+    src="../../app/static/logos/win32-installer-splash.gif"
+    alt="GitHub Desktop 自訂 Windows 動態安裝啟動畫面"
+  />
+</p>
+
 <p align="center">
   <a href="../../README.md">English</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
@@ -7,23 +17,18 @@
   <a href="README.ru.md">Русский</a>
 </p>
 
-> [!TIP]
-> 這是 [GitHub Desktop](https://github.com/desktop/desktop) 的社群多語言與持續維護版本，內建 **English、简体中文、繁體中文、日本語、한국어、Русский** 六種語言（預設跟隨系統），早期中文化與部分特性繼承自 [zetaloop/desktop](https://github.com/zetaloop/desktop) 及 [PR #19](https://github.com/zetaloop/desktop/pull/19)。
-
-# GitHub Desktop 多語言社群版
-
 基於 [Electron](https://www.electronjs.org/) 建構的開源 Git 桌面用戶端多語言社群版。它將常用的 Git 工作流程（倉庫複製、檔案改動與逐行暫存、視覺化差異對比、分支與工作樹管理、提交歷史檢索、Pull Request 協作、多帳號與託管提交身份、GitHub Copilot 輔助提交等）整合在直覺的桌面介面中，並在此基礎上持續跟進官方新版，提供原生 6 語系介面切換與實用增強特性。
 
 <img
-  width="1072"
-  src="../assets/screenshot-changes.png"
-  alt="GitHub Desktop 檔案改動與差異對比介面截圖"
+  width="760"
+  src="../assets/screenshot-history.jpg"
+  alt="GitHub Desktop 歷史提交、搜尋與差異對比介面截圖"
 />
 
 <img
-  width="1072"
-  src="../assets/screenshot-history.jpg"
-  alt="GitHub Desktop 歷史提交與提交搜尋介面截圖"
+  width="760"
+  src="../assets/screenshot-language.jpg"
+  alt="GitHub Desktop 外觀設定與多語言切換介面截圖"
 />
 
 ## 安裝
@@ -36,7 +41,7 @@
 | Windows (ARM64) | GitHubDesktopSetup-arm64.exe | ARM64 架構 Windows 裝置                |
 | macOS (M)       | GitHub Desktop-arm64.zip     | Apple Silicon (M 系列晶片)             |
 | macOS (Intel)   | GitHub Desktop-x64.zip       | Intel 晶片 Mac                         |
-| Linux           | 暫未建置                     |                                        |
+| Linux           | 不支援                       | 暫無支援計畫，建議參考下方社群版本     |
 
 \* Windows 發行版同時提供 `.msi` 安裝包（如 `GitHubDesktopSetup-x64.msi`），它本質上是面向企業／管理員透過 GPO、Intune 等工具批次靜默部署（`msiexec`）的封裝；個人日常使用直接下載 `.exe` 即可，無需管理員權限且支援後續原地自動更新。
 
@@ -70,12 +75,16 @@
 更新伺服器託管於本倉庫的 `gh-pages` 分支：[https://hsskyboy.github.io/desktop](https://hsskyboy.github.io/desktop) (GitHub Pages)。
 
 Windows：支援自動更新。<br>
-macOS：發布 macOS 產物後支援自動更新。<br>
-Linux：暫不支援。
+macOS：發布 macOS 產物後支援自動更新。
 
 ## 問題回饋
 
 如果您發現翻譯文句造成誤解、措辭不夠自然，或遇到功能異常，請開啟 [Issue](https://github.com/HSSkyBoy/desktop/issues) 回報。
+
+## 致謝
+
+- 感謝 [zetaloop/desktop](https://github.com/zetaloop/desktop) 在社群中文在地化與功能增強方面的先行探索與貢獻。
+- 感謝官方上游專案 [desktop/desktop](https://github.com/desktop/desktop)。
 
 ## 授權條款
 

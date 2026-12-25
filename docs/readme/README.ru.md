@@ -1,3 +1,13 @@
+<h1 align="center">GitHub Desktop (Мультиязычное издание сообщества)</h1>
+
+<p align="center">
+  <img
+    width="260"
+    src="../../app/static/logos/win32-installer-splash.gif"
+    alt="Анимированный экран установки GitHub Desktop для Windows"
+  />
+</p>
+
 <p align="center">
   <a href="../../README.md">English</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
@@ -7,23 +17,18 @@
   <strong>Русский</strong>
 </p>
 
-> [!TIP]
-> Это поддерживаемый сообществом мультиязычный форк [GitHub Desktop](https://github.com/desktop/desktop) с поддержкой **English, 简体中文, 繁體中文, 日本語, 한국어 и Русский** (по умолчанию — язык системы). Базовые наработки по локализации и часть функций унаследованы от [zetaloop/desktop](https://github.com/zetaloop/desktop) и [PR #19](https://github.com/zetaloop/desktop/pull/19).
-
-# GitHub Desktop (Мультиязычное издание сообщества)
-
 Открытый настольный Git-клиент на базе [Electron](https://www.electronjs.org/) с встроенной поддержкой 6 языков. Он объединяет повседневные сценарии Git — клонирование репозиториев, построчное индексирование, визуальный diff, работу с ветками и рабочими деревьями (worktrees), поиск по истории коммитов, Pull Request, несколько учётных записей с раздельными профилями автора и коммиты с помощью GitHub Copilot — в удобном интерфейсе, регулярно синхронизируясь с официальными релизами.
 
 <img
-  width="1072"
-  src="../assets/screenshot-changes.png"
-  alt="Скриншот вкладки изменений и diff в GitHub Desktop"
+  width="760"
+  src="../assets/screenshot-history.jpg"
+  alt="Скриншот истории коммитов, поиска и diff в GitHub Desktop"
 />
 
 <img
-  width="1072"
-  src="../assets/screenshot-history.jpg"
-  alt="Скриншот истории коммитов и поиска в GitHub Desktop"
+  width="760"
+  src="../assets/screenshot-language.jpg"
+  alt="Скриншот настроек внешнего вида и переключения языка в GitHub Desktop"
 />
 
 ## Установка
@@ -36,7 +41,7 @@
 | Windows (ARM64) | GitHubDesktopSetup-arm64.exe | Для устройств Windows ARM64                             |
 | macOS (Apple)   | GitHub Desktop-arm64.zip     | Apple Silicon (M-серия)                                 |
 | macOS (Intel)   | GitHub Desktop-x64.zip       | Mac на Intel                                            |
-| Linux           | Не собирается                |                                                         |
+| Linux           | Не поддерживается            | Рекомендуемые сборки сообщества указаны ниже            |
 
 \* В релизах для Windows также доступны `.msi` пакеты (например, `GitHubDesktopSetup-x64.msi`) — они предназначены для массового корпоративного развёртывания через GPO, Intune или `msiexec`. Для личного использования лучше установить `.exe`: не требуются права администратора и работает автообновление Squirrel.
 
@@ -70,12 +75,16 @@
 Сервер обновлений размещён в ветке `gh-pages` этого репозитория: [https://hsskyboy.github.io/desktop](https://hsskyboy.github.io/desktop) (GitHub Pages).
 
 Windows: автообновление поддерживается.<br>
-macOS: поддерживается при публикации сборок для macOS.<br>
-Linux: пока не поддерживается.
+macOS: поддерживается при публикации сборок для macOS.
 
 ## Обратная связь
 
 Если вы заметили неточность перевода или ошибку в работе приложения, пожалуйста, создайте [Issue](https://github.com/HSSkyBoy/desktop/issues).
+
+## Благодарности
+
+- Спасибо проекту [zetaloop/desktop](https://github.com/zetaloop/desktop) за вклад в локализацию и расширение возможностей GitHub Desktop, вдохновивший эту мультиязычную сборку.
+- Спасибо официальному проекту [desktop/desktop](https://github.com/desktop/desktop).
 
 ## Лицензия
 

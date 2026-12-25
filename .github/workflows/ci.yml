@@ -1,10 +1,12 @@
 name: CI
 
 on:
-  # push:
-  #   branches:
-  #     - development
-  # pull_request:
+  push:
+    branches:
+      - i18n
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
   workflow_dispatch:
     inputs:
       upload-artifacts:
@@ -75,7 +77,7 @@ jobs:
     permissions:
       contents: read
     env:
-      RELEASE_CHANNEL: ${{ inputs.environment }}
+      RELEASE_CHANNEL: ${{ inputs.environment || 'production' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -140,7 +142,11 @@ jobs:
         run: git diff --name-status --exit-code
   build:
     name:
-      ${{ matrix.friendlyName }} ${{ matrix.arch }} ${{ inputs.environment }}
+      ${{ matrix.friendlyName }} ${{ matrix.arch }} ${{ inputs.environment ||
+      'production' }}
+    if:
+      github.event_name != 'push' || (matrix.os == 'windows-2025' && matrix.arch
+      == 'x64')
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read
@@ -156,9 +162,9 @@ jobs:
           - os: windows-2025
             friendlyName: Windows
     timeout-minutes: 60
-    environment: ${{ inputs.environment }}
+    environment: ${{ inputs.environment || 'production' }}
     env:
-      RELEASE_CHANNEL: ${{ inputs.environment }}
+      RELEASE_CHANNEL: ${{ inputs.environment || 'production' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -262,7 +268,7 @@ jobs:
       - if: runner.os == 'Windows'
         uses: ./.github/actions/setup-windows-signing
         with:
-          enabled: ${{ inputs.sign }}
+          enabled: ${{ inputs.sign || false }}
           azure-client-id: ${{ secrets.AZURE_CODE_SIGNING_CLIENT_ID }}
           azure-tenant-id: ${{ secrets.AZURE_CODE_SIGNING_TENANT_ID }}
       - name: Package production app
@@ -272,10 +278,11 @@ jobs:
           AZURE_TENANT_ID: ${{ secrets.AZURE_CODE_SIGNING_TENANT_ID }}
           AZURE_CLIENT_ID: ${{ secrets.AZURE_CODE_SIGNING_CLIENT_ID }}
           DESKTOP_SKIP_MSI:
-            ${{ !inputs.upload-artifacts && matrix.arch == 'x64' && '1' || '' }}
+            ${{ github.event_name != 'push' && !inputs.upload-artifacts &&
+            matrix.arch == 'x64' && '1' || '' }}
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
-        if: ${{ inputs.upload-artifacts }}
+        if: ${{ github.event_name == 'push' || inputs.upload-artifacts }}
         with:
           name: ${{matrix.friendlyName}}-${{matrix.arch}}
           compression-level: 0
@@ -291,6 +298,7 @@ jobs:
     name:
       Unit Tests ${{ matrix.friendlyName }} ${{ matrix.arch }}${{ matrix.shard
       && format(' ({0})', matrix.shard) || '' }}
+    if: github.event_name != 'push'
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read
@@ -353,7 +361,7 @@ jobs:
   unit-tests-result:
     name: Unit Tests
     needs: unit-tests
-    if: ${{ always() }}
+    if: ${{ always() && github.event_name != 'push' }}
     runs-on: ubuntu-latest
     permissions: {}
     steps:
@@ -368,6 +376,7 @@ jobs:
           fi
   e2e-smoke:
     name: E2E Smoke ${{ matrix.friendlyName }} ${{ matrix.arch }}
+    if: github.event_name != 'push'
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read

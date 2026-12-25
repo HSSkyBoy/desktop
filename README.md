@@ -1,3 +1,13 @@
+<h1 align="center">GitHub Desktop (Multilingual Community Edition)</h1>
+
+<p align="center">
+  <img
+    width="260"
+    src="app/static/logos/win32-installer-splash.gif"
+    alt="GitHub Desktop custom animated Windows installer splash"
+  />
+</p>
+
 <p align="center">
   <strong>English</strong> ·
   <a href="docs/readme/README.zh-CN.md">简体中文</a> ·
@@ -7,23 +17,18 @@
   <a href="docs/readme/README.ru.md">Русский</a>
 </p>
 
-> [!TIP]
-> This is a community multilingual fork of [GitHub Desktop](https://github.com/desktop/desktop), supporting **English, 简体中文, 繁體中文, 日本語, 한국어, and Русский** (Follow System by default). Early localization work and feature inspirations come from [zetaloop/desktop](https://github.com/zetaloop/desktop) and [PR #19](https://github.com/zetaloop/desktop/pull/19).
-
-# GitHub Desktop (Multilingual Community Edition)
-
 An open-source Git desktop client built on [Electron](https://www.electronjs.org/). It brings everyday Git workflows—repository cloning, file changes and line-by-line staging, visual diffing, branch and worktree management, commit history search, Pull Request collaboration, multi-account management with per-account commit identities, and GitHub Copilot assisted commits—into an intuitive desktop interface, while continuously tracking upstream releases with built-in 6-language support and practical community enhancements.
 
 <img
-  width="1072"
-  src="docs/assets/screenshot-changes.png"
-  alt="GitHub Desktop changes and diff view screenshot"
+  width="760"
+  src="docs/assets/screenshot-history.jpg"
+  alt="GitHub Desktop commit history, search, and diff view screenshot"
 />
 
 <img
-  width="1072"
-  src="docs/assets/screenshot-history.jpg"
-  alt="GitHub Desktop commit history and search view screenshot"
+  width="760"
+  src="docs/assets/screenshot-language.jpg"
+  alt="GitHub Desktop appearance settings and built-in language switcher screenshot"
 />
 
 ## Installation
@@ -36,7 +41,7 @@ Download the latest installer from [**Latest Release**](https://github.com/HSSky
 | Windows (ARM64) | GitHubDesktopSetup-arm64.exe | For ARM64 Windows devices                            |
 | macOS (Apple)   | GitHub Desktop-arm64.zip     | Apple Silicon (M-series)                             |
 | macOS (Intel)   | GitHub Desktop-x64.zip       | Intel Macs                                           |
-| Linux           | Not yet packaged             |                                                      |
+| Linux           | Not supported                | See recommended community builds below               |
 
 \* Windows releases also include `.msi` installers (e.g. `GitHubDesktopSetup-x64.msi`), which are machine-wide deployment wrappers intended for enterprise administrators using GPO, Intune, or `msiexec`. For individual daily use, install the `.exe` directly—no administrator privileges required and full Squirrel auto-update support.
 
@@ -70,12 +75,16 @@ Download the latest installer from [**Latest Release**](https://github.com/HSSky
 Update server: [https://hsskyboy.github.io/desktop](https://hsskyboy.github.io/desktop) (hosted on this repository's `gh-pages` branch via GitHub Pages).
 
 Windows: Auto-update supported.<br>
-macOS: Supported when macOS release packages are published.<br>
-Linux: Not yet supported.
+macOS: Supported when macOS release packages are published.
 
 ## Issues & Feedback
 
 If you notice a translation issue, awkward phrasing, or any functional bug, please open an [Issue](https://github.com/HSSkyBoy/desktop/issues).
+
+## Acknowledgements
+
+- Thanks to [zetaloop/desktop](https://github.com/zetaloop/desktop) for pioneering the community Chinese localization and enhanced features that inspired this multi-language project.
+- Thanks to [desktop/desktop](https://github.com/desktop/desktop) for the upstream GitHub Desktop project.
 
 ## License
 
