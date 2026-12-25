@@ -10,6 +10,7 @@ import {
   ReasoningEffort,
   ReasoningEffortOrder,
 } from '../../lib/stores/copilot-store'
+import { t, tNodes } from '../../lib/i18n'
 
 const NoReasoningEffort = '__none__'
 
@@ -55,11 +56,11 @@ export class EditCopilotBYOKModelDialog extends React.Component<
     const isEditing = this.props.model !== null
     const title = isEditing
       ? __DARWIN__
-        ? 'Edit Model'
-        : 'Edit model'
+        ? t('Edit Model')
+        : t('Edit model')
       : __DARWIN__
-      ? 'Add Model'
-      : 'Add model'
+      ? t('Add Model')
+      : t('Add model')
 
     return (
       <Dialog
@@ -74,37 +75,42 @@ export class EditCopilotBYOKModelDialog extends React.Component<
         <DialogContent>
           <Row className="copilot-byok-field">
             <TextBox
-              label={__DARWIN__ ? 'Display Name' : 'Display name'}
+              label={__DARWIN__ ? t('Display Name') : t('Display name')}
               value={this.state.name}
               onValueChanged={this.onNameChanged}
               placeholder="GPT-4o"
               autoFocus={true}
             />
             <p className="copilot-byok-field-hint">
-              The friendly name shown in the Copilot model picker.
+              {t('The friendly name shown in the Copilot model picker.')}
             </p>
           </Row>
           <Row className="copilot-byok-field">
             <TextBox
-              label={__DARWIN__ ? 'Model Identifier' : 'Model identifier'}
+              label={__DARWIN__ ? t('Model Identifier') : t('Model identifier')}
               value={this.state.id}
               onValueChanged={this.onIdChanged}
               placeholder="gpt-4o"
               required={true}
             />
             <p className="copilot-byok-field-hint">
-              The exact name your provider expects (e.g. <code>gpt-4o</code>,{' '}
-              <code>llama3</code>).
+              {tNodes(
+                'The exact name your provider expects (e.g. <c1>gpt-4o</c1>, <c2>llama3</c2>).',
+                {
+                  c1: text => <code>{text}</code>,
+                  c2: text => <code>{text}</code>,
+                }
+              )}
             </p>
           </Row>
           <Row className="copilot-byok-field">
             <Select
-              label={__DARWIN__ ? 'Reasoning Effort' : 'Reasoning effort'}
+              label={__DARWIN__ ? t('Reasoning Effort') : t('Reasoning effort')}
               value={this.state.reasoningEffort}
               onChange={this.onReasoningEffortChanged}
             >
               <option value={NoReasoningEffort}>
-                Default (provider's choice)
+                {t("Default (provider's choice)")}
               </option>
               {ReasoningEffortOrder.map(effort => (
                 <option key={effort} value={effort}>
@@ -113,15 +119,17 @@ export class EditCopilotBYOKModelDialog extends React.Component<
               ))}
             </Select>
             <p className="copilot-byok-field-hint">
-              Reasoning models (o1, o3, GPT-5 reasoning variants, etc.) think
-              before responding. Higher levels are slower but produce better
-              answers on complex tasks. Leave on <em>Default</em> for
-              non-reasoning models or to let the provider pick.
+              {tNodes(
+                'Reasoning models (o1, o3, GPT-5 reasoning variants, etc.) think before responding. Higher levels are slower but produce better answers on complex tasks. Leave on <em>Default</em> for non-reasoning models or to let the provider pick.',
+                { em: text => <em>{text}</em> }
+              )}
             </p>
           </Row>
         </DialogContent>
         <DialogFooter>
-          <OkCancelButtonGroup okButtonText={isEditing ? 'Save' : 'Add'} />
+          <OkCancelButtonGroup
+            okButtonText={isEditing ? t('Save') : t('Add')}
+          />
         </DialogFooter>
       </Dialog>
     )
@@ -167,10 +175,12 @@ export class EditCopilotBYOKModelDialog extends React.Component<
   private validate(): string | null {
     const id = this.state.id.trim()
     if (id === '') {
-      return 'Please enter a model identifier.'
+      return t('Please enter a model identifier.')
     }
     if (this.props.otherModelIds.includes(id)) {
-      return `Another model with the identifier '${id}' already exists.`
+      return t("Another model with the identifier '{{id}}' already exists.", {
+        id,
+      })
     }
     return null
   }

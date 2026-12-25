@@ -18,6 +18,7 @@ import { Ref } from '../lib/ref'
 import { suggestedExternalEditor } from '../../lib/editors/shared'
 import { TutorialStepInstructions } from './tutorial-step-instruction'
 import { KeyboardShortcut } from '../keyboard-shortcut/keyboard-shortcut'
+import { t, tNodes } from '../../lib/i18n'
 
 const TutorialPanelImage = encodePathAsUrl(
   __dirname,
@@ -109,12 +110,15 @@ export class TutorialPanel extends React.Component<
     return (
       <div className="tutorial-panel-component panel">
         <div className="titleArea">
-          <h3>Get started</h3>
-          <img src={TutorialPanelImage} alt="Partially checked check list" />
+          <h3>{t('Get started')}</h3>
+          <img
+            src={TutorialPanelImage}
+            alt={t('Partially checked check list')}
+          />
         </div>
         <ol>
           <TutorialStepInstructions
-            summaryText="Install a text editor"
+            summaryText={t('Install a text editor')}
             isComplete={this.isStepComplete}
             isNextStepTodo={this.isStepNextTodo}
             sectionId={TutorialStep.PickEditor}
@@ -125,42 +129,59 @@ export class TutorialPanel extends React.Component<
             {!this.isStepComplete(TutorialStep.PickEditor) ? (
               <>
                 <p className="description">
-                  It doesn’t look like you have a text editor installed. We can
-                  recommend{' '}
-                  <LinkButton
-                    uri={suggestedExternalEditor.url}
-                    title={`Open the ${suggestedExternalEditor.name} website`}
-                  >
-                    {suggestedExternalEditor.name}
-                  </LinkButton>
-                  {` or `}
-                  <LinkButton
-                    uri="https://atom.io"
-                    title="Open the Atom website"
-                  >
-                    Atom
-                  </LinkButton>
-                  , but feel free to use any.
+                  {tNodes(
+                    'It doesn’t look like you have a text editor installed. We can recommend <suggested>{{suggested}}</suggested> or <atom>Atom</atom>, but feel free to use any.',
+                    {
+                      suggested: text => (
+                        <LinkButton
+                          uri={suggestedExternalEditor.url}
+                          title={t('Open the {{name}} website', {
+                            name: suggestedExternalEditor.name,
+                          })}
+                        >
+                          {text}
+                        </LinkButton>
+                      ),
+                      atom: text => (
+                        <LinkButton
+                          uri="https://atom.io"
+                          title={t('Open the Atom website')}
+                        >
+                          {text}
+                        </LinkButton>
+                      ),
+                    },
+                    { suggested: suggestedExternalEditor.name }
+                  )}
                 </p>
                 <div className="action">
                   <LinkButton onClick={this.skipEditorInstall}>
-                    I have an editor
+                    {t('I have an editor')}
                   </LinkButton>
                 </div>
               </>
             ) : (
               <p className="description">
-                Your default editor is{' '}
-                <strong>{this.props.resolvedExternalEditor}</strong>. You can
-                change your preferred editor in{' '}
-                <LinkButton onClick={this.onPreferencesClick}>
-                  {__DARWIN__ ? 'Settings' : 'options'}
-                </LinkButton>
+                {tNodes(
+                  'Your default editor is <strong>{{editor}}</strong>. You can change your preferred editor in <settings>{{settings}}</settings>',
+                  {
+                    strong: text => <strong>{text}</strong>,
+                    settings: text => (
+                      <LinkButton onClick={this.onPreferencesClick}>
+                        {text}
+                      </LinkButton>
+                    ),
+                  },
+                  {
+                    editor: this.props.resolvedExternalEditor ?? '',
+                    settings: __DARWIN__ ? t('Settings') : t('options'),
+                  }
+                )}
               </p>
             )}
           </TutorialStepInstructions>
           <TutorialStepInstructions
-            summaryText="Create a branch"
+            summaryText={t('Create a branch')}
             isComplete={this.isStepComplete}
             isNextStepTodo={this.isStepNextTodo}
             sectionId={TutorialStep.CreateBranch}
@@ -168,9 +189,12 @@ export class TutorialPanel extends React.Component<
             onSummaryClick={this.onStepSummaryClick}
           >
             <p className="description">
-              {`A branch allows you to work on different versions of a repository at one time. Create a
-                branch by going into the branch menu in the top bar and
-              clicking "${__DARWIN__ ? 'New Branch' : 'New branch'}".`}
+              {t(
+                'A branch allows you to work on different versions of a repository at one time. Create a branch by going into the branch menu in the top bar and clicking "{{newBranch}}".',
+                {
+                  newBranch: __DARWIN__ ? t('New Branch') : t('New branch'),
+                }
+              )}
             </p>
             <div className="action">
               <KeyboardShortcut
@@ -180,7 +204,7 @@ export class TutorialPanel extends React.Component<
             </div>
           </TutorialStepInstructions>
           <TutorialStepInstructions
-            summaryText="Edit a file"
+            summaryText={t('Edit a file')}
             isComplete={this.isStepComplete}
             isNextStepTodo={this.isStepNextTodo}
             sectionId={TutorialStep.EditFile}
@@ -188,16 +212,15 @@ export class TutorialPanel extends React.Component<
             onSummaryClick={this.onStepSummaryClick}
           >
             <p className="description">
-              Open this repository in your preferred text editor. Edit the
-              {` `}
-              <Ref>README.md</Ref>
-              {` `}
-              file, save it, and come back.
+              {tNodes(
+                'Open this repository in your preferred text editor. Edit the <file>README.md</file> file, save it, and come back.',
+                { file: text => <Ref>{text}</Ref> }
+              )}
             </p>
             {this.props.resolvedExternalEditor && (
               <div className="action">
                 <Button onClick={this.openTutorialFileInEditor}>
-                  {__DARWIN__ ? 'Open Editor' : 'Open editor'}
+                  {__DARWIN__ ? t('Open Editor') : t('Open editor')}
                 </Button>
                 <KeyboardShortcut
                   darwinKeys={['⌘', '⇧', 'A']}
@@ -207,7 +230,7 @@ export class TutorialPanel extends React.Component<
             )}
           </TutorialStepInstructions>
           <TutorialStepInstructions
-            summaryText="Make a commit"
+            summaryText={t('Make a commit')}
             isComplete={this.isStepComplete}
             isNextStepTodo={this.isStepNextTodo}
             sectionId={TutorialStep.MakeCommit}
@@ -215,14 +238,13 @@ export class TutorialPanel extends React.Component<
             onSummaryClick={this.onStepSummaryClick}
           >
             <p className="description">
-              A commit allows you to save sets of changes. In the “summary“
-              field in the bottom left, write a short message that describes the
-              changes you made. When you’re done, click the blue Commit button
-              to finish.
+              {t(
+                'A commit allows you to save sets of changes. In the “summary“ field in the bottom left, write a short message that describes the changes you made. When you’re done, click the blue Commit button to finish.'
+              )}
             </p>
           </TutorialStepInstructions>
           <TutorialStepInstructions
-            summaryText="Publish to GitHub"
+            summaryText={t('Publish to GitHub')}
             isComplete={this.isStepComplete}
             isNextStepTodo={this.isStepNextTodo}
             sectionId={TutorialStep.PushBranch}
@@ -230,16 +252,16 @@ export class TutorialPanel extends React.Component<
             onSummaryClick={this.onStepSummaryClick}
           >
             <p className="description">
-              Publishing will “push”, or upload, your commits to this branch of
-              your repository on GitHub. Publish using the third button in the
-              top bar.
+              {t(
+                'Publishing will “push”, or upload, your commits to this branch of your repository on GitHub. Publish using the third button in the top bar.'
+              )}
             </p>
             <div className="action">
               <KeyboardShortcut darwinKeys={['⌘', 'P']} keys={['Ctrl', 'P']} />
             </div>
           </TutorialStepInstructions>
           <TutorialStepInstructions
-            summaryText="Open a pull request"
+            summaryText={t('Open a pull request')}
             isComplete={this.isStepComplete}
             isNextStepTodo={this.isStepNextTodo}
             sectionId={TutorialStep.OpenPullRequest}
@@ -248,14 +270,13 @@ export class TutorialPanel extends React.Component<
             onSummaryClick={this.onStepSummaryClick}
           >
             <p className="description">
-              A pull request allows you to propose changes to the code. By
-              opening one, you’re requesting that someone review and merge them.
-              Since this is a demo repository, this pull request will be
-              private.
+              {t(
+                'A pull request allows you to propose changes to the code. By opening one, you’re requesting that someone review and merge them. Since this is a demo repository, this pull request will be private.'
+              )}
             </p>
             <div className="action">
               <Button onClick={this.openPullRequest} role="link">
-                {__DARWIN__ ? 'Open Pull Request' : 'Open pull request'}
+                {__DARWIN__ ? t('Open Pull Request') : t('Open pull request')}
                 <Octicon symbol={octicons.linkExternal} />
               </Button>
               <KeyboardShortcut darwinKeys={['⌘', 'R']} keys={['Ctrl', 'R']} />
@@ -264,7 +285,7 @@ export class TutorialPanel extends React.Component<
         </ol>
         <div className="footer">
           <Button onClick={this.props.onExitTutorial}>
-            {__DARWIN__ ? 'Exit Tutorial' : 'Exit tutorial'}
+            {__DARWIN__ ? t('Exit Tutorial') : t('Exit tutorial')}
           </Button>
         </div>
       </div>
@@ -285,4 +306,4 @@ export class TutorialPanel extends React.Component<
 
 const SkipLinkButton: React.FunctionComponent<{
   onClick: () => void
-}> = props => <LinkButton onClick={props.onClick}>Skip</LinkButton>
+}> = props => <LinkButton onClick={props.onClick}>{t('Skip')}</LinkButton>

@@ -13,6 +13,7 @@ import { TooltippedContent } from '../lib/tooltipped-content'
 import { TooltipDirection } from '../lib/tooltip'
 import { formatNumber } from '../../lib/format-number'
 import { getNumberFormatPreference } from '../../models/formatting-preferences'
+import { t } from '../../lib/i18n'
 
 const snapshotDisplayNames: Record<string, string> = {
   chat: 'Chat messages',
@@ -124,9 +125,10 @@ function formatUsageTooltip(
   }
 
   if (displayName === 'AI credits') {
-    return `${formatAiCreditValue(
-      snapshot.usedRequests
-    )} / ${formatAiCreditValue(snapshot.entitlementRequests)} AI credits used`
+    return t('{{used}} / {{total}} AI credits used', {
+      used: formatAiCreditValue(snapshot.usedRequests),
+      total: formatAiCreditValue(snapshot.entitlementRequests),
+    })
   }
 
   const formatRequests = (value: number) =>
@@ -135,9 +137,11 @@ function formatUsageTooltip(
       maximumFractionDigits: 2,
     })
 
-  return `${formatRequests(snapshot.usedRequests)} / ${formatRequests(
-    snapshot.entitlementRequests
-  )} ${displayName.toLowerCase()} used`
+  return t('{{used}} / {{total}} {{name}} used', {
+    used: formatRequests(snapshot.usedRequests),
+    total: formatRequests(snapshot.entitlementRequests),
+    name: t(displayName).toLocaleLowerCase(),
+  })
 }
 
 function isFutureResetDate(resetDate: string | undefined): boolean {
@@ -148,10 +152,6 @@ function isFutureResetDate(resetDate: string | undefined): boolean {
   return new Date(resetDate).getTime() > Date.now()
 }
 
-function pluralize(value: number, singular: string): string {
-  return value === 1 ? singular : `${singular}s`
-}
-
 function formatResetText(resetDate: string): string | null {
   const millisecondsUntilReset = new Date(resetDate).getTime() - Date.now()
   if (!Number.isFinite(millisecondsUntilReset) || millisecondsUntilReset <= 0) {
@@ -160,16 +160,22 @@ function formatResetText(resetDate: string): string | null {
 
   const minutes = Math.ceil(millisecondsUntilReset / (60 * 1000))
   if (minutes < 60) {
-    return `resets in ${minutes} ${pluralize(minutes, 'minute')}`
+    return minutes === 1
+      ? t('resets in {{count}} minute', { count: minutes })
+      : t('resets in {{count}} minutes', { count: minutes })
   }
 
   const hours = Math.ceil(minutes / 60)
   if (hours < 24) {
-    return `resets in ${hours} ${pluralize(hours, 'hour')}`
+    return hours === 1
+      ? t('resets in {{count}} hour', { count: hours })
+      : t('resets in {{count}} hours', { count: hours })
   }
 
   const days = Math.ceil(hours / 24)
-  return `resets in ${days} ${pluralize(days, 'day')}`
+  return days === 1
+    ? t('resets in {{count}} day', { count: days })
+    : t('resets in {{count}} days', { count: days })
 }
 
 function isQuotaVisible(snapshot: ICopilotQuotaSnapshot): boolean {
@@ -248,8 +254,12 @@ function QuotaProgressBar({ snapshot }: IQuotaProgressBarProps) {
       aria-valuenow={usedPercentage}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuetext={disabled ? 'No usage limit' : undefined}
-      aria-label={disabled ? 'No usage limit' : `${usedPercentage}% quota used`}
+      aria-valuetext={disabled ? t('No usage limit') : undefined}
+      aria-label={
+        disabled
+          ? t('No usage limit')
+          : t('{{percent}}% quota used', { percent: usedPercentage })
+      }
     >
       <div
         className="copilot-snapshot-progress-value"
@@ -265,7 +275,7 @@ function SnapshotUsageItem({
 }: ISnapshotUsageItemProps) {
   const { snapshot, displayName } = item
   const usageLabel = snapshot.isUnlimitedEntitlement
-    ? 'No usage limit'
+    ? t('No usage limit')
     : formatUsedPercentage(snapshot)
   const usageTooltip = formatUsageTooltip(snapshot, displayName)
   const resetText =
@@ -282,11 +292,13 @@ function SnapshotUsageItem({
     <div className="copilot-snapshot-item">
       <div className="copilot-snapshot-header">
         <span className="copilot-snapshot-title">
-          <span className="copilot-snapshot-name">{displayName}</span>
+          <span className="copilot-snapshot-name">{t(displayName)}</span>
           {!snapshot.isUnlimitedEntitlement && resetText !== null ? (
             <span className="copilot-snapshot-reset">({resetText})</span>
           ) : showMonthlyResetFallback ? (
-            <span className="copilot-snapshot-reset">(resets monthly)</span>
+            <span className="copilot-snapshot-reset">
+              ({t('resets monthly')})
+            </span>
           ) : null}
         </span>
         <TooltippedContent
@@ -336,7 +348,9 @@ export class SnapshotCard extends React.Component<ISnapshotCardProps> {
             </div>
           </div>
           {onConfigureModels !== undefined && (
-            <Button onClick={this.onConfigureModelsClick}>Configure…</Button>
+            <Button onClick={this.onConfigureModelsClick}>
+              {t('Configure…')}
+            </Button>
           )}
         </div>
         {snapshots === null
@@ -352,7 +366,7 @@ export class SnapshotCard extends React.Component<ISnapshotCardProps> {
 }
 
 function renderLoadingSnapshots(): JSX.Element {
-  return <p className="copilot-usage-empty">Loading Copilot usage…</p>
+  return <p className="copilot-usage-empty">{t('Loading Copilot usage…')}</p>
 }
 
 function renderSnapshots(snapshots: CopilotQuotaSnapshots): JSX.Element {
@@ -363,7 +377,7 @@ function renderSnapshots(snapshots: CopilotQuotaSnapshots): JSX.Element {
   if (rateLimits.length === 0 && quotas.length === 0) {
     return (
       <p className="copilot-usage-empty">
-        No Copilot usage data available yet.
+        {t('No Copilot usage data available yet.')}
       </p>
     )
   }

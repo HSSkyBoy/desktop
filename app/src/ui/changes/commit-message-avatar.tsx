@@ -23,6 +23,7 @@ import {
   getFriendlyEndpoint,
   IAccountIdentity,
 } from '../../models/account'
+import { t, tNodes } from '../../lib/i18n'
 
 export type CommitMessageAvatarWarningType =
   | 'none'
@@ -199,15 +200,15 @@ export class CommitMessageAvatar extends React.Component<
     let ariaLabel = ''
     switch (warningType) {
       case 'none':
-        ariaLabel = 'View commit author information'
+        ariaLabel = t('View commit author information')
         break
 
       case 'misattribution':
-        ariaLabel = 'Commit may be misattributed. View warning.'
+        ariaLabel = t('Commit may be misattributed. View warning.')
         break
 
       case 'disallowedEmail':
-        ariaLabel = 'Email address is disallowed. View warning.'
+        ariaLabel = t('Email address is disallowed. View warning.')
         break
     }
 
@@ -287,13 +288,15 @@ export class CommitMessageAvatar extends React.Component<
     if (this.props.managedAccount !== undefined) {
       return (
         <>
-          <p>Email: {this.props.email}</p>
+          <p>{t('Email: {{email}}', { email: this.props.email ?? '' })}</p>
           {this.renderManagedIdentityInfo()}
           <Row className="button-row">
             <OkCancelButtonGroup
               className="managed-identity-actions"
               okButtonText={
-                __DARWIN__ ? 'Edit Account Identity' : 'Edit account identity'
+                __DARWIN__
+                  ? t('Edit Account Identity')
+                  : t('Edit account identity')
               }
               onOkButtonClick={this.onOpenGitSettings}
               onCancelButtonClick={this.onIgnoreClick}
@@ -305,30 +308,37 @@ export class CommitMessageAvatar extends React.Component<
     const { user } = this.props
     const { isGitConfigLocal } = this.state
 
-    const location = isGitConfigLocal ? 'local' : 'global'
-    const locationDesc = isGitConfigLocal ? 'for your repository' : ''
-    const settingsName = __DARWIN__ ? 'settings' : 'options'
-    const settings = isGitConfigLocal
-      ? 'repository settings'
-      : `git ${settingsName}`
-    const buttonText = __DARWIN__ ? 'Open Git Settings' : 'Open git settings'
+    const configHint = isGitConfigLocal
+      ? t(
+          'You can update your local git configuration for your repository in your repository settings.'
+        )
+      : __DARWIN__
+      ? t('You can update your global git configuration in your git settings.')
+      : t('You can update your global git configuration in your git options.')
+    const buttonText = __DARWIN__
+      ? t('Open Git Settings')
+      : t('Open git settings')
 
     return (
       <>
-        <p>{user && user.name && `Email: ${user.email}`}</p>
-
         <p>
-          You can update your {location} git configuration {locationDesc} in
-          your {settings}.
+          {user && user.name && t('Email: {{email}}', { email: user.email })}
         </p>
+
+        <p>{configHint}</p>
 
         {!isGitConfigLocal && (
           <p className="secondary-text">
-            You can also set an email local to this repository from the{' '}
-            <LinkButton onClick={this.onRepositorySettingsClick}>
-              repository settings
-            </LinkButton>
-            .
+            {tNodes(
+              'You can also set an email local to this repository from the <link>repository settings</link>.',
+              {
+                link: text => (
+                  <LinkButton onClick={this.onRepositorySettingsClick}>
+                    {text}
+                  </LinkButton>
+                ),
+              }
+            )}
           </p>
         )}
         <Row className="button-row">
@@ -345,14 +355,22 @@ export class CommitMessageAvatar extends React.Component<
   private renderWarningPopover() {
     const { warningType, emailRuleFailures } = this.props
 
-    const updateEmailTitle = __DARWIN__ ? 'Update Email' : 'Update email'
+    const updateEmailTitle = __DARWIN__ ? t('Update Email') : t('Update email')
 
+    const emailText = this.props.email ?? ''
     const sharedHeader = (
       <>
         {this.props.managedAccount === undefined
-          ? 'The email in your global Git config ('
-          : "The email in your account's managed commit identity ("}
-        <span className="git-email">{this.props.email}</span>)
+          ? tNodes(
+              'The email in your global Git config (<email>{{email}}</email>)',
+              { email: text => <span className="git-email">{text}</span> },
+              { email: emailText }
+            )
+          : tNodes(
+              "The email in your account's managed commit identity (<email>{{email}}</email>)",
+              { email: text => <span className="git-email">{text}</span> },
+              { email: emailText }
+            )}
       </>
     )
 
@@ -363,7 +381,7 @@ export class CommitMessageAvatar extends React.Component<
         {hasEmails && (
           <Row>
             <Select
-              label="Your Account Emails"
+              label={t('Your Account Emails')}
               value={this.state.accountEmail}
               onChange={this.onSelectedGitHubEmailChange}
             >
@@ -380,18 +398,24 @@ export class CommitMessageAvatar extends React.Component<
         ) : (
           <Row>
             <div className="secondary-text">
-              You can{hasEmails ? ' also' : ''} choose an email local to this
-              repository from the{' '}
-              <LinkButton onClick={this.onRepositorySettingsClick}>
-                repository settings
-              </LinkButton>
-              .
+              {tNodes(
+                hasEmails
+                  ? 'You can also choose an email local to this repository from the <link>repository settings</link>.'
+                  : 'You can choose an email local to this repository from the <link>repository settings</link>.',
+                {
+                  link: text => (
+                    <LinkButton onClick={this.onRepositorySettingsClick}>
+                      {text}
+                    </LinkButton>
+                  ),
+                }
+              )}
             </div>
           </Row>
         )}
         <Row className="button-row">
           <Button onClick={this.onIgnoreClick} type="button">
-            Ignore
+            {t('Ignore')}
           </Button>
           {hasEmails && (
             <Button onClick={this.onUpdateEmailClick} type="submit">
@@ -403,27 +427,43 @@ export class CommitMessageAvatar extends React.Component<
     )
 
     if (warningType === 'misattribution') {
-      const accountTypeSuffix = this.props.isEnterpriseAccount
-        ? ' Enterprise'
-        : ''
-
+      const accountName = this.props.isEnterpriseAccount
+        ? 'GitHub Enterprise'
+        : 'GitHub'
       const userName =
-        this.props.user && this.props.user.name
-          ? ` for ${this.props.user.name}`
-          : ''
+        this.props.user && this.props.user.name ? this.props.user.name : null
+      const mismatchKey =
+        this.props.managedAccount === undefined
+          ? userName !== null
+            ? "The email in your global Git config (<email>{{email}}</email>) doesn't match your {{accountType}} account for {{name}}. <link>Learn more</link>"
+            : "The email in your global Git config (<email>{{email}}</email>) doesn't match your {{accountType}} account. <link>Learn more</link>"
+          : userName !== null
+          ? "The email in your account's managed commit identity (<email>{{email}}</email>) doesn't match your {{accountType}} account for {{name}}. <link>Learn more</link>"
+          : "The email in your account's managed commit identity (<email>{{email}}</email>) doesn't match your {{accountType}} account. <link>Learn more</link>"
 
       return (
         <>
           <Row>
             <div>
-              {sharedHeader} doesn't match your GitHub{accountTypeSuffix}{' '}
-              account{userName}.{' '}
-              <LinkButton
-                ariaLabel="Learn more about commit attribution"
-                uri="https://docs.github.com/en/github/committing-changes-to-your-project/why-are-my-commits-linked-to-the-wrong-user"
-              >
-                Learn more
-              </LinkButton>
+              {tNodes(
+                mismatchKey,
+                {
+                  email: text => <span className="git-email">{text}</span>,
+                  link: text => (
+                    <LinkButton
+                      ariaLabel={t('Learn more about commit attribution')}
+                      uri="https://docs.github.com/en/github/committing-changes-to-your-project/why-are-my-commits-linked-to-the-wrong-user"
+                    >
+                      {text}
+                    </LinkButton>
+                  ),
+                },
+                {
+                  email: emailText,
+                  accountType: accountName,
+                  name: userName ?? '',
+                }
+              )}
             </div>
           </Row>
           {sharedFooter}
@@ -459,22 +499,33 @@ export class CommitMessageAvatar extends React.Component<
     return (
       <>
         <p>
-          GitHub Desktop uses the saved identity for this repository's assigned
-          account @{account.login} on {getFriendlyEndpoint(account.endpoint)}.
+          {t(
+            "GitHub Desktop uses the saved identity for this repository's assigned account @{{login}} on {{endpoint}}.",
+            {
+              login: account.login,
+              endpoint: getFriendlyEndpoint(account.endpoint),
+            }
+          )}
         </p>
         {this.props.managedAccountSignedOut && (
           <p>
-            This account is signed out. GitHub Desktop continues using the saved
-            identity. Sign in to check whether this email is attributed to this
-            account on GitHub.
+            {t(
+              'This account is signed out. GitHub Desktop continues using the saved identity. Sign in to check whether this email is attributed to this account on GitHub.'
+            )}
           </p>
         )}
         <p className="secondary-text">
-          Edit this identity in{' '}
-          <LinkButton onClick={this.onOpenGitSettings}>
-            {__DARWIN__ ? 'Preferences' : 'Options'} &gt; Git
-          </LinkButton>
-          . Changes also apply to other repositories assigned to this account.
+          {tNodes(
+            'Edit this identity in <link>{{settings}} > Git</link>. Changes also apply to other repositories assigned to this account.',
+            {
+              link: text => (
+                <LinkButton onClick={this.onOpenGitSettings}>{text}</LinkButton>
+              ),
+            },
+            {
+              settings: __DARWIN__ ? t('Preferences') : t('Options'),
+            }
+          )}
         </p>
       </>
     )
@@ -484,7 +535,7 @@ export class CommitMessageAvatar extends React.Component<
     const { user } = this.props
 
     if (user === undefined) {
-      return 'Unknown user'
+      return t('Unknown user')
     }
 
     const { name, email } = user
@@ -492,12 +543,16 @@ export class CommitMessageAvatar extends React.Component<
     if (name) {
       return (
         <>
-          Committing as <strong>{name}</strong>
+          {tNodes(
+            'Committing as <strong>{{name}}</strong>',
+            { strong: text => <strong>{text}</strong> },
+            { name }
+          )}
         </>
       )
     }
 
-    return <>Committing with {email}</>
+    return <>{t('Committing with {{email}}', { email })}</>
   }
 
   private renderPopover() {
@@ -506,11 +561,11 @@ export class CommitMessageAvatar extends React.Component<
     let header: string | JSX.Element | undefined = ''
     switch (this.props.warningType) {
       case 'misattribution':
-        header = 'This commit will be misattributed'
+        header = t('This commit will be misattributed')
         break
 
       case 'disallowedEmail':
-        header = 'This email address is disallowed'
+        header = t('This email address is disallowed')
         break
 
       default:

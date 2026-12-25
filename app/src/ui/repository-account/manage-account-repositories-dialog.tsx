@@ -25,6 +25,7 @@ import { Checkbox, CheckboxValue } from '../lib/checkbox'
 import { TextBox } from '../lib/text-box'
 import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
+import { t } from '../../lib/i18n'
 
 interface IManageAccountRepositoriesDialogProps {
   readonly account: Account
@@ -60,14 +61,14 @@ export function describeRepositoryAccount(
 ): string {
   const identity = getRepositoryAccountIdentity(repository)
   if (identity === null) {
-    return 'Unassigned'
+    return t('Unassigned')
   }
   if (isSameAccount(account, identity)) {
-    return `@${identity.login} (this account)`
+    return t('@{{login}} (this account)', { login: identity.login })
   }
   return accounts.some(a => isSameAccount(a, identity))
     ? `@${identity.login}`
-    : `@${identity.login} (signed out)`
+    : t('@{{login}} (signed out)', { login: identity.login })
 }
 
 function matchesFilter(
@@ -302,8 +303,13 @@ export class ManageAccountRepositoriesDialog extends React.Component<
   private renderEmpty() {
     return (
       <p>
-        There are no repositories on {this.props.account.friendlyEndpoint} to
-        assign to @{this.props.account.login}.
+        {t(
+          'There are no repositories on {{endpoint}} to assign to @{{login}}.',
+          {
+            endpoint: this.props.account.friendlyEndpoint,
+            login: this.props.account.login,
+          }
+        )}
       </p>
     )
   }
@@ -318,18 +324,19 @@ export class ManageAccountRepositoriesDialog extends React.Component<
     return (
       <>
         <p>
-          Choose the repositories on {account.friendlyEndpoint} that should use
-          @{account.login} for GitHub API requests and HTTPS authentication.
-          This does not change your Git remotes. If you&apos;ve configured a
-          separate commit name and email for each account in Git settings, this
-          also determines the name and email used for commits in these
-          repositories.
+          {t(
+            "Choose the repositories on {{endpoint}} that should use @{{login}} for GitHub API requests and HTTPS authentication. This does not change your Git remotes. If you've configured a separate commit name and email for each account in Git settings, this also determines the name and email used for commits in these repositories.",
+            {
+              endpoint: account.friendlyEndpoint,
+              login: account.login,
+            }
+          )}
         </p>
         <TextBox
           className="account-repositories-filter"
           type="search"
-          placeholder="Filter repositories"
-          ariaLabel="Filter repositories"
+          placeholder={t('Filter repositories')}
+          ariaLabel={t('Filter repositories')}
           prefixedIcon={octicons.search}
           value={this.state.filterText}
           onValueChanged={this.onFilterTextChanged}
@@ -338,31 +345,38 @@ export class ManageAccountRepositoriesDialog extends React.Component<
         <div className="account-repositories-box">
           <div className="account-repositories-header">
             <span className="account-repositories-count">
-              {selectedCount} of {total} selected
+              {t('{{selected}} of {{total}} selected', {
+                selected: selectedCount,
+                total,
+              })}
             </span>
             <Button size="small" onClick={this.onSelectAll}>
-              Select all
+              {t('Select all')}
             </Button>
             <Button size="small" onClick={this.onSelectNone}>
-              Select none
+              {t('Select none')}
             </Button>
           </div>
           {repositories.length === 0 ? (
             <p className="account-repositories-no-matches">
-              No repositories match your filter.
+              {t('No repositories match your filter.')}
             </p>
           ) : (
             <ul
               className="account-repositories-list"
-              aria-label={`Repositories on ${account.friendlyEndpoint}`}
+              aria-label={t('Repositories on {{endpoint}}', {
+                endpoint: account.friendlyEndpoint,
+              })}
             >
               {repositories.map(this.renderRepository)}
             </ul>
           )}
         </div>
         <p className="account-repositories-note">
-          Unselecting a repository assigned to @{account.login} leaves it
-          unassigned; other unselected repositories keep their current account.
+          {t(
+            'Unselecting a repository assigned to @{{login}} leaves it unassigned; other unselected repositories keep their current account.',
+            { login: account.login }
+          )}
         </p>
       </>
     )
@@ -374,7 +388,9 @@ export class ManageAccountRepositoriesDialog extends React.Component<
     return (
       <Dialog
         id="manage-account-repositories"
-        title={`Manage repositories for @${this.props.account.login}`}
+        title={t('Manage repositories for @{{login}}', {
+          login: this.props.account.login,
+        })}
         onDismissed={this.props.onDismissed}
         onSubmit={isEmpty ? this.props.onDismissed : this.onSubmit}
         loading={isSubmitting}
@@ -389,7 +405,7 @@ export class ManageAccountRepositoriesDialog extends React.Component<
         ) : (
           <DialogFooter>
             <OkCancelButtonGroup
-              okButtonText="Assign selected"
+              okButtonText={t('Assign selected')}
               okButtonDisabled={!this.hasChanges}
             />
           </DialogFooter>

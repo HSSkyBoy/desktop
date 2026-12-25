@@ -33,6 +33,7 @@ import { IFileContents } from './syntax-highlighting'
 import { SubmoduleDiff } from './submodule-diff'
 import { Octicon } from '../octicons'
 import * as OcticonSymbol from '../octicons/octicons.generated'
+import { t } from '../../lib/i18n'
 
 // image used when no diff is displayed
 const NoDiffImage = encodePathAsUrl(__dirname, 'static/ufo-alert.svg')
@@ -177,14 +178,15 @@ export class Diff extends React.Component<IDiffProps, IDiffState> {
       <div className="panel empty large-diff">
         <img src={NoDiffImage} className="blankslate-image" alt="" />
         <div className="description">
-          <p>The diff is too large to be displayed by default.</p>
+          <p>{t('The diff is too large to be displayed by default.')}</p>
           <p>
-            You can try to show it anyway, but performance may be negatively
-            impacted.
+            {t(
+              'You can try to show it anyway, but performance may be negatively impacted.'
+            )}
           </p>
         </div>
         <Button onClick={this.showLargeDiff}>
-          {__DARWIN__ ? 'Show Diff' : 'Show diff'}
+          {__DARWIN__ ? t('Show Diff') : t('Show diff')}
         </Button>
       </div>
     )
@@ -194,7 +196,7 @@ export class Diff extends React.Component<IDiffProps, IDiffState> {
     return (
       <div className="panel empty large-diff">
         <img src={NoDiffImage} alt="" />
-        <p>The diff is too large to be displayed.</p>
+        <p>{t('The diff is too large to be displayed.')}</p>
       </div>
     )
   }
@@ -219,7 +221,7 @@ export class Diff extends React.Component<IDiffProps, IDiffState> {
         this.props.file.status.kind === AppFileStatusKind.New ||
         this.props.file.status.kind === AppFileStatusKind.Untracked
       ) {
-        return <div className="panel empty">The file is empty</div>
+        return <div className="panel empty">{t('The file is empty')}</div>
       }
 
       if (this.props.file.status.kind === AppFileStatusKind.Renamed) {
@@ -228,13 +230,13 @@ export class Diff extends React.Component<IDiffProps, IDiffState> {
           return (
             <div className="panel renamed">
               <Octicon symbol={OcticonSymbol.alert} />
-              The file was renamed and includes changes.
+              {t('The file was renamed and includes changes.')}
             </div>
           )
         }
         return (
           <div className="panel renamed">
-            The file was renamed but not changed
+            {t('The file was renamed but not changed')}
           </div>
         )
       }
@@ -245,16 +247,22 @@ export class Diff extends React.Component<IDiffProps, IDiffState> {
       ) {
         return (
           <div className="panel empty">
-            The file is in conflict and must be resolved via the command line.
+            {t(
+              'The file is in conflict and must be resolved via the command line.'
+            )}
           </div>
         )
       }
 
       if (this.props.hideWhitespaceInDiff) {
-        return <div className="panel empty">Only whitespace changes found</div>
+        return (
+          <div className="panel empty">
+            {t('Only whitespace changes found')}
+          </div>
+        )
       }
 
-      return <div className="panel empty">No content changes found</div>
+      return <div className="panel empty">{t('No content changes found')}</div>
     }
 
     return this.renderTextDiff(diff)

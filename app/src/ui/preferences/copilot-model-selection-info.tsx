@@ -10,6 +10,7 @@ import {
 } from '../lib/popover'
 import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
+import { t } from '../../lib/i18n'
 
 interface ICopilotModelSelectionInfoProps {
   readonly feature: CopilotFeature
@@ -73,7 +74,7 @@ export class CopilotModelSelectionInfo extends React.Component<
     return (
       <div className="copilot-model-picker-cost-details-row">
         <dt>{label}</dt>
-        <dd>{value ?? 'Unavailable'}</dd>
+        <dd>{value ?? t('Unavailable')}</dd>
       </div>
     )
   }
@@ -118,28 +119,35 @@ export class CopilotModelSelectionInfo extends React.Component<
               {selectionInfo.contextWindow === null
                 ? null
                 : this.renderCostDetailsRow(
-                    'Context',
+                    t('Context'),
                     selectionInfo.contextWindow
                   )}
               {selectionInfo.reasoningEffortLevels === null
                 ? null
                 : this.renderCostDetailsRow(
-                    'Reasoning',
+                    t('Reasoning'),
                     selectionInfo.reasoningEffortLevels
                   )}
             </dl>
           ) : null}
 
           <div className="copilot-model-picker-cost-details-section">
-            <h4>AI credits per {tokenPriceDetails.batchSize} tokens</h4>
+            <h4>
+              {t('AI credits per {{batchSize}} tokens', {
+                batchSize: tokenPriceDetails.batchSize,
+              })}
+            </h4>
             <dl>
-              {this.renderCostDetailsRow('Input', tokenPriceDetails.inputPrice)}
               {this.renderCostDetailsRow(
-                'Cached input',
+                t('Input'),
+                tokenPriceDetails.inputPrice
+              )}
+              {this.renderCostDetailsRow(
+                t('Cached input'),
                 tokenPriceDetails.cachePrice
               )}
               {this.renderCostDetailsRow(
-                'Output',
+                t('Output'),
                 tokenPriceDetails.outputPrice
               )}
             </dl>
@@ -163,14 +171,14 @@ export class CopilotModelSelectionInfo extends React.Component<
             ariaControls={costDetailsContentId}
             ariaDescribedBy={costDetailsContentId}
             ariaExpanded={this.state.showCostDetails}
-            ariaLabel="Show Copilot model credit costs"
+            ariaLabel={t('Show Copilot model credit costs')}
             className="copilot-model-picker-selection-info-button"
             applyTooltipAriaDescribedBy={false}
             onButtonRef={this.onCostDetailsButtonRef}
             onClick={this.onCostDetailsButtonClick}
             onKeyDown={this.onCostDetailsButtonKeyDown}
             size="small"
-            tooltip="Show credit costs"
+            tooltip={t('Show credit costs')}
           >
             <Octicon symbol={octicons.info} />
           </Button>

@@ -18,6 +18,7 @@ import { lookupPreferredEmail } from '../lib/email'
 import { IAvatarUser } from '../models/avatar'
 import memoizeOne from 'memoize-one'
 import { groupAccountsByHost } from '../lib/group-accounts-by-host'
+import { t } from '../lib/i18n'
 
 interface IAccountPickerProps {
   readonly accounts: ReadonlyArray<Account>
@@ -184,7 +185,7 @@ export class AccountPicker extends React.Component<
       return (
         <div className="account-list-item no-account">
           <div className="info">
-            <div className="title">{NoAccountLabel}</div>
+            <div className="title">{t(NoAccountLabel)}</div>
           </div>
         </div>
       )
@@ -221,7 +222,7 @@ export class AccountPicker extends React.Component<
 
   private getItemAriaLabel = (item: IAccountListItem) =>
     item.account === null
-      ? NoAccountLabel
+      ? t(NoAccountLabel)
       : `@${item.account.login} ${item.account.friendlyEndpoint}`
 
   private renderGroupHeader = (identifier: string) => (
@@ -234,13 +235,13 @@ export class AccountPicker extends React.Component<
   private renderButtonContent() {
     const account = this.props.selectedAccount
     if (account === null && this.props.onNoAccountSelected !== undefined) {
-      return <div className="account no-account">{NoAccountLabel}</div>
+      return <div className="account no-account">{t(NoAccountLabel)}</div>
     }
 
     if (account === null) {
       return (
         <div className="account placeholder">
-          {__DARWIN__ ? 'Choose an Account…' : 'Choose an account…'}
+          {__DARWIN__ ? t('Choose an Account…') : t('Choose an account…')}
         </div>
       )
     }
@@ -260,9 +261,9 @@ export class AccountPicker extends React.Component<
     return (
       <PopoverDropdown
         className="account-picker"
-        contentTitle="Choose an account"
+        contentTitle={t('Choose an account')}
         buttonContent={this.renderButtonContent()}
-        label="Account"
+        label={t('Account')}
         ref={this.popoverRef}
         openButtonClassName={this.props.openButtonClassName}
       >
