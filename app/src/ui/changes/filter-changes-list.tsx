@@ -894,7 +894,7 @@ export class FilterChangesList extends React.Component<
     prepopulateCommitSummary: boolean
   ) {
     if (!prepopulateCommitSummary) {
-      return 'Summary (required)'
+      return t('Summary (required)')
     }
 
     const firstFile = files[0]

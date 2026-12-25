@@ -312,6 +312,27 @@
     }
   }
 
+  .appearance-preferences {
+    max-height: 60vh;
+    overflow-y: auto;
+
+    .language-restart-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--spacing);
+      margin-top: var(--spacing-half);
+
+      .settings-description {
+        margin: 0;
+      }
+
+      .button-component {
+        flex-shrink: 0;
+      }
+    }
+  }
+
   .settings-description,
   .git-settings-description {
     margin-top: var(--spacing);
