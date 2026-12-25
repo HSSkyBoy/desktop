@@ -35,6 +35,7 @@ import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
 import { Select } from '../lib/select'
 import { ICommitIdentitySettings } from '../../lib/managed-commit-identity'
+import { t } from '../../lib/i18n'
 
 interface IRepositorySettingsProps {
   readonly commitIdentitySettings?: ICommitIdentitySettings
@@ -181,7 +182,7 @@ export class RepositorySettings extends React.Component<
     return (
       <Dialog
         id="repository-settings"
-        title={__DARWIN__ ? 'Repository Settings' : 'Repository settings'}
+        title={__DARWIN__ ? t('Repository Settings') : t('Repository settings')}
         onDismissed={this.props.onDismissed}
         onSubmit={this.onSubmit}
         disabled={this.state.disabled}
@@ -196,20 +197,20 @@ export class RepositorySettings extends React.Component<
           >
             <span>
               <Octicon className="icon" symbol={octicons.server} />
-              Remote
+              {t('Remote')}
             </span>
             <span>
               <Octicon className="icon" symbol={octicons.file} />
-              {__DARWIN__ ? 'Ignored Files' : 'Ignored files'}
+              {__DARWIN__ ? t('Ignored Files') : t('Ignored files')}
             </span>
             <span>
               <Octicon className="icon" symbol={octicons.gitCommit} />
-              {__DARWIN__ ? 'Git Config' : 'Git config'}
+              {__DARWIN__ ? t('Git Config') : t('Git config')}
             </span>
             {showForkSettings && (
               <span>
                 <Octicon className="icon" symbol={octicons.repoForked} />
-                {__DARWIN__ ? 'Fork Behavior' : 'Fork behavior'}
+                {__DARWIN__ ? t('Fork Behavior') : t('Fork behavior')}
               </span>
             )}
           </TabBar>
@@ -218,7 +219,7 @@ export class RepositorySettings extends React.Component<
         </div>
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText="Save"
+            okButtonText={t('Save')}
             okButtonDisabled={this.state.saveDisabled}
           />
         </DialogFooter>

@@ -16,6 +16,7 @@ import { showOpenDialog } from '../main-process-proxy'
 import { Ref } from '../lib/ref'
 import { InputError } from '../lib/input-description/input-error'
 import { IAccessibleMessage } from '../../models/accessible-message'
+import { t, tNodes } from '../../lib/i18n'
 
 interface IAddExistingRepositoryProps {
   readonly dispatcher: Dispatcher
@@ -127,8 +128,9 @@ export class AddExistingRepository extends React.Component<
       return null
     }
 
-    const msg =
+    const msg = t(
       'This directory appears to be a bare repository. Bare repositories are not currently supported.'
+    )
 
     return { screenReaderMessage: msg, displayedMessage: msg }
   }
@@ -187,19 +189,25 @@ export class AddExistingRepository extends React.Component<
 
     const displayedMessage = (
       <>
-        <p>This directory does not appear to be a Git repository.</p>
+        <p>{t('This directory does not appear to be a Git repository.')}</p>
         <p>
-          Would you like to{' '}
-          <LinkButton onClick={this.onCreateRepositoryClicked}>
-            create a repository
-          </LinkButton>{' '}
-          here instead?
+          {tNodes(
+            'Would you like to <link>create a repository</link> here instead?',
+            {
+              link: text => (
+                <LinkButton onClick={this.onCreateRepositoryClicked}>
+                  {text}
+                </LinkButton>
+              ),
+            }
+          )}
         </p>
       </>
     )
 
-    const screenReaderMessage =
+    const screenReaderMessage = t(
       'This directory does not appear to be a Git repository. Would you like to create a repository here instead?'
+    )
 
     return { screenReaderMessage, displayedMessage }
   }
@@ -230,7 +238,9 @@ export class AddExistingRepository extends React.Component<
     return (
       <Dialog
         id="add-existing-repository"
-        title={__DARWIN__ ? 'Add Local Repository' : 'Add local repository'}
+        title={
+          __DARWIN__ ? t('Add Local Repository') : t('Add local repository')
+        }
         onSubmit={this.addRepository}
         onDismissed={this.props.onDismissed}
         loading={this.state.isTrustingRepository}
@@ -240,19 +250,21 @@ export class AddExistingRepository extends React.Component<
             <TextBox
               ref={this.pathTextBoxRef}
               value={this.state.path}
-              label={__DARWIN__ ? 'Local Path' : 'Local path'}
-              placeholder="repository path"
+              label={__DARWIN__ ? t('Local Path') : t('Local path')}
+              placeholder={t('repository path')}
               onValueChanged={this.onPathChanged}
               ariaDescribedBy="add-existing-repository-path-error"
             />
-            <Button onClick={this.showFilePicker}>Choose…</Button>
+            <Button onClick={this.showFilePicker}>{t('Choose…')}</Button>
           </Row>
           {this.renderErrors()}
         </DialogContent>
 
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText={__DARWIN__ ? 'Add Repository' : 'Add repository'}
+            okButtonText={
+              __DARWIN__ ? t('Add Repository') : t('Add repository')
+            }
           />
         </DialogFooter>
       </Dialog>

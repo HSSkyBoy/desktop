@@ -4,6 +4,7 @@ import { Checkbox, CheckboxValue } from '../lib/checkbox'
 import { LinkButton } from '../lib/link-button'
 import { SamplesURL } from '../../lib/stats'
 import { isWindowsOpenSSHAvailable } from '../../lib/ssh/ssh'
+import { t, tNodes } from '../../lib/i18n'
 
 interface IAdvancedPreferencesProps {
   readonly useWindowsOpenSSH: boolean
@@ -77,8 +78,12 @@ export class Advanced extends React.Component<
   private reportDesktopUsageLabel() {
     return (
       <span>
-        Help GitHub Desktop improve by submitting{' '}
-        <LinkButton uri={SamplesURL}>usage stats</LinkButton>
+        {tNodes(
+          'Help GitHub Desktop improve by submitting <link>usage stats</link>',
+          {
+            link: text => <LinkButton uri={SamplesURL}>{text}</LinkButton>,
+          }
+        )}
       </span>
     )
   }
@@ -87,9 +92,9 @@ export class Advanced extends React.Component<
     return (
       <DialogContent>
         <div className="advanced-section">
-          <h2>Background updates</h2>
+          <h2>{t('Background updates')}</h2>
           <Checkbox
-            label="Show status icons in the repository list"
+            label={t('Show status icons in the repository list')}
             value={
               this.props.repositoryIndicatorsEnabled
                 ? CheckboxValue.On
@@ -100,19 +105,19 @@ export class Advanced extends React.Component<
           />
           <div id="periodic-fetch-description" className="settings-description">
             <p>
-              These icons indicate which repositories have local or remote
-              changes, and require the periodic fetching of repositories that
-              are not currently selected.
+              {t(
+                'These icons indicate which repositories have local or remote changes, and require the periodic fetching of repositories that are not currently selected.'
+              )}
             </p>
             <p>
-              Turning this off will not stop the periodic fetching of your
-              currently selected repository, but may improve overall app
-              performance for users with many repositories.
+              {t(
+                'Turning this off will not stop the periodic fetching of your currently selected repository, but may improve overall app performance for users with many repositories.'
+              )}
             </p>
           </div>
         </div>
         <div className="advanced-section">
-          <h2>Usage</h2>
+          <h2>{t('Usage')}</h2>
           <Checkbox
             label={this.reportDesktopUsageLabel()}
             value={
@@ -123,11 +128,11 @@ export class Advanced extends React.Component<
             onChange={this.onReportingOptOutChanged}
           />
         </div>
-        <h2>Network and credentials</h2>
+        <h2>{t('Network and credentials')}</h2>
         {this.renderSSHSettings()}
         <div className="advanced-section">
           <Checkbox
-            label={'Use Git Credential Manager'}
+            label={t('Use Git Credential Manager')}
             value={
               this.state.useExternalCredentialHelper
                 ? CheckboxValue.On
@@ -141,12 +146,14 @@ export class Advanced extends React.Component<
             className="settings-description"
           >
             <p>
-              Use{' '}
-              <LinkButton uri="https://gh.io/gcm">
-                Git Credential Manager{' '}
-              </LinkButton>{' '}
-              for private repositories outside of GitHub.com. This feature is
-              experimental and subject to change.
+              {tNodes(
+                'Use <link>Git Credential Manager</link> for private repositories outside of GitHub.com. This feature is experimental and subject to change.',
+                {
+                  link: text => (
+                    <LinkButton uri="https://gh.io/gcm">{text}</LinkButton>
+                  ),
+                }
+              )}
             </p>
           </div>
         </div>
@@ -162,7 +169,7 @@ export class Advanced extends React.Component<
     return (
       <div className="advanced-section">
         <Checkbox
-          label="Use system OpenSSH (recommended)"
+          label={t('Use system OpenSSH (recommended)')}
           value={
             this.props.useWindowsOpenSSH ? CheckboxValue.On : CheckboxValue.Off
           }

@@ -12,6 +12,7 @@ import {
   openNotificationSettings,
   requestNotificationsPermission,
 } from '../main-process-proxy'
+import { t, tNodes } from '../../lib/i18n'
 
 interface INotificationPreferencesProps {
   readonly notificationsEnabled: boolean
@@ -52,9 +53,9 @@ export class Notifications extends React.Component<
     return (
       <DialogContent>
         <div className="advanced-section">
-          <h2>Notifications</h2>
+          <h2>{t('Notifications')}</h2>
           <Checkbox
-            label="Enable notifications"
+            label={t('Enable notifications')}
             value={
               this.props.notificationsEnabled
                 ? CheckboxValue.On
@@ -63,8 +64,10 @@ export class Notifications extends React.Component<
             onChange={this.onNotificationsEnabledChanged}
           />
           <p className="settings-description">
-            Allows the display of notifications when high-signal events take
-            place in the current repository.{this.renderNotificationHint()}
+            {t(
+              'Allows the display of notifications when high-signal events take place in the current repository.'
+            )}
+            {this.renderNotificationHint()}
           </p>
         </div>
       </DialogContent>
@@ -104,11 +107,16 @@ export class Notifications extends React.Component<
       return (
         <>
           {' '}
-          You need to{' '}
-          <LinkButton onClick={this.onGrantNotificationPermission}>
-            grant permission
-          </LinkButton>{' '}
-          to display these notifications from GitHub Desktop.
+          {tNodes(
+            'You need to <link>grant permission</link> to display these notifications from GitHub Desktop.',
+            {
+              link: text => (
+                <LinkButton onClick={this.onGrantNotificationPermission}>
+                  {text}
+                </LinkButton>
+              ),
+            }
+          )}
         </>
       )
     }
@@ -122,28 +130,33 @@ export class Notifications extends React.Component<
     if (warnNotificationsDenied) {
       return (
         <div className="setting-hint-warning">
-          <span className="warning-icon">⚠️</span> GitHub Desktop has no
-          permission to display notifications. Please, enable them in the{' '}
-          <LinkButton onClick={openNotificationSettings}>
-            Notifications Settings
-          </LinkButton>
-          .
+          <span className="warning-icon">⚠️</span>{' '}
+          {tNodes(
+            'GitHub Desktop has no permission to display notifications. Please, enable them in the <link>Notifications Settings</link>.',
+            {
+              link: text => (
+                <LinkButton onClick={openNotificationSettings}>
+                  {text}
+                </LinkButton>
+              ),
+            }
+          )}
         </div>
       )
     }
 
-    const verb = suggestConfigureNotifications
-      ? 'properly configured'
-      : 'enabled'
+    const key = suggestConfigureNotifications
+      ? 'Make sure notifications are properly configured for GitHub Desktop in the <link>Notifications Settings</link>.'
+      : 'Make sure notifications are enabled for GitHub Desktop in the <link>Notifications Settings</link>.'
 
     return (
       <>
         {' '}
-        Make sure notifications are {verb} for GitHub Desktop in the{' '}
-        <LinkButton onClick={openNotificationSettings}>
-          Notifications Settings
-        </LinkButton>
-        .
+        {tNodes(key, {
+          link: text => (
+            <LinkButton onClick={openNotificationSettings}>{text}</LinkButton>
+          ),
+        })}
       </>
     )
   }

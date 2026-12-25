@@ -32,6 +32,7 @@ import {
 } from '../../models/pull-request'
 import { KeyboardShortcut } from '../keyboard-shortcut/keyboard-shortcut'
 import { formatNumber } from '../../lib/format-number'
+import { t, tNodes } from '../../lib/i18n'
 
 function formatMenuItemLabel(text: string) {
   if (__WIN32__ || __LINUX__) {
@@ -212,9 +213,9 @@ export class NoChanges extends React.Component<
     if (__DARWIN__) {
       return 'Finder'
     } else if (__WIN32__) {
-      return 'Explorer'
+      return t('Explorer')
     }
-    return 'your File Manager'
+    return t('your File Manager')
   }
 
   private renderDiscoverabilityElements(menuItem: IMenuItemInfo) {
@@ -222,8 +223,14 @@ export class NoChanges extends React.Component<
 
     return (
       <>
-        {parentMenusText} menu or{' '}
-        {this.renderDiscoverabilityKeyboardShortcut(menuItem)}
+        {tNodes(
+          '{{menu}} menu or <shortcut></shortcut>',
+          {
+            shortcut: () =>
+              this.renderDiscoverabilityKeyboardShortcut(menuItem),
+          },
+          { menu: parentMenusText }
+        )}
       </>
     )
   }
@@ -268,7 +275,9 @@ export class NoChanges extends React.Component<
 
     return this.renderMenuBackedAction(
       'open-working-directory',
-      `View the files of your repository in ${fileManager}`,
+      t('View the files of your repository in {{fileManager}}', {
+        fileManager,
+      }),
       undefined,
       this.onShowInFileManagerClicked
     )
@@ -286,7 +295,7 @@ export class NoChanges extends React.Component<
 
     return this.renderMenuBackedAction(
       'view-repository-on-github',
-      `Open the repository page on GitHub in your browser`,
+      t('Open the repository page on GitHub in your browser'),
       undefined,
       this.onViewOnGitHubClicked
     )
@@ -322,14 +331,21 @@ export class NoChanges extends React.Component<
       return null
     }
 
-    const title = `Open the repository in your external editor`
+    const title = t('Open the repository in your external editor')
 
     const description = (
       <>
-        Select your editor in{' '}
-        <LinkButton onClick={this.openIntegrationPreferences}>
-          {__DARWIN__ ? 'Settings' : 'Options'}
-        </LinkButton>
+        {tNodes(
+          'Select your editor in <link>{{settings}}</link>',
+          {
+            link: text => (
+              <LinkButton onClick={this.openIntegrationPreferences}>
+                {text}
+              </LinkButton>
+            ),
+          },
+          { settings: __DARWIN__ ? t('Settings') : t('Options') }
+        )}
       </>
     )
 
@@ -435,11 +451,11 @@ export class NoChanges extends React.Component<
     return (
       <MenuBackedSuggestedAction
         key="view-stash-action"
-        title="View your stashed changes"
+        title={t('View your stashed changes')}
         menuItemId={itemId}
         description={description}
         discoverabilityContent={discoverabilityContent}
-        buttonText="View stash"
+        buttonText={t('View stash')}
         type="primary"
         disabled={menuItem !== null && !menuItem.enabled}
         onClick={this.onViewStashClicked}
@@ -473,10 +489,12 @@ export class NoChanges extends React.Component<
     return (
       <MenuBackedSuggestedAction
         key="publish-repository-action"
-        title="Publish your repository to GitHub"
-        description="This repository is currently only available on your local machine. By publishing it on GitHub you can share it, and collaborate with others."
+        title={t('Publish your repository to GitHub')}
+        description={t(
+          'This repository is currently only available on your local machine. By publishing it on GitHub you can share it, and collaborate with others.'
+        )}
         discoverabilityContent={discoverabilityContent}
-        buttonText="Publish repository"
+        buttonText={t('Publish repository')}
         menuItemId={itemId}
         type="primary"
         disabled={!menuItem.enabled}
@@ -522,11 +540,11 @@ export class NoChanges extends React.Component<
     return (
       <MenuBackedSuggestedAction
         key="publish-branch-action"
-        title="Publish your branch"
+        title={t('Publish your branch')}
         menuItemId={itemId}
         description={description}
         discoverabilityContent={discoverabilityContent}
-        buttonText="Publish branch"
+        buttonText={t('Publish branch')}
         type="primary"
         disabled={!menuItem.enabled}
         onClick={this.onPublishBranchClicked}
@@ -678,8 +696,8 @@ export class NoChanges extends React.Component<
       </>
     )
 
-    const title = `Create a Pull Request from your current branch`
-    const buttonText = `Create Pull Request`
+    const title = t('Create a Pull Request from your current branch')
+    const buttonText = t('Create Pull Request')
 
     const previewPullMenuItem = this.getMenuItemInfo('preview-pull-request')
 
@@ -769,10 +787,11 @@ export class NoChanges extends React.Component<
         <div className="content">
           <div className="interstitial-header">
             <div className="text">
-              <h1>No local changes</h1>
+              <h1>{t('No local changes')}</h1>
               <p>
-                There are no uncommitted changes in this repository. Here are
-                some friendly suggestions for what to do next.
+                {t(
+                  'There are no uncommitted changes in this repository. Here are some friendly suggestions for what to do next.'
+                )}
               </p>
             </div>
             <img src={PaperStackImage} className="blankslate-image" alt="" />

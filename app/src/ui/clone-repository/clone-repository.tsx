@@ -41,6 +41,7 @@ import {
   canonicalMutationPath,
   isRepositoryAffectedByAssistedCommit,
 } from '../../lib/git/repository-operation'
+import { t } from '../../lib/i18n'
 
 interface ICloneRepositoryProps {
   readonly dispatcher: Dispatcher
@@ -297,7 +298,7 @@ export class CloneRepository extends React.Component<
     return (
       <Dialog
         className="clone-repository"
-        title={__DARWIN__ ? 'Clone a Repository' : 'Clone a repository'}
+        title={__DARWIN__ ? t('Clone a Repository') : t('Clone a repository')}
         onSubmit={this.clone}
         onDismissed={this.props.onDismissed}
         loading={this.state.loading}
@@ -369,7 +370,10 @@ export class CloneRepository extends React.Component<
 
     return (
       <DialogFooter>
-        <OkCancelButtonGroup okButtonText="Clone" okButtonDisabled={disabled} />
+        <OkCancelButtonGroup
+          okButtonText={t('Clone')}
+          okButtonDisabled={disabled}
+        />
       </DialogFooter>
     )
   }

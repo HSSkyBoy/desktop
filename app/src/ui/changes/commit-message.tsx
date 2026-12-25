@@ -39,6 +39,7 @@ import { CommitOptions, Foldout, FoldoutType } from '../../lib/app-state'
 import { IAvatarUser, getAvatarUserFromAuthor } from '../../models/avatar'
 import { showContextualMenu } from '../../lib/menu-item'
 import { Account, isEnterpriseAccount } from '../../models/account'
+import { t, tNodes } from '../../lib/i18n'
 import {
   CommitMessageAvatar,
   CommitMessageAvatarWarningType,
@@ -1250,11 +1251,11 @@ export class CommitMessage extends React.Component<
   private get toggleCoAuthorsText(): string {
     return this.props.showCoAuthoredBy
       ? __DARWIN__
-        ? 'Remove Co-Authors'
-        : 'Remove co-authors'
+        ? t('Remove Co-Authors')
+        : t('Remove co-authors')
       : __DARWIN__
-      ? 'Add Co-Authors'
-      : 'Add co-authors'
+      ? t('Add Co-Authors')
+      : t('Add co-authors')
   }
 
   private getAddRemoveCoAuthorsMenuItem(): IMenuItem {
@@ -1281,8 +1282,8 @@ export class CommitMessage extends React.Component<
 
     return {
       label: __DARWIN__
-        ? 'Generate Commit Message with Copilot'
-        : 'Generate commit message with Copilot',
+        ? t('Generate Commit Message with Copilot')
+        : t('Generate commit message with Copilot'),
       action: () => {
         if (this.isBusy) {
           return
@@ -1341,11 +1342,11 @@ export class CommitMessage extends React.Component<
 
   private getCommitSpellcheckEnabilityMenuItem(isEnabled: boolean): IMenuItem {
     const enableLabel = __DARWIN__
-      ? 'Enable Commit Spellcheck'
-      : 'Enable commit spellcheck'
+      ? t('Enable Commit Spellcheck')
+      : t('Enable commit spellcheck')
     const disableLabel = __DARWIN__
-      ? 'Disable Commit Spellcheck'
-      : 'Disable commit spellcheck'
+      ? t('Disable Commit Spellcheck')
+      : t('Disable commit spellcheck')
     return {
       label: isEnabled ? disableLabel : enableLabel,
       action: () => this.props.onCommitSpellcheckEnabledChanged(!isEnabled),
@@ -1404,17 +1405,19 @@ export class CommitMessage extends React.Component<
     const noFilesSelected = filesSelected.length === 0
     const noChangesAvailable = !commitToAmend && noFilesSelected
 
-    let ariaLabel = 'Generate commit message with Copilot'
+    let ariaLabel = t('Generate commit message with Copilot')
     const canCancelGenerateCommitMessage = this.canCancelGenerateCommitMessage
     const showCancelGenerateCommitMessage =
       isGeneratingCommitMessage === true && canCancelGenerateCommitMessage
 
     if (!isGeneratingCommitMessage && noChangesAvailable) {
-      ariaLabel += '. Files must be selected to generate a commit message.'
+      ariaLabel = t(
+        'Generate commit message with Copilot. Files must be selected to generate a commit message.'
+      )
     } else if (showCancelGenerateCommitMessage) {
-      ariaLabel = 'Cancel generating commit details'
+      ariaLabel = t('Cancel generating commit details')
     } else if (isGeneratingCommitMessage) {
-      ariaLabel = 'Generating commit details…'
+      ariaLabel = t('Generating commit details…')
     }
 
     return (
@@ -1454,7 +1457,7 @@ export class CommitMessage extends React.Component<
   }
 
   private renderCommitOptionsButton() {
-    const ariaLabel = 'Configure commit options'
+    const ariaLabel = t('Configure commit options')
 
     return (
       <>
@@ -1504,7 +1507,7 @@ export class CommitMessage extends React.Component<
           this.props.canPushAfterCommit !== false &&
           this.props.commitToAmend === null &&
           !this.props.repository.isTutorialRepository,
-        label: 'Push after committing',
+        label: t('Push after committing'),
         action: this.onPushAfterCommitChanged,
       })
     }
@@ -1513,7 +1516,7 @@ export class CommitMessage extends React.Component<
       type: 'checkbox',
       checked: this.props.skipCommitHooks,
       enabled: !this.isBusy,
-      label: __DARWIN__ ? 'Bypass Commit Hooks' : 'Bypass Commit hooks',
+      label: __DARWIN__ ? t('Bypass Commit Hooks') : t('Bypass Commit hooks'),
       action: () => {
         this.updateCommitOptions({
           skipCommitHooks: !this.props.skipCommitHooks,
@@ -1526,8 +1529,8 @@ export class CommitMessage extends React.Component<
       checked: this.props.signOffCommits,
       enabled: !this.isBusy,
       label: __DARWIN__
-        ? 'Add Signed-off-by Trailer'
-        : 'Add Signed-off-by trailer',
+        ? t('Add Signed-off-by Trailer')
+        : t('Add Signed-off-by trailer'),
       action: () => {
         this.updateCommitOptions({
           signOffCommits: !this.props.signOffCommits,
@@ -1540,7 +1543,7 @@ export class CommitMessage extends React.Component<
         type: 'checkbox',
         checked: this.props.allowEmptyCommit,
         enabled: !this.isBusy,
-        label: __DARWIN__ ? 'Allow Empty Commit' : 'Allow empty commit',
+        label: __DARWIN__ ? t('Allow Empty Commit') : t('Allow empty commit'),
         action: () => {
           this.updateCommitOptions({
             allowEmptyCommit: !this.props.allowEmptyCommit,
@@ -1942,49 +1945,42 @@ export class CommitMessage extends React.Component<
     const isCommitting =
       this.props.isCommitting || this.props.isCreatingCopilotAssistedCommits
 
-    const amendVerb = isCommitting ? 'Amending' : 'Amend'
-    const commitVerb = isCommitting ? 'Committing' : 'Commit'
+    const amendVerb = isCommitting ? t('Amending') : t('Amend')
+    const commitVerb = isCommitting ? t('Committing') : t('Commit')
     const isAmending = commitToAmend !== null
 
     return isAmending ? amendVerb : commitVerb
   }
 
   private getCommittingButtonText() {
-    const { branch } = this.props
+    const { branch, filesToBeCommittedCount } = this.props
     const verb = this.getButtonVerb()
 
     if (branch === null) {
       return verb
     }
 
-    /** N.B. For screen reader users, this string literal is important! This was
-     * moved into a string literal because when it was JSX it was interpreted
-     * as three separate strings "Verb" and "Count" and "to" and even tho
-     * visually it was correctly adding spacings, for screen reader users it was
-     * not and putting them all to together as one word. */
-    const action = `${verb} ${this.getFilesToBeCommittedButtonText()}to `
-
-    return (
-      <>
-        {action}
-        <strong>{branch}</strong>
-      </>
-    )
-  }
-
-  private getFilesToBeCommittedButtonText() {
-    const { filesToBeCommittedCount } = this.props
-
     if (
       filesToBeCommittedCount === undefined ||
       filesToBeCommittedCount === 0
     ) {
-      return ''
+      return tNodes(
+        '{{verb}} to <strong>{{branch}}</strong>',
+        { strong: text => <strong>{text}</strong> },
+        { verb, branch }
+      )
     }
 
-    const pluralizedFile = filesToBeCommittedCount > 1 ? 'files' : 'file'
+    const key =
+      filesToBeCommittedCount === 1
+        ? '{{verb}} {{count}} file to <strong>{{branch}}</strong>'
+        : '{{verb}} {{count}} files to <strong>{{branch}}</strong>'
 
-    return `${filesToBeCommittedCount} ${pluralizedFile} `
+    return tNodes(
+      key,
+      { strong: text => <strong>{text}</strong> },
+      { verb, count: filesToBeCommittedCount, branch }
+    )
   }
 
   private getCommittingButtonTitle() {
@@ -1995,7 +1991,7 @@ export class CommitMessage extends React.Component<
       return verb
     }
 
-    return `${verb} to ${branch}`
+    return t('{{verb}} to {{branch}}', { verb, branch })
   }
 
   private getButtonText() {
@@ -2018,7 +2014,7 @@ export class CommitMessage extends React.Component<
 
     const isAmending = commitToAmend !== null
     return isAmending
-      ? `${this.getButtonVerb()} last commit`
+      ? t('{{verb}} last commit', { verb: this.getButtonVerb() })
       : this.getCommittingButtonTitle()
   }
 
@@ -2029,15 +2025,15 @@ export class CommitMessage extends React.Component<
 
     const isSummaryBlank = isEmptyOrWhitespace(this.summaryOrPlaceholder)
     if (isSummaryBlank) {
-      return `A commit summary is required to commit`
+      return t('A commit summary is required to commit')
     } else if (
       !this.props.anyFilesSelected &&
       this.props.anyFilesAvailable &&
       !this.props.allowEmptyCommit
     ) {
-      return `Select one or more files to commit`
+      return t('Select one or more files to commit')
     } else if (this.props.isCommitting) {
-      return `Committing changes…`
+      return t('Committing changes…')
     }
 
     return undefined
@@ -2068,7 +2064,7 @@ export class CommitMessage extends React.Component<
       <>
         {loading}
         {isGeneratingCommitMessage
-          ? 'Generating commit details…'
+          ? t('Generating commit details…')
           : this.getButtonText()}
       </>
     )
@@ -2359,9 +2355,9 @@ export class CommitMessage extends React.Component<
               <AutocompletingInput
                 required={true}
                 label={
-                  this.props.showInputLabels === true ? 'Summary' : undefined
+                  this.props.showInputLabels === true ? t('Summary') : undefined
                 }
-                screenReaderLabel="Commit summary"
+                screenReaderLabel={t('Commit summary')}
                 className={summaryInputClassName}
                 placeholder={placeholder}
                 value={this.state.commitMessage.summary}
@@ -2385,7 +2381,9 @@ export class CommitMessage extends React.Component<
               this.renderRuleFailurePopover()}
 
             {this.props.showInputLabels === true && (
-              <label htmlFor="commit-message-description">Description</label>
+              <label htmlFor="commit-message-description">
+                {t('Description')}
+              </label>
             )}
             <FocusContainer
               className="description-focus-container"
@@ -2396,10 +2394,10 @@ export class CommitMessage extends React.Component<
                 className={descriptionClassName}
                 screenReaderLabel={
                   this.props.showInputLabels !== true
-                    ? 'Commit description'
+                    ? t('Commit description')
                     : undefined
                 }
-                placeholder="Description"
+                placeholder={t('Description')}
                 value={this.state.commitMessage.description || ''}
                 onValueChanged={this.onDescriptionChanged}
                 autocompletionProviders={
