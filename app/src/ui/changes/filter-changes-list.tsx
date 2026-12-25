@@ -558,11 +558,11 @@ export class FilterChangesList extends React.Component<
     const label =
       files.length === 1
         ? __DARWIN__
-          ? `Discard Changes`
-          : `Discard changes`
+          ? t('Discard Changes')
+          : t('Discard changes')
         : __DARWIN__
-        ? `Discard ${files.length} Selected Changes`
-        : `Discard ${files.length} selected changes`
+        ? t('Discard {{count}} Selected Changes', { count: files.length })
+        : t('Discard {{count}} selected changes', { count: files.length })
 
     return this.props.askForConfirmationOnDiscardChanges ? `${label}…` : label
   }
@@ -582,15 +582,17 @@ export class FilterChangesList extends React.Component<
       hasConflictedFiles(this.props.workingDirectory)
 
     const stashAllChangesLabel = __DARWIN__
-      ? 'Stash All Changes'
-      : 'Stash all changes'
+      ? t('Stash All Changes')
+      : t('Stash all changes')
     const confirmStashAllChangesLabel = __DARWIN__
-      ? 'Stash All Changes…'
-      : 'Stash all changes…'
+      ? t('Stash All Changes…')
+      : t('Stash all changes…')
 
     const items: IMenuItem[] = [
       {
-        label: __DARWIN__ ? 'Discard All Changes…' : 'Discard all changes…',
+        label: __DARWIN__
+          ? t('Discard All Changes…')
+          : t('Discard all changes…'),
         action: this.onDiscardAllChanges,
         enabled: hasLocalChanges,
       },
@@ -677,7 +679,7 @@ export class FilterChangesList extends React.Component<
     const { externalEditorLabel } = this.props
 
     const openInExternalEditor = externalEditorLabel
-      ? `Open in ${externalEditorLabel}`
+      ? t('Open in {{app}}', { app: externalEditorLabel })
       : DefaultEditorLabel
 
     return {
@@ -733,8 +735,8 @@ export class FilterChangesList extends React.Component<
       const enabled = Path.basename(path) !== GitIgnoreFileName
       items.push({
         label: __DARWIN__
-          ? 'Ignore File (Add to .gitignore)'
-          : 'Ignore file (add to .gitignore)',
+          ? t('Ignore File (Add to .gitignore)')
+          : t('Ignore file (add to .gitignore)'),
         action: () => this.props.onIgnoreFile(path),
         enabled,
       })
@@ -755,8 +757,8 @@ export class FilterChangesList extends React.Component<
 
         items.push({
           label: __DARWIN__
-            ? 'Ignore Folder (Add to .gitignore)'
-            : 'Ignore folder (add to .gitignore)',
+            ? t('Ignore Folder (Add to .gitignore)')
+            : t('Ignore folder (add to .gitignore)'),
           submenu,
           enabled,
         })
@@ -764,8 +766,12 @@ export class FilterChangesList extends React.Component<
     } else if (paths.length > 1) {
       items.push({
         label: __DARWIN__
-          ? `Ignore ${paths.length} Selected Files (Add to .gitignore)`
-          : `Ignore ${paths.length} selected files (add to .gitignore)`,
+          ? t('Ignore {{count}} Selected Files (Add to .gitignore)', {
+              count: paths.length,
+            })
+          : t('Ignore {{count}} selected files (add to .gitignore)', {
+              count: paths.length,
+            }),
         action: () => {
           // Filter out any .gitignores that happens to be selected, ignoring
           // those doesn't make sense.
@@ -784,8 +790,12 @@ export class FilterChangesList extends React.Component<
       .forEach(extension => {
         items.push({
           label: __DARWIN__
-            ? `Ignore All ${extension} Files (Add to .gitignore)`
-            : `Ignore all ${extension} files (add to .gitignore)`,
+            ? t('Ignore All {{extension}} Files (Add to .gitignore)', {
+                extension,
+              })
+            : t('Ignore all {{extension}} files (add to .gitignore)', {
+                extension,
+              }),
           action: () => this.props.onIgnorePattern(`*${extension}`),
         })
       })
@@ -795,16 +805,16 @@ export class FilterChangesList extends React.Component<
         { type: 'separator' },
         {
           label: __DARWIN__
-            ? 'Include Selected Files'
-            : 'Include selected files',
+            ? t('Include Selected Files')
+            : t('Include selected files'),
           action: () => {
             selectedFiles.map(file => this.props.onIncludeChanged(file, true))
           },
         },
         {
           label: __DARWIN__
-            ? 'Exclude Selected Files'
-            : 'Exclude selected files',
+            ? t('Exclude Selected Files')
+            : t('Exclude selected files'),
           action: () => {
             selectedFiles.map(file => this.props.onIncludeChanged(file, false))
           },

@@ -2,6 +2,7 @@ import * as React from 'react'
 import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
 import { Banner } from './banner'
+import { tNodes } from '../../lib/i18n'
 
 export function BranchAlreadyUpToDate({
   ourBranch,
@@ -15,14 +16,22 @@ export function BranchAlreadyUpToDate({
   const message =
     theirBranch !== undefined ? (
       <span>
-        <strong>{ourBranch}</strong>
-        {' is already up to date with '}
-        <strong>{theirBranch}</strong>
+        {tNodes(
+          '<our>{{ourBranch}}</our> is already up to date with <their>{{theirBranch}}</their>',
+          {
+            our: text => <strong>{text}</strong>,
+            their: text => <strong>{text}</strong>,
+          },
+          { ourBranch, theirBranch }
+        )}
       </span>
     ) : (
       <span>
-        <strong>{ourBranch}</strong>
-        {' is already up to date'}
+        {tNodes(
+          '<our>{{ourBranch}}</our> is already up to date',
+          { our: text => <strong>{text}</strong> },
+          { ourBranch }
+        )}
       </span>
     )
 

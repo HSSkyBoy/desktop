@@ -16,6 +16,7 @@ import { Banner } from './banner'
 import { ReleaseNotesUri } from '../lib/releases'
 import { RichText } from '../lib/rich-text'
 import { Emoji } from '../../lib/emoji'
+import { tNodes } from '../../lib/i18n'
 
 interface IUpdateAvailableProps {
   readonly dispatcher: Dispatcher
@@ -131,11 +132,17 @@ export class UpdateAvailable extends React.Component<IUpdateAvailableProps> {
 
     return (
       <span onSubmit={this.updateNow}>
-        An updated version of GitHub Desktop is available and will be installed
-        at the next launch. See{' '}
-        <LinkButton onClick={this.showReleaseNotes}>what's new</LinkButton> or{' '}
-        <LinkButton onClick={this.updateNow}>restart GitHub Desktop</LinkButton>
-        .
+        {tNodes(
+          "An updated version of GitHub Desktop is available and will be installed at the next launch. See <notes>what's new</notes> or <restart>restart GitHub Desktop</restart>.",
+          {
+            notes: text => (
+              <LinkButton onClick={this.showReleaseNotes}>{text}</LinkButton>
+            ),
+            restart: text => (
+              <LinkButton onClick={this.updateNow}>{text}</LinkButton>
+            ),
+          }
+        )}
       </span>
     )
   }

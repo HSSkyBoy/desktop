@@ -5,6 +5,7 @@ import { revealInFileManager } from '../../lib/app-shell'
 
 import { LinkButton } from '../lib/link-button'
 import { RevealInFileManagerLabel } from '../lib/context-menu'
+import { t } from '../../lib/i18n'
 
 interface IBinaryFileProps {
   readonly repository: Repository
@@ -21,7 +22,7 @@ export class BinaryFile extends React.Component<IBinaryFileProps, {}> {
   public render() {
     return (
       <div className="panel binary" id="diff">
-        <div className="image-header">This binary file has changed.</div>
+        <div className="image-header">{t('This binary file has changed.')}</div>
         <div className="image-header">
           <LinkButton onClick={this.reveal} disabled={this.props.disabled}>
             {RevealInFileManagerLabel}

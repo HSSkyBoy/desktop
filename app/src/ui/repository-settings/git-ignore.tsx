@@ -3,6 +3,7 @@ import { DialogContent } from '../dialog'
 import { TextArea } from '../lib/text-area'
 import { LinkButton } from '../lib/link-button'
 import { Ref } from '../lib/ref'
+import { t, tNodes } from '../../lib/i18n'
 
 interface IGitIgnoreProps {
   readonly text: string | null
@@ -16,18 +17,23 @@ export class GitIgnore extends React.Component<IGitIgnoreProps, {}> {
     return (
       <DialogContent>
         <p id="ignored-files-description">
-          Editing <Ref>.gitignore</Ref>. This file specifies intentionally
-          untracked files that Git should ignore. Files already tracked by Git
-          are not affected.{' '}
-          <LinkButton onClick={this.props.onShowExamples}>
-            Learn more about gitignore files
-          </LinkButton>
+          {tNodes(
+            'Editing <ref>.gitignore</ref>. This file specifies intentionally untracked files that Git should ignore. Files already tracked by Git are not affected. <link>Learn more about gitignore files</link>',
+            {
+              ref: text => <Ref>{text}</Ref>,
+              link: text => (
+                <LinkButton onClick={this.props.onShowExamples}>
+                  {text}
+                </LinkButton>
+              ),
+            }
+          )}
         </p>
 
         <TextArea
-          ariaLabel="Ignored files"
+          ariaLabel={t('Ignored files')}
           ariaDescribedBy="ignored-files-description"
-          placeholder="Ignored files"
+          placeholder={t('Ignored files')}
           value={this.props.text || ''}
           onValueChanged={this.props.onIgnoreTextChanged}
           textareaClassName="gitignore"

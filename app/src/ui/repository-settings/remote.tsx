@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { IRemote } from '../../models/remote'
 import { TextBox } from '../lib/text-box'
+import { t } from '../../lib/i18n'
 
 interface IRemoteProps {
   /** The remote being shown. */
@@ -16,11 +17,15 @@ export class Remote extends React.Component<IRemoteProps, {}> {
     const remote = this.props.remote
     return (
       <TextBox
-        placeholder="Remote URL"
+        placeholder={t('Remote URL')}
         label={
           __DARWIN__
-            ? `Primary Remote Repository (${remote.name}) URL`
-            : `Primary remote repository (${remote.name}) URL`
+            ? t('Primary Remote Repository ({{remote}}) URL', {
+                remote: remote.name,
+              })
+            : t('Primary remote repository ({{remote}}) URL', {
+                remote: remote.name,
+              })
         }
         value={remote.url}
         onValueChanged={this.props.onRemoteUrlChanged}
