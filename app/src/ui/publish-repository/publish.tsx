@@ -17,6 +17,7 @@ import {
 } from '../../models/publish-settings'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
 import { SignInResult } from '../../lib/stores/sign-in-store'
+import { t } from '../../lib/i18n'
 
 interface IPublishProps {
   readonly dispatcher: Dispatcher
@@ -123,7 +124,7 @@ export class Publish extends React.Component<IPublishProps, IPublishState> {
     return (
       <Dialog
         id="publish-repository"
-        title={__DARWIN__ ? 'Publish Repository' : 'Publish repository'}
+        title={__DARWIN__ ? t('Publish Repository') : t('Publish repository')}
         onDismissed={this.props.onDismissed}
         onSubmit={this.publishRepository}
         disabled={this.state.publishing}
@@ -210,19 +211,21 @@ export class Publish extends React.Component<IPublishProps, IPublishState> {
   }
 
   private renderSignIn() {
-    const signInTitle = __DARWIN__ ? 'Sign In' : 'Sign in'
+    const signInTitle = __DARWIN__ ? t('Sign In') : t('Sign in')
     return (
       <>
         <CallToAction actionTitle={signInTitle} onAction={this.signInDotCom}>
           <div>
-            Sign in to your GitHub.com account to publish your repository.
+            {t(
+              'Sign in to your GitHub.com account to publish your repository.'
+            )}
           </div>
         </CallToAction>
         <Row className="sign-in-enterprise">
           <LinkButton onClick={this.signInEnterprise}>
             {__DARWIN__
-              ? 'Sign In to GitHub Enterprise'
-              : 'Sign in to GitHub Enterprise'}
+              ? t('Sign In to GitHub Enterprise')
+              : t('Sign in to GitHub Enterprise')}
           </LinkButton>
         </Row>
       </>
@@ -241,7 +244,7 @@ export class Publish extends React.Component<IPublishProps, IPublishState> {
       <DialogFooter>
         <OkCancelButtonGroup
           okButtonText={
-            __DARWIN__ ? 'Publish Repository' : 'Publish repository'
+            __DARWIN__ ? t('Publish Repository') : t('Publish repository')
           }
           okButtonDisabled={disabled}
         />

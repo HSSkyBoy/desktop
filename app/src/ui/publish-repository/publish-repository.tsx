@@ -12,6 +12,7 @@ import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
 import { RepositoryPublicationSettings } from '../../models/publish-settings'
 import { AccountPicker } from '../account-picker'
+import { t } from '../../lib/i18n'
 
 interface IPublishRepositoryProps {
   /**
@@ -126,7 +127,7 @@ export class PublishRepository extends React.Component<
     const options = new Array<JSX.Element>()
     options.push(
       <option value={-1} key={-1}>
-        None
+        {t('None')}
       </option>
     )
 
@@ -147,7 +148,7 @@ export class PublishRepository extends React.Component<
 
     return (
       <Select
-        label="Organization"
+        label={t('Organization')}
         value={selectedIndex.toString()}
         onChange={this.onOrgChange}
       >
@@ -171,7 +172,7 @@ export class PublishRepository extends React.Component<
 
         <Row>
           <TextBox
-            label="Name"
+            label={t('Name')}
             value={this.name}
             onValueChanged={this.onNameChange}
           />
@@ -181,7 +182,7 @@ export class PublishRepository extends React.Component<
 
         <Row>
           <TextBox
-            label="Description"
+            label={t('Description')}
             value={this.props.settings.description}
             onValueChanged={this.onDescriptionChange}
           />
@@ -194,7 +195,7 @@ export class PublishRepository extends React.Component<
               checked={this.props.settings.private}
               onChange={this.onPrivateChange}
             />
-            Keep this code private
+            {t('Keep this code private')}
           </label>
         </Row>
 
@@ -212,7 +213,7 @@ export class PublishRepository extends React.Component<
     return (
       <Row className="warning-helper-text">
         <Octicon symbol={octicons.alert} />
-        Will be created as {sanitizedName}
+        {t('Will be created as {{name}}', { name: sanitizedName })}
       </Row>
     )
   }

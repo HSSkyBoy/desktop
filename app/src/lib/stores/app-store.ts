@@ -4,6 +4,7 @@ import { AssistedCommitCoordinator } from '../assisted-commit/coordinator'
 import { recordAssistedCommitMetric } from '../assisted-commit/metrics'
 import { createExternalAuthorshipManager } from '../external-authorship'
 import { getStatus } from '../git/status'
+import { t } from '../i18n'
 import * as Path from 'path'
 import {
   CommitIdentityMode,
@@ -6321,7 +6322,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
     options?: PushOptions
   ): Promise<void> {
     const gitStore = this.gitStoreCache.get(repository)
-    const pushTitle = `Pushing to ${remote.name}`
+    const pushTitle = t('Pushing to {{remote}}', { remote: remote.name })
     const pushWeight = (2.5 / 3.5) * 0.9
     const fetchWeight = (1 / 3.5) * 0.9
     this.updatePushPullFetchProgress(repository, {
@@ -6570,7 +6571,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
           }
         }
 
-        const title = `Pulling ${remote.name}`
+        const title = t('Pulling {{remote}}', { remote: remote.name })
         const kind = 'pull'
         this.updatePushPullFetchProgress(repository, {
           kind,
