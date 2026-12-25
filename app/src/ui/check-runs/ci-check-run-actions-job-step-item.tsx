@@ -14,6 +14,7 @@ import {
 import { TooltippedContent } from '../lib/tooltipped-content'
 import { TooltipDirection } from '../lib/tooltip'
 import { Button } from '../lib/button'
+import { t } from '../../lib/i18n'
 
 interface ICICheckRunActionsJobStepListItemProps {
   readonly step: IAPIWorkflowJobStep
@@ -42,6 +43,7 @@ export class CICheckRunActionsJobStepListItem extends React.PureComponent<ICIChe
 
   public render() {
     const { step } = this.props
+    const viewLabel = t('View {{name}} on GitHub', { name: step.name })
     return (
       <li
         className="ci-check-run-job-step"
@@ -77,8 +79,8 @@ export class CICheckRunActionsJobStepListItem extends React.PureComponent<ICIChe
           role="link"
           className="view-check-externally"
           onClick={this.onViewJobStepExternally}
-          tooltip={`View ${step.name} on GitHub`}
-          ariaLabel={`View ${step.name} on GitHub`}
+          tooltip={viewLabel}
+          ariaLabel={viewLabel}
         >
           <Octicon symbol={octicons.linkExternal} />
         </Button>

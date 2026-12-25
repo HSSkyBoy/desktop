@@ -9,10 +9,12 @@
  *
  *   Based on https://gist.github.com/mudge/1076046 to emulate https://apidock.com/rails/Array/to_sentence
  */
+import { t } from './i18n'
+
 export function toSentence(array: ReadonlyArray<string>): string {
-  const wordsConnector = ', ',
-    twoWordsConnector = ' and ',
-    lastWordConnector = ', and '
+  const wordsConnector = t(', '),
+    twoWordsConnector = t(' and '),
+    lastWordConnector = t(', and ')
 
   switch (array.length) {
     case 0:

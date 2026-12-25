@@ -35,6 +35,7 @@ import { getPullRequestCommitRef } from '../../models/pull-request'
 import { CICheckReRunButton } from './ci-check-re-run-button'
 import groupBy from 'lodash/groupBy'
 import { toSentence } from '../../lib/to_sentence'
+import { t } from '../../lib/i18n'
 
 const BlankSlateImage = encodePathAsUrl(
   __dirname,
@@ -52,8 +53,18 @@ export function getCombinedStatusSummary(
       ).toLocaleLowerCase()}`
   )
 
-  const pluralize = statusHolders.length > 1 ? `${description}s` : description
-  return `${toSentence(conclusions)} ${pluralize}`
+  const summary = toSentence(conclusions)
+  if (description === 'check') {
+    return statusHolders.length > 1
+      ? t('{{summary}} checks', { summary })
+      : t('{{summary}} check', { summary })
+  }
+  if (description === 'step') {
+    return statusHolders.length > 1
+      ? t('{{summary}} steps', { summary })
+      : t('{{summary}} step', { summary })
+  }
+  return `${summary} ${description}`
 }
 
 interface ICICheckRunPopoverProps {
@@ -254,8 +265,8 @@ export class CICheckRunPopover extends React.PureComponent<
     return (
       <div className="loading-check-runs">
         <img src={BlankSlateImage} className="blankslate-image" alt="" />
-        <div className="title">Stand By</div>
-        <div className="call-to-action">Check runs incoming!</div>
+        <div className="title">{t('Stand By')}</div>
+        <div className="call-to-action">{t('Check runs incoming!')}</div>
       </div>
     )
   }
@@ -290,11 +301,14 @@ export class CICheckRunPopover extends React.PureComponent<
 
     const valueMap = getCheckStatusCountMap(checkRuns)
 
-    const ariaLabel = `Completeness indicator. ${
-      valueMap.get(APICheckStatus.Completed) ?? 0
-    } completed, ${valueMap.get(APICheckStatus.InProgress) ?? 0} in progress, ${
-      valueMap.get(APICheckStatus.Queued) ?? 0
-    } queued.`
+    const ariaLabel = t(
+      'Completeness indicator. {{completed}} completed, {{inProgress}} in progress, {{queued}} queued.',
+      {
+        completed: valueMap.get(APICheckStatus.Completed) ?? 0,
+        inProgress: valueMap.get(APICheckStatus.InProgress) ?? 0,
+        queued: valueMap.get(APICheckStatus.Queued) ?? 0,
+      }
+    )
 
     return <Donut ariaLabel={ariaLabel} valueMap={valueMap} />
   }
@@ -307,18 +321,22 @@ export class CICheckRunPopover extends React.PureComponent<
   ): JSX.Element {
     switch (true) {
       case loading:
-        return <>Checks Summary</>
+        return <>{t('Checks Summary')}</>
       case somePendingNoFailures:
         return (
-          <span className="pending">Some checks haven't completed yet</span>
+          <span className="pending">
+            {t("Some checks haven't completed yet")}
+          </span>
         )
       case allFailure:
-        return <span className="failure">All checks have failed</span>
+        return <span className="failure">{t('All checks have failed')}</span>
       case allSuccess:
-        return <>All checks have passed</>
+        return <>{t('All checks have passed')}</>
     }
 
-    return <span className="failure">Some checks were not successful</span>
+    return (
+      <span className="failure">{t('Some checks were not successful')}</span>
+    )
   }
 
   private renderHeader = (): JSX.Element => {

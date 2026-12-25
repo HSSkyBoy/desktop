@@ -5,6 +5,7 @@ import { DialogHeader } from '../dialog/header'
 import { Ref } from '../lib/ref'
 import { Repository } from '../../models/repository'
 import { IChangesetData } from '../../lib/git'
+import { t, tNodes } from '../../lib/i18n'
 
 export const OpenPullRequestDialogId = 'Dialog_Open_Pull_Request'
 
@@ -64,7 +65,9 @@ export class OpenPullRequestDialogHeader extends React.Component<IOpenPullReques
   }
 
   public render() {
-    const title = __DARWIN__ ? 'Open a Pull Request' : 'Open a pull request'
+    const title = __DARWIN__
+      ? t('Open a Pull Request')
+      : t('Open a pull request')
     const {
       baseBranch,
       currentBranch,
@@ -77,7 +80,30 @@ export class OpenPullRequestDialogHeader extends React.Component<IOpenPullReques
       onDismissed,
     } = this.props
     const { linesAdded, linesDeleted } = changesetData
-    const commits = `${commitCount} commit${commitCount > 1 ? 's' : ''}`
+    const commits =
+      commitCount === 1
+        ? t('{{count}} commit', { count: commitCount })
+        : t('{{count}} commits', { count: commitCount })
+
+    const branchSelect = (
+      <BranchSelect
+        repository={this.props.repository}
+        branch={baseBranch}
+        defaultBranch={defaultBranch}
+        currentBranch={currentBranch}
+        allBranches={prBaseBranches}
+        recentBranches={prRecentBaseBranches}
+        onChange={onBranchChange}
+        noBranchesMessage={
+          <>
+            <p>{t("Sorry, I can't find that remote branch.")}</p>
+            <p>
+              {t('You can only open pull requests against remote branches.')}
+            </p>
+          </>
+        }
+      />
+    )
 
     return (
       <DialogHeader
@@ -87,29 +113,24 @@ export class OpenPullRequestDialogHeader extends React.Component<IOpenPullReques
       >
         <div className="break"></div>
         <div className="base-branch-details">
-          Merge {commits} into{' '}
-          <BranchSelect
-            repository={this.props.repository}
-            branch={baseBranch}
-            defaultBranch={defaultBranch}
-            currentBranch={currentBranch}
-            allBranches={prBaseBranches}
-            recentBranches={prRecentBaseBranches}
-            onChange={onBranchChange}
-            noBranchesMessage={
-              <>
-                <p>Sorry, I can't find that remote branch.</p>
-                <p>You can only open pull requests against remote branches.</p>
-              </>
-            }
-          />{' '}
-          from <Ref>{currentBranch.name}</Ref>.
+          {tNodes(
+            'Merge {{commits}} into <select></select> from <branch>{{branch}}</branch>.',
+            {
+              select: () => branchSelect,
+              branch: text => <Ref>{text}</Ref>,
+            },
+            { commits, branch: currentBranch.name }
+          )}
         </div>
         <div className="lines-added-deleted">
-          <span className="sr-only">Lines changed:</span>
-          <span className="lines-added">{linesAdded} added lines</span>
+          <span className="sr-only">{t('Lines changed:')}</span>
+          <span className="lines-added">
+            {t('{{count}} added lines', { count: linesAdded })}
+          </span>
           <span>, </span>
-          <span className="lines-deleted">{linesDeleted} removed lines</span>
+          <span className="lines-deleted">
+            {t('{{count}} removed lines', { count: linesDeleted })}
+          </span>
         </div>
       </DialogHeader>
     )

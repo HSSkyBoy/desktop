@@ -24,6 +24,7 @@ import { AriaLiveContainer } from '../accessibility/aria-live-container'
 import { SectionFilterList } from '../lib/section-filter-list'
 import { generatePullRequestContextMenuItems } from './pull-request-list-item-context-menu'
 import { showContextualMenu } from '../../lib/menu-item'
+import { t } from '../../lib/i18n'
 
 interface IPullRequestListItem extends IFilterListItem {
   readonly id: string
@@ -133,11 +134,12 @@ export class PullRequestList extends React.Component<
     const loadingComplete =
       this.props.isLoadingPullRequests && !nextProps.isLoadingPullRequests
     const numPullRequests = this.props.pullRequests.length
-    const plural = numPullRequests === 1 ? '' : 's'
     const screenReaderStateMessage = loadingStarted
-      ? 'Hang Tight. Loading pull requests as fast as I can!'
+      ? t('Hang Tight. Loading pull requests as fast as I can!')
       : loadingComplete
-      ? `${numPullRequests} pull request${plural} found`
+      ? numPullRequests === 1
+        ? t('{{count}} pull request found', { count: numPullRequests })
+        : t('{{count}} pull requests found', { count: numPullRequests })
       : null
 
     this.setState({
@@ -148,7 +150,7 @@ export class PullRequestList extends React.Component<
   }
 
   private getListAriaLabel = () => {
-    return `Pull requests in ${this.getRepositoryName()}`
+    return t('Pull requests in {{repo}}', { repo: this.getRepositoryName() })
   }
 
   public render() {
@@ -324,7 +326,7 @@ export class PullRequestList extends React.Component<
   private renderListHeader = () => {
     return (
       <div className="filter-list-group-header">
-        Pull requests in {this.getRepositoryName()}
+        {t('Pull requests in {{repo}}', { repo: this.getRepositoryName() })}
       </div>
     )
   }
@@ -334,7 +336,7 @@ export class PullRequestList extends React.Component<
   }
 
   private renderPostFilter = () => {
-    const tooltip = 'Refresh the list of pull requests'
+    const tooltip = t('Refresh the list of pull requests')
 
     return (
       <Button
@@ -363,7 +365,11 @@ export class PullRequestList extends React.Component<
 
 function getSubtitle(pr: PullRequest) {
   const timeAgo = formatRelative(pr.created.getTime() - Date.now())
-  return `#${pr.pullRequestNumber} opened ${timeAgo} by ${pr.author}`
+  return t('#{{number}} opened {{date}} by {{author}}', {
+    number: pr.pullRequestNumber,
+    date: timeAgo,
+    author: pr.author,
+  })
 }
 
 function createListItems(

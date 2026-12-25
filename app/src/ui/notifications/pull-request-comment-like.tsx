@@ -14,6 +14,13 @@ import { getStealthEmailForUser } from '../../lib/email'
 import { IAPIIdentity } from '../../lib/api'
 import { Account } from '../../models/account'
 import { Emoji } from '../../lib/emoji'
+import { t, tNodes } from '../../lib/i18n'
+
+export type PullRequestCommentEventKind =
+  | 'commented'
+  | 'approved'
+  | 'changes_requested'
+  | 'reviewed'
 
 interface IPullRequestCommentLikeProps {
   readonly id?: string
@@ -21,7 +28,7 @@ interface IPullRequestCommentLikeProps {
   readonly repository: RepositoryWithGitHubRepository
   readonly pullRequest: PullRequest
   readonly eventDate: Date
-  readonly eventVerb: string
+  readonly eventKind: PullRequestCommentEventKind
   readonly eventIconSymbol: OcticonSymbol
   readonly eventIconClass: string
   readonly externalURL: string
@@ -81,7 +88,7 @@ export abstract class PullRequestCommentLike extends React.Component<IPullReques
   }
 
   private renderTimelineItem() {
-    const { user, repository, eventDate, eventVerb, externalURL, accounts } =
+    const { user, repository, eventDate, eventKind, externalURL, accounts } =
       this.props
     const { endpoint } = repository.gitHubRepository
     const userAvatar = {
@@ -102,6 +109,15 @@ export abstract class PullRequestCommentLike extends React.Component<IPullReques
     const diff = eventDate.getTime() - Date.now()
     const relativeReviewDate = formatRelative(diff)
 
+    const summaryKey =
+      eventKind === 'commented'
+        ? '<author>{{author}}</author> commented on your pull request <date>{{date}}</date>'
+        : eventKind === 'approved'
+        ? '<author>{{author}}</author> approved your pull request <date>{{date}}</date>'
+        : eventKind === 'changes_requested'
+        ? '<author>{{author}}</author> requested changes on your pull request <date>{{date}}</date>'
+        : '<author>{{author}}</author> reviewed your pull request <date>{{date}}</date>'
+
     return (
       <div className="timeline-item-container">
         {this.renderDashedTimelineLine('top')}
@@ -114,13 +130,22 @@ export abstract class PullRequestCommentLike extends React.Component<IPullReques
           />
           {this.renderReviewIcon()}
           <div className="summary">
-            <LinkButton uri={user.html_url} className="author">
-              {user.login}
-            </LinkButton>{' '}
-            {eventVerb} your pull request{' '}
-            <LinkButton uri={externalURL} className="submission-date">
-              {relativeReviewDate}
-            </LinkButton>
+            {tNodes(
+              summaryKey,
+              {
+                author: text => (
+                  <LinkButton uri={user.html_url} className="author">
+                    {text}
+                  </LinkButton>
+                ),
+                date: text => (
+                  <LinkButton uri={externalURL} className="submission-date">
+                    {text}
+                  </LinkButton>
+                ),
+              },
+              { author: user.login, date: relativeReviewDate }
+            )}
           </div>
         </div>
         {bottomLine}
@@ -176,7 +201,7 @@ export abstract class PullRequestCommentLike extends React.Component<IPullReques
         onMarkdownLinkClicked={this.onMarkdownLinkClicked}
         markdownContext={'PullRequestComment'}
         underlineLinks={this.props.underlineLinks}
-        title="Pull request markdown comment"
+        title={t('Pull request markdown comment')}
       />
     )
   }

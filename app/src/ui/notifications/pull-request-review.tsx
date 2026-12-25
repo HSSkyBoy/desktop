@@ -4,15 +4,16 @@ import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
 import { PullRequest } from '../../models/pull-request'
 import { Dispatcher } from '../dispatcher'
 import { RepositoryWithGitHubRepository } from '../../models/repository'
-import {
-  getPullRequestReviewStateIcon,
-  getVerbForPullRequestReview,
-} from './pull-request-review-helpers'
+import { getPullRequestReviewStateIcon } from './pull-request-review-helpers'
 import { LinkButton } from '../lib/link-button'
 import { ValidNotificationPullRequestReview } from '../../lib/valid-notification-pull-request-review'
-import { PullRequestCommentLike } from './pull-request-comment-like'
+import {
+  PullRequestCommentEventKind,
+  PullRequestCommentLike,
+} from './pull-request-comment-like'
 import { Account } from '../../models/account'
 import { Emoji } from '../../lib/emoji'
+import { t } from '../../lib/i18n'
 
 interface IPullRequestReviewProps {
   readonly dispatcher: Dispatcher
@@ -69,6 +70,12 @@ export class PullRequestReview extends React.Component<
     } = this.props
 
     const icon = getPullRequestReviewStateIcon(review.state)
+    const eventKind: PullRequestCommentEventKind =
+      review.state === 'APPROVED'
+        ? 'approved'
+        : review.state === 'CHANGES_REQUESTED'
+        ? 'changes_requested'
+        : 'reviewed'
 
     return (
       <PullRequestCommentLike
@@ -78,7 +85,7 @@ export class PullRequestReview extends React.Component<
         pullRequest={pullRequest}
         emoji={emoji}
         eventDate={new Date(review.submitted_at)}
-        eventVerb={getVerbForPullRequestReview(review)}
+        eventKind={eventKind}
         eventIconSymbol={icon.symbol}
         eventIconClass={icon.className}
         externalURL={review.html_url}
@@ -103,19 +110,19 @@ export class PullRequestReview extends React.Component<
     if (!isApprovedReview) {
       if (shouldChangeRepository) {
         okButtonTitle = __DARWIN__
-          ? 'Switch to Repository and Pull Request'
-          : 'Switch to repository and pull request'
+          ? t('Switch to Repository and Pull Request')
+          : t('Switch to repository and pull request')
       } else if (shouldCheckoutBranch) {
         okButtonTitle = __DARWIN__
-          ? 'Switch to Pull Request'
-          : 'Switch to pull request'
+          ? t('Switch to Pull Request')
+          : t('Switch to pull request')
       }
     }
 
     const okCancelButtonGroup = (
       <OkCancelButtonGroup
         onCancelButtonClick={this.props.onDismissed}
-        cancelButtonText="Dismiss"
+        cancelButtonText={t('Dismiss')}
         // If there is nothing special about the OK button, just hide the cancel
         // button, since they will both just dismiss the dialog.
         cancelButtonVisible={okButtonTitle !== undefined}
@@ -125,7 +132,9 @@ export class PullRequestReview extends React.Component<
       />
     )
 
-    const openInBrowserText = __DARWIN__ ? 'Open in Browser' : 'Open in browser'
+    const openInBrowserText = __DARWIN__
+      ? t('Open in Browser')
+      : t('Open in browser')
 
     return (
       <Row>

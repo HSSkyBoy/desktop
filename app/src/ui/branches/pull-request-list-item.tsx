@@ -15,6 +15,7 @@ import { formatRelative } from '../../lib/format-relative'
 import { TooltippedContent } from '../lib/tooltipped-content'
 import { getPreferAbsoluteDates } from '../../models/formatting-preferences'
 import { formatDate } from '../../lib/format-date'
+import { t } from '../../lib/i18n'
 
 export interface IPullRequestListItemProps {
   /** The title. */
@@ -84,9 +85,13 @@ export class PullRequestListItem extends React.Component<
     const dateText = getPreferAbsoluteDates()
       ? formatDate(this.props.created)
       : formatRelative(this.props.created.getTime() - Date.now())
-    const subtitle = `#${this.props.number} opened ${dateText} by ${this.props.author}`
+    const subtitle = t('#{{number}} opened {{date}} by {{author}}', {
+      number: this.props.number,
+      date: dateText,
+      author: this.props.author,
+    })
 
-    return this.props.draft ? `${subtitle} • Draft` : subtitle
+    return this.props.draft ? t('{{subtitle}} • Draft', { subtitle }) : subtitle
   }
 
   private onMouseEnter = (e: React.MouseEvent) => {
