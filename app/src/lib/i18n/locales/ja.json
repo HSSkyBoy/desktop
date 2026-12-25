@@ -943,6 +943,7 @@
   "No models found.": "モデルが見つかりません。",
   "No models yet. Add at least one to use this provider.": "モデルがまだありません。このプロバイダーを使用するには少なくとも 1 つ追加してください。",
   "No name": "名前なし",
+  "No newline at end of file": "ファイル末尾に改行がありません",
   "No open pull requests in <ref>{{repo}}</ref>": "<ref>{{repo}}</ref> に未解決の Pull Request はありません",
   "No other editors found. <link>Install {{name}}?</link>": "他のエディターが見つかりませんでした。<link>{{name}} をインストールしますか？</link>",
   "No repositories match your filter.": "フィルタ条件に一致するリポジトリがありません。",

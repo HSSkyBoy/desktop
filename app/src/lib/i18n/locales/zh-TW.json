@@ -943,6 +943,7 @@
   "No models found.": "找不到模型。",
   "No models yet. Add at least one to use this provider.": "尚無模型。請至少新增一個以使用此提供者。",
   "No name": "未設定名稱",
+  "No newline at end of file": "檔案結尾沒有換行符號",
   "No open pull requests in <ref>{{repo}}</ref>": "<ref>{{repo}}</ref> 中沒有開啟的 Pull Request",
   "No other editors found. <link>Install {{name}}?</link>": "找不到其他編輯器。<link>安裝 {{name}}？</link>",
   "No repositories match your filter.": "沒有符合篩選條件的倉庫。",
