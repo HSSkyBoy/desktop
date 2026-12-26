@@ -1799,6 +1799,10 @@ export class App extends React.Component<IAppProps, IAppState> {
             onDismissed={onPopupDismissedFn}
             selectedShell={this.state.selectedShell}
             selectedTheme={this.state.selectedTheme}
+            selectedThemePalette={this.state.selectedThemePalette}
+            selectedFontFamily={this.state.selectedFontFamily}
+            selectedCustomFontFamily={this.state.selectedCustomFontFamily}
+            selectedFontSize={this.state.selectedFontSize}
             selectedTabSize={this.state.selectedTabSize}
             useCustomEditor={this.state.useCustomEditor}
             customEditor={this.state.customEditor}
@@ -4216,6 +4220,9 @@ export class App extends React.Component<IAppProps, IAppState> {
     const currentTheme = this.state.showWelcomeFlow
       ? ApplicationTheme.Light
       : this.state.currentTheme
+    const currentPalette = this.state.showWelcomeFlow
+      ? 'default'
+      : this.state.selectedThemePalette
 
     const currentTabSize = this.state.selectedTabSize
 
@@ -4225,7 +4232,13 @@ export class App extends React.Component<IAppProps, IAppState> {
         className={className}
         style={{ tabSize: currentTabSize }}
       >
-        <AppTheme theme={currentTheme} />
+        <AppTheme
+          theme={currentTheme}
+          palette={currentPalette}
+          fontFamily={this.state.selectedFontFamily}
+          customFontFamily={this.state.selectedCustomFontFamily}
+          fontSize={this.state.selectedFontSize}
+        />
         {this.renderTitlebar()}
         {this.state.showWelcomeFlow
           ? this.renderWelcomeFlow()

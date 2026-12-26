@@ -10,11 +10,21 @@ import {
   getNumberFormatPreference,
 } from '../../../src/models/formatting-preferences'
 
-function renderAppearance(alwaysShowWorktreeList = false) {
+function renderAppearance(
+  overrides: Partial<React.ComponentProps<typeof Appearance>> = {}
+) {
   const changes: boolean[] = []
-  const props = {
+  const props: React.ComponentProps<typeof Appearance> = {
     selectedTheme: ApplicationTheme.Light,
     onSelectedThemeChanged: () => {},
+    selectedThemePalette: 'default',
+    onSelectedThemePaletteChanged: () => {},
+    selectedFontFamily: 'system',
+    onSelectedFontFamilyChanged: () => {},
+    selectedCustomFontFamily: '',
+    onSelectedCustomFontFamilyChanged: () => {},
+    selectedFontSize: 12,
+    onSelectedFontSizeChanged: () => {},
     selectedTabSize: 4,
     onSelectedTabSizeChanged: () => {},
     selectedDateFormat: getDateFormatPreference(),
@@ -25,8 +35,9 @@ function renderAppearance(alwaysShowWorktreeList = false) {
     onSelectedNumberFormatChanged: () => {},
     preferAbsoluteDates: false,
     onPreferAbsoluteDatesChanged: () => {},
-    alwaysShowWorktreeList,
+    alwaysShowWorktreeList: false,
     onAlwaysShowWorktreeListChanged: (value: boolean) => changes.push(value),
+    ...overrides,
   }
   const view = render(<Appearance {...props} />)
   return { ...view, props, changes }
@@ -72,5 +83,56 @@ describe('Appearance preferences', () => {
 
     fireEvent.click(checkbox)
     assert.deepStrictEqual(changes, [true, false])
+  })
+
+  it('allows selecting the Catppuccin color palette and updates swatch assets', () => {
+    const selectedPalettes: string[] = []
+    const { container, rerender, props } = renderAppearance({
+      onSelectedThemePaletteChanged: palette => selectedPalettes.push(palette),
+    })
+
+    const paletteSelect = screen.getByRole('combobox', {
+      name: 'Color palette',
+    })
+    fireEvent.change(paletteSelect, { target: { value: 'catppuccin' } })
+    assert.deepStrictEqual(selectedPalettes, ['catppuccin'])
+
+    rerender(<Appearance {...props} selectedThemePalette="catppuccin" />)
+    const swatchSrcs = [
+      ...container.querySelectorAll('.theme-selector img'),
+    ].map(img => img.getAttribute('src') ?? '')
+    assert.ok(swatchSrcs.some(src => src.includes('ghd_catppuccin_light.svg')))
+    assert.ok(swatchSrcs.some(src => src.includes('ghd_catppuccin_dark.svg')))
+  })
+
+  it('reports font family, custom font input, and font size changes', () => {
+    const fontFamilies: string[] = []
+    const customFonts: string[] = []
+    const fontSizes: number[] = []
+    const { rerender, props } = renderAppearance({
+      onSelectedFontFamilyChanged: font => fontFamilies.push(font),
+      onSelectedCustomFontFamilyChanged: value => customFonts.push(value),
+      onSelectedFontSizeChanged: size => fontSizes.push(size),
+    })
+
+    const fontSelect = screen.getByRole('combobox', { name: 'Font' })
+    fireEvent.change(fontSelect, { target: { value: 'custom' } })
+    assert.deepStrictEqual(fontFamilies, ['custom'])
+
+    assert.strictEqual(
+      screen.queryByRole('textbox', { name: 'Custom font family' }),
+      null
+    )
+
+    rerender(<Appearance {...props} selectedFontFamily="custom" />)
+    const customInput = screen.getByRole('textbox', {
+      name: 'Custom font family',
+    })
+    fireEvent.change(customInput, { target: { value: 'Inter' } })
+    assert.deepStrictEqual(customFonts, ['Inter'])
+
+    const fontSizeSelect = screen.getByRole('combobox', { name: 'Font size' })
+    fireEvent.change(fontSizeSelect, { target: { value: '14' } })
+    assert.deepStrictEqual(fontSizes, [14])
   })
 })

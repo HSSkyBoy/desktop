@@ -157,6 +157,25 @@ import {
   setPersistedTheme,
 } from '../../ui/lib/application-theme'
 import {
+  AppFontFamily,
+  ThemePalette,
+  customFontFamilyKey,
+  defaultFontFamily,
+  defaultFontSize,
+  defaultThemePalette,
+  fontFamilyKey,
+  fontSizeKey,
+  getPersistedCustomFontFamily,
+  getPersistedFontFamily,
+  getPersistedFontSize,
+  getPersistedThemePalette,
+  setPersistedCustomFontFamily,
+  setPersistedFontFamily,
+  setPersistedFontSize,
+  setPersistedThemePalette,
+  themePaletteKey,
+} from '../../ui/lib/appearance-settings'
+import {
   getAppMenu,
   getCurrentWindowState,
   getCurrentWindowZoomFactor,
@@ -785,6 +804,10 @@ export class AppStore extends TypedBaseStore<IAppState> {
   private selectedBranchesTab = BranchesTab.Branches
   private selectedTheme = ApplicationTheme.System
   private currentTheme: ApplicableTheme = ApplicationTheme.Light
+  private selectedThemePalette: ThemePalette = defaultThemePalette
+  private selectedFontFamily: AppFontFamily = defaultFontFamily
+  private selectedCustomFontFamily = ''
+  private selectedFontSize = defaultFontSize
   private selectedTabSize = tabSizeDefault
 
   private useWindowsOpenSSH: boolean = false
@@ -1540,6 +1563,10 @@ export class AppStore extends TypedBaseStore<IAppState> {
       selectedBranchesTab: this.selectedBranchesTab,
       selectedTheme: this.selectedTheme,
       currentTheme: this.currentTheme,
+      selectedThemePalette: this.selectedThemePalette,
+      selectedFontFamily: this.selectedFontFamily,
+      selectedCustomFontFamily: this.selectedCustomFontFamily,
+      selectedFontSize: this.selectedFontSize,
       selectedTabSize: this.selectedTabSize,
       apiRepositories: this.apiRepositoriesStore.getState(),
       useWindowsOpenSSH: this.useWindowsOpenSSH,
@@ -2939,6 +2966,10 @@ export class AppStore extends TypedBaseStore<IAppState> {
     setPersistedTheme(this.selectedTheme)
 
     this.currentTheme = await getCurrentlyAppliedTheme()
+    this.selectedThemePalette = getPersistedThemePalette()
+    this.selectedFontFamily = getPersistedFontFamily()
+    this.selectedCustomFontFamily = getPersistedCustomFontFamily()
+    this.selectedFontSize = getPersistedFontSize()
 
     this.selectedTabSize = getNumber(tabSizeKey, tabSizeDefault)
 
@@ -11130,6 +11161,50 @@ export class AppStore extends TypedBaseStore<IAppState> {
   }
 
   /**
+   * Set the application-wide color palette
+   */
+  public _setSelectedThemePalette(palette: ThemePalette) {
+    setPersistedThemePalette(palette)
+    this.selectedThemePalette = palette
+    this.emitUpdate()
+
+    return Promise.resolve()
+  }
+
+  /**
+   * Set the application-wide interface font family preset
+   */
+  public _setSelectedFontFamily(fontFamily: AppFontFamily) {
+    setPersistedFontFamily(fontFamily)
+    this.selectedFontFamily = fontFamily
+    this.emitUpdate()
+
+    return Promise.resolve()
+  }
+
+  /**
+   * Set the application-wide custom interface font family
+   */
+  public _setSelectedCustomFontFamily(customFontFamily: string) {
+    setPersistedCustomFontFamily(customFontFamily)
+    this.selectedCustomFontFamily = customFontFamily
+    this.emitUpdate()
+
+    return Promise.resolve()
+  }
+
+  /**
+   * Set the application-wide interface font size in pixels
+   */
+  public _setSelectedFontSize(fontSize: number) {
+    setPersistedFontSize(fontSize)
+    this.selectedFontSize = getPersistedFontSize()
+    this.emitUpdate()
+
+    return Promise.resolve()
+  }
+
+  /**
    * Set the application-wide tab indentation
    */
   public _setSelectedTabSize(tabSize: number) {
@@ -13393,6 +13468,18 @@ export class AppStore extends TypedBaseStore<IAppState> {
           })
           .catch(e => log.error('Failed syncing theme from storage event', e))
         return
+      case themePaletteKey:
+        this.selectedThemePalette = getPersistedThemePalette()
+        break
+      case fontFamilyKey:
+        this.selectedFontFamily = getPersistedFontFamily()
+        break
+      case customFontFamilyKey:
+        this.selectedCustomFontFamily = getPersistedCustomFontFamily()
+        break
+      case fontSizeKey:
+        this.selectedFontSize = getPersistedFontSize()
+        break
       case tabSizeKey:
         this.selectedTabSize = getNumber(tabSizeKey, tabSizeDefault)
         break

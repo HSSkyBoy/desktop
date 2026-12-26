@@ -22,6 +22,7 @@ import {
 } from '../lib/identifier-rules'
 import { Appearance } from './appearance'
 import { ApplicationTheme } from '../lib/application-theme'
+import { AppFontFamily, ThemePalette } from '../lib/appearance-settings'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
 import { Integrations } from './integrations'
 import {
@@ -116,6 +117,10 @@ interface IPreferencesProps {
   readonly selectedExternalEditor: string | null
   readonly selectedShell: Shell
   readonly selectedTheme: ApplicationTheme
+  readonly selectedThemePalette: ThemePalette
+  readonly selectedFontFamily: AppFontFamily
+  readonly selectedCustomFontFamily: string
+  readonly selectedFontSize: number
   readonly selectedTabSize: number
   readonly alwaysShowWorktreeList: boolean
   readonly useCustomEditor: boolean
@@ -188,6 +193,10 @@ interface IPreferencesState {
   readonly repositoryIndicatorsEnabled: boolean
 
   readonly initiallySelectedTheme: ApplicationTheme
+  readonly initiallySelectedThemePalette: ThemePalette
+  readonly initiallySelectedFontFamily: AppFontFamily
+  readonly initiallySelectedCustomFontFamily: string
+  readonly initiallySelectedFontSize: number
   readonly initiallySelectedTabSize: number
   readonly alwaysShowWorktreeList: boolean
   readonly copilotUseCommitHistoryStyle: boolean
@@ -274,6 +283,10 @@ export class Preferences extends React.Component<
       selectedShell: this.props.selectedShell,
       repositoryIndicatorsEnabled: this.props.repositoryIndicatorsEnabled,
       initiallySelectedTheme: this.props.selectedTheme,
+      initiallySelectedThemePalette: this.props.selectedThemePalette,
+      initiallySelectedFontFamily: this.props.selectedFontFamily,
+      initiallySelectedCustomFontFamily: this.props.selectedCustomFontFamily,
+      initiallySelectedFontSize: this.props.selectedFontSize,
       initiallySelectedTabSize: this.props.selectedTabSize,
       alwaysShowWorktreeList: this.props.alwaysShowWorktreeList,
       isLoadingGitConfig: true,
@@ -396,6 +409,30 @@ export class Preferences extends React.Component<
   private onCancel = () => {
     if (this.state.initiallySelectedTheme !== this.props.selectedTheme) {
       this.onSelectedThemeChanged(this.state.initiallySelectedTheme)
+    }
+    if (
+      this.state.initiallySelectedThemePalette !==
+      this.props.selectedThemePalette
+    ) {
+      this.onSelectedThemePaletteChanged(
+        this.state.initiallySelectedThemePalette
+      )
+    }
+    if (
+      this.state.initiallySelectedFontFamily !== this.props.selectedFontFamily
+    ) {
+      this.onSelectedFontFamilyChanged(this.state.initiallySelectedFontFamily)
+    }
+    if (
+      this.state.initiallySelectedCustomFontFamily !==
+      this.props.selectedCustomFontFamily
+    ) {
+      this.onSelectedCustomFontFamilyChanged(
+        this.state.initiallySelectedCustomFontFamily
+      )
+    }
+    if (this.state.initiallySelectedFontSize !== this.props.selectedFontSize) {
+      this.onSelectedFontSizeChanged(this.state.initiallySelectedFontSize)
     }
     if (this.state.initiallySelectedTabSize !== this.props.selectedTabSize) {
       this.onSelectedTabSizeChanged(this.state.initiallySelectedTabSize)
@@ -705,6 +742,16 @@ export class Preferences extends React.Component<
           <Appearance
             selectedTheme={this.props.selectedTheme}
             onSelectedThemeChanged={this.onSelectedThemeChanged}
+            selectedThemePalette={this.props.selectedThemePalette}
+            onSelectedThemePaletteChanged={this.onSelectedThemePaletteChanged}
+            selectedFontFamily={this.props.selectedFontFamily}
+            onSelectedFontFamilyChanged={this.onSelectedFontFamilyChanged}
+            selectedCustomFontFamily={this.props.selectedCustomFontFamily}
+            onSelectedCustomFontFamilyChanged={
+              this.onSelectedCustomFontFamilyChanged
+            }
+            selectedFontSize={this.props.selectedFontSize}
+            onSelectedFontSizeChanged={this.onSelectedFontSizeChanged}
             selectedTabSize={this.props.selectedTabSize}
             onSelectedTabSizeChanged={this.onSelectedTabSizeChanged}
             alwaysShowWorktreeList={this.state.alwaysShowWorktreeList}
@@ -1000,6 +1047,22 @@ export class Preferences extends React.Component<
 
   private onSelectedThemeChanged = (theme: ApplicationTheme) => {
     this.props.dispatcher.setSelectedTheme(theme)
+  }
+
+  private onSelectedThemePaletteChanged = (palette: ThemePalette) => {
+    this.props.dispatcher.setSelectedThemePalette(palette)
+  }
+
+  private onSelectedFontFamilyChanged = (fontFamily: AppFontFamily) => {
+    this.props.dispatcher.setSelectedFontFamily(fontFamily)
+  }
+
+  private onSelectedCustomFontFamilyChanged = (customFontFamily: string) => {
+    this.props.dispatcher.setSelectedCustomFontFamily(customFontFamily)
+  }
+
+  private onSelectedFontSizeChanged = (fontSize: number) => {
+    this.props.dispatcher.setSelectedFontSize(fontSize)
   }
 
   private onUnderlineLinksChanged = (underlineLinks: boolean) => {
