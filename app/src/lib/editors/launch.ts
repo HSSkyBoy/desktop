@@ -6,6 +6,7 @@ import {
   ICustomIntegration,
   parseCustomIntegrationArguments,
 } from '../custom-integration'
+import { t } from '../i18n'
 
 async function launchEditor(
   editorPath: string,
@@ -14,10 +15,13 @@ async function launchEditor(
   spawnAsDarwinApp: boolean
 ) {
   const exists = await pathExists(editorPath)
-  const label = __DARWIN__ ? 'Settings' : 'Options'
+  const label = __DARWIN__ ? t('Settings') : t('Options')
   if (!exists) {
     throw new ExternalEditorError(
-      `Could not find executable for ${editorName} at path '${editorPath}'. Please open ${label} and select an available editor.`,
+      t(
+        "Could not find executable for {{editorName}} at path '{{editorPath}}'. Please open {{settings}} and select an available editor.",
+        { editorName, editorPath, settings: label }
+      ),
       { openPreferences: true }
     )
   }
@@ -45,8 +49,14 @@ async function launchEditor(
     )
     throw new ExternalEditorError(
       e && typeof e === 'object' && 'code' in e && e.code === 'EACCES'
-        ? `GitHub Desktop doesn't have the proper permissions to start ${editorName}. Please open ${label} and try another editor.`
-        : `Something went wrong while trying to start ${editorName}. Please open ${label} and try another editor.`,
+        ? t(
+            "GitHub Desktop doesn't have the proper permissions to start {{editorName}}. Please open {{settings}} and try another editor.",
+            { editorName, settings: label }
+          )
+        : t(
+            'Something went wrong while trying to start {{editorName}}. Please open {{settings}} and try another editor.',
+            { editorName, settings: label }
+          ),
       { openPreferences: true }
     )
   })
@@ -80,7 +90,9 @@ export const launchCustomExternalEditor = (
   // which will open the right executable file for us, we only need the path
   // to the editor .app folder.
   const spawnAsDarwinApp = __DARWIN__ && customEditor.bundleID !== undefined
-  const editorName = `custom editor at path '${customEditor.path}'`
+  const editorName = t("custom editor at path '{{path}}'", {
+    path: customEditor.path,
+  })
 
   return launchEditor(customEditor.path, args, editorName, spawnAsDarwinApp)
 }
