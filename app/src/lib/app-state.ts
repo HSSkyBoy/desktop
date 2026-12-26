@@ -25,6 +25,7 @@ import { CloningRepository } from '../models/cloning-repository'
 import { IMenu } from '../models/app-menu'
 import { IRemote } from '../models/remote'
 import { CloneRepositoryTab } from '../models/clone-repository-tab'
+import { ExternalOpenBehavior } from '../models/external-open-behavior'
 import { BranchesTab } from '../models/branches-tab'
 import {
   PullRequest,
@@ -335,6 +336,12 @@ export interface IAppState {
 
   /** Whether to show the worktree dropdown even without linked worktrees. */
   readonly alwaysShowWorktreeList: boolean
+
+  /** How external CLI/URL actions open repositories that are not already open. */
+  readonly externalOpenBehavior: ExternalOpenBehavior
+
+  /** Whether this window coordinates global background tasks across all windows. */
+  readonly isCoordinator: boolean
 
   /**
    * A map keyed on a user account (GitHub.com or GitHub Enterprise)

@@ -14,6 +14,28 @@ type RequestResponseChannelListener<T extends keyof RequestResponseChannels> = (
   ...args: Parameters<RequestResponseChannels[T]>
 ) => ReturnType<RequestResponseChannels[T]>
 
+const wrappedListeners = new WeakMap<
+  (...args: any[]) => any,
+  Map<string, (...args: any[]) => any>
+>()
+
+function getOrCreateWrappedListener<
+  E extends IpcMainEvent | IpcMainInvokeEvent,
+  R
+>(channel: string, listener: (event: E, ...a: any) => R) {
+  let byChannel = wrappedListeners.get(listener)
+  if (byChannel === undefined) {
+    byChannel = new Map()
+    wrappedListeners.set(listener, byChannel)
+  }
+  let wrapped = byChannel.get(channel)
+  if (wrapped === undefined) {
+    wrapped = safeListener(listener)
+    byChannel.set(channel, wrapped)
+  }
+  return wrapped
+}
+
 /**
  * Subscribes to the specified IPC channel and provides strong typing of
  * the channel name, and request parameters. This is the equivalent of
@@ -23,7 +45,21 @@ export function on<T extends keyof RequestChannels>(
   channel: T,
   listener: RequestChannelListener<T>
 ) {
-  ipcMain.on(channel, safeListener(listener))
+  ipcMain.on(channel, getOrCreateWrappedListener(channel, listener))
+}
+
+/**
+ * Unsubscribes a listener previously registered with `on`.
+ */
+export function removeListener<T extends keyof RequestChannels>(
+  channel: T,
+  listener: RequestChannelListener<T>
+) {
+  const wrapped = wrappedListeners.get(listener)?.get(channel)
+  if (wrapped !== undefined) {
+    ipcMain.removeListener(channel, wrapped)
+    wrappedListeners.get(listener)?.delete(channel)
+  }
 }
 
 /**

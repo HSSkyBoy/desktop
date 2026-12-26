@@ -84,14 +84,20 @@ export class NotificationsStore {
   private skipCommitShas: Set<string> = new Set()
   private skipCheckRuns: Set<number> = new Set()
 
+  private coordinatorActive: boolean = true
+
   public constructor(
     private readonly accountsStore: AccountsStore,
     private readonly aliveStore: AliveStore,
     private readonly pullRequestCoordinator: PullRequestCoordinator,
     private readonly statsStore: StatsStore,
-    repositoriesStore: RepositoriesStore
+    repositoriesStore: RepositoriesStore,
+    initialCoordinatorActive: boolean = true
   ) {
-    this.aliveStore.setEnabled(getNotificationsEnabled())
+    this.coordinatorActive = initialCoordinatorActive
+    this.aliveStore.setEnabled(
+      this.coordinatorActive && getNotificationsEnabled()
+    )
     this.aliveStore.onAliveEventReceived(this.onAliveEventReceived)
     repositoriesStore.onDidUpdate(repositories => {
       const selected = repositories.find(r => r.id === this.repository?.id)
@@ -106,6 +112,15 @@ export class NotificationsStore {
     })
   }
 
+  /** Enable or disable OS notification subscriptions for the active coordinator window. */
+  public setCoordinatorActive(active: boolean) {
+    if (this.coordinatorActive === active) {
+      return
+    }
+    this.coordinatorActive = active
+    this.aliveStore.setEnabled(active && getNotificationsEnabled())
+  }
+
   /** Enables or disables high-signal notifications entirely. */
   public setNotificationsEnabled(enabled: boolean) {
     const previousValue = getBoolean(NotificationsEnabledKey, true)
@@ -115,7 +130,7 @@ export class NotificationsStore {
     }
 
     setBoolean(NotificationsEnabledKey, enabled)
-    this.aliveStore.setEnabled(enabled)
+    this.aliveStore.setEnabled(this.coordinatorActive && enabled)
   }
 
   private onAliveEventReceived = async (e: DesktopAliveEvent) =>

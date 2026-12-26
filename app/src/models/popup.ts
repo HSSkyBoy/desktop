@@ -28,6 +28,7 @@ import { BypassReasonType } from '../ui/secret-scanning/bypass-push-protection-d
 import { TerminalOutput, TerminalOutputListener } from '../lib/git'
 import type { IBYOKModel, IBYOKProvider } from '../lib/copilot/byok'
 import { IDeleteWorktreeOptions, WorktreeEntry } from './worktree'
+import { ExternalOpenBehavior } from './external-open-behavior'
 
 export enum PopupType {
   RenameBranch = 'RenameBranch',
@@ -128,6 +129,7 @@ export enum PopupType {
   ConfirmDeleteCopilotBYOKProvider = 'ConfirmDeleteCopilotBYOKProvider',
   CopilotConflictResolutionAlwaysNudge = 'CopilotConflictResolutionAlwaysNudge',
   DeleteWorktreeFailed = 'DeleteWorktreeFailed',
+  ChooseExternalOpenBehavior = 'ChooseExternalOpenBehavior',
 }
 
 interface IBasePopup {
@@ -578,5 +580,14 @@ export type PopupDetail =
       error: Error
       originalWorktree: WorktreeEntry | null
       options: IDeleteWorktreeOptions
+    }
+  | {
+      type: PopupType.ChooseExternalOpenBehavior
+      targetLabel: string
+      onChoose: (
+        behavior:
+          | ExternalOpenBehavior.CurrentWindow
+          | ExternalOpenBehavior.NewWindow
+      ) => void
     }
 export type Popup = IBasePopup & PopupDetail

@@ -48,13 +48,15 @@ const getMenu = (
   repo: Repositoryish,
   accounts: ReadonlyArray<Account> = [],
   onChangeRepositoryAccount = (_r: Repository, _l: string) => {},
-  onShowRepositorySettings = (_r: Repository) => {}
+  onShowRepositorySettings = (_r: Repository) => {},
+  onOpenInNewWindow?: (r: Repository) => void
 ) =>
   generateRepositoryListContextMenu({
     repository: repo,
     accounts,
     onChangeRepositoryAccount,
     onShowRepositorySettings,
+    onOpenInNewWindow,
     shellLabel: undefined,
     externalEditorLabel: undefined,
     askForConfirmationOnRemoveRepository: false,
@@ -179,5 +181,48 @@ describe('repository list context menu Repository Settings item', () => {
   it('is hidden for missing and cloning repositories', () => {
     assert.ok(!labels(repository(null, github, true)).includes(label))
     assert.ok(!labels(new CloningRepository('/repo', 'url')).includes(label))
+  })
+})
+
+describe('repository list context menu Open in New Window item', () => {
+  const label = __DARWIN__ ? 'Open in New Window' : 'Open in new window'
+
+  it('is omitted when callback is not provided or for cloning repositories', () => {
+    assert.ok(
+      !getMenu(repository(null, github)).some(item => item.label === label)
+    )
+    assert.ok(
+      !getMenu(
+        new CloningRepository('/repo', 'url'),
+        [],
+        undefined,
+        undefined,
+        () => {}
+      ).some(item => item.label === label)
+    )
+  })
+
+  it('opens the right-clicked repository in a new window', () => {
+    const calls: Array<Repository> = []
+    const repo = repository(null, github)
+    const item = getMenu(repo, [], undefined, undefined, r =>
+      calls.push(r)
+    ).find(i => i.label === label)
+    assert.ok(item)
+    assert.strictEqual(item.enabled, true)
+    item.action?.()
+    assert.deepStrictEqual(calls, [repo])
+  })
+
+  it('is disabled for missing repositories', () => {
+    const item = getMenu(
+      repository(null, github, true),
+      [],
+      undefined,
+      undefined,
+      () => {}
+    ).find(i => i.label === label)
+    assert.ok(item)
+    assert.strictEqual(item.enabled, false)
   })
 })

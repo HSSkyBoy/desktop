@@ -31,12 +31,13 @@ interface IRepositoryListItemContextMenuConfig {
   onShowWorktrees?: (repository: Repository) => void
   onChangeRepositoryAccount: (repository: Repository, login: string) => void
   onShowRepositorySettings: (repository: Repository) => void
+  onOpenInNewWindow?: (repository: Repository) => void
 }
 
 export const generateRepositoryListContextMenu = (
   config: IRepositoryListItemContextMenuConfig
 ) => {
-  const { repository } = config
+  const { repository, onOpenInNewWindow } = config
   const missing = repository instanceof Repository && repository.missing
   const github =
     repository instanceof Repository && repository.gitHubRepository != null
@@ -52,6 +53,17 @@ export const generateRepositoryListContextMenu = (
     ...buildWorktreeMenuItems(config),
     ...buildAccountMenuItems(config),
     ...buildRepositorySettingsMenuItems(config),
+    ...(repository instanceof Repository && onOpenInNewWindow !== undefined
+      ? [
+          {
+            label: __DARWIN__
+              ? t('Open in New Window')
+              : t('Open in new window'),
+            action: () => onOpenInNewWindow(repository),
+            enabled: !missing,
+          } as IMenuItem,
+        ]
+      : []),
     {
       label: __DARWIN__ ? t('Copy Repo Name') : t('Copy repo name'),
       action: () => writeClipboardText(repository.name),

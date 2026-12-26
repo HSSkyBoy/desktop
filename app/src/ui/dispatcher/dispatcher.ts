@@ -23,6 +23,7 @@ import {
   MultiCommitOperationConflictState,
   IMultiCommitOperationState,
   CommitOptions,
+  SelectionType,
 } from '../../lib/app-state'
 import { assertNever, fatalError } from '../../lib/fatal-error'
 import {
@@ -109,7 +110,11 @@ import {
   executeMenuItem,
   moveToApplicationsFolder,
   isWindowFocused,
+  openOrFocusRepository,
+  findWindowForRepository,
+  openActionInNewWindow,
 } from '../main-process-proxy'
+import { ExternalOpenBehavior } from '../../models/external-open-behavior'
 import {
   CommitStatusStore,
   StatusCallBack,
@@ -2256,15 +2261,89 @@ export class Dispatcher {
     return repository
   }
 
-  public async dispatchCLIAction(action: CLIAction) {
+  private getSelectedRepositoryId(): number | null {
+    const { selectedState } = this.appStore.getState()
+    return selectedState?.type === SelectionType.Repository
+      ? selectedState.repository.id
+      : null
+  }
+
+  private findLocalRepositoryForUrl(url: string): Repository | null {
+    const { repositories } = this.appStore.getState()
+    const selectedId = this.getSelectedRepositoryId()
+    const matches = repositories.filter(r =>
+      this.doesRepositoryMatchUrl(r, url)
+    )
+    if (matches.length === 0) {
+      return null
+    }
+    return matches.find(r => r.id === selectedId) ?? matches[0]
+  }
+
+  private async routeExternalAction(
+    payload:
+      | { readonly kind: 'cli'; readonly action: CLIAction }
+      | { readonly kind: 'url'; readonly action: URLActionType },
+    targetLabel: string,
+    executeLocally: () => Promise<void>
+  ): Promise<void> {
+    const behavior = this.appStore.getExternalOpenBehavior()
+    if (behavior === ExternalOpenBehavior.CurrentWindow) {
+      await executeLocally()
+      return
+    }
+    if (behavior === ExternalOpenBehavior.NewWindow) {
+      await openActionInNewWindow(payload)
+      return
+    }
+
+    await this.showPopup({
+      type: PopupType.ChooseExternalOpenBehavior,
+      targetLabel,
+      onChoose: async chosen => {
+        this.setExternalOpenBehavior(chosen)
+        if (chosen === ExternalOpenBehavior.NewWindow) {
+          await openActionInNewWindow(payload)
+        } else {
+          await executeLocally()
+        }
+      },
+    })
+  }
+
+  public async dispatchCLIAction(
+    action: CLIAction,
+    forceCurrentWindow: boolean = false
+  ) {
     if (action.kind === 'clone-url') {
       const { branch, url } = action
-
-      if (branch) {
-        await this.openBranchNameFromUrl(url, branch)
-      } else {
-        await this.openOrCloneRepository(url)
+      const matched = this.findLocalRepositoryForUrl(url)
+      if (matched !== null) {
+        if (await findWindowForRepository(matched.id, matched.path)) {
+          return
+        }
       }
+
+      const execute = async () => {
+        if (branch) {
+          await this.openBranchNameFromUrl(url, branch)
+        } else {
+          await this.openOrCloneRepository(url)
+        }
+      }
+
+      const alreadyInThisWindow =
+        matched !== null && matched.id === this.getSelectedRepositoryId()
+      if (forceCurrentWindow || alreadyInThisWindow) {
+        await execute()
+        return
+      }
+
+      await this.routeExternalAction(
+        { kind: 'cli', action },
+        matched?.name ?? url,
+        execute
+      )
     } else if (action.kind === 'open-repository') {
       // user may accidentally provide a folder within the repository
       // this ensures we use the repository root, if it is actually a repository
@@ -2282,7 +2361,32 @@ export class Dispatcher {
       const existingRepository = matchExistingRepository(repositories, path)
 
       if (existingRepository) {
-        await this.selectRepository(existingRepository)
+        if (
+          await findWindowForRepository(
+            existingRepository.id,
+            existingRepository.path
+          )
+        ) {
+          return
+        }
+
+        const execute = async () => {
+          await this.selectRepository(existingRepository)
+        }
+
+        if (
+          forceCurrentWindow ||
+          existingRepository.id === this.getSelectedRepositoryId()
+        ) {
+          await execute()
+          return
+        }
+
+        await this.routeExternalAction(
+          { kind: 'cli', action },
+          existingRepository.name,
+          execute
+        )
         return
       }
 
@@ -2298,15 +2402,50 @@ export class Dispatcher {
         r => matchExistingRepository(worktrees, r.path) !== undefined
       )
       if (worktree && sharedCommonDirRepository instanceof Repository) {
-        await this.switchWorktree(sharedCommonDirRepository, worktree)
+        if (
+          await findWindowForRepository(
+            sharedCommonDirRepository.id,
+            sharedCommonDirRepository.path
+          )
+        ) {
+          return
+        }
+
+        const execute = async () => {
+          await this.switchWorktree(sharedCommonDirRepository, worktree)
+        }
+
+        if (
+          forceCurrentWindow ||
+          sharedCommonDirRepository.id === this.getSelectedRepositoryId()
+        ) {
+          await execute()
+          return
+        }
+
+        await this.routeExternalAction(
+          { kind: 'cli', action },
+          sharedCommonDirRepository.name,
+          execute
+        )
         return
       }
 
-      await this.showPopup({ type: PopupType.AddRepository, path })
+      const execute = async () => {
+        await this.showPopup({ type: PopupType.AddRepository, path })
+      }
+      if (forceCurrentWindow) {
+        await execute()
+        return
+      }
+      await this.routeExternalAction({ kind: 'cli', action }, path, execute)
     }
   }
 
-  public async dispatchURLAction(action: URLActionType): Promise<void> {
+  public async dispatchURLAction(
+    action: URLActionType,
+    forceCurrentWindow: boolean = false
+  ): Promise<void> {
     switch (action.name) {
       case 'oauth':
         await this.appStore._resolveOAuthRequest(action)
@@ -2324,9 +2463,32 @@ export class Dispatcher {
         }
         break
 
-      case 'open-repository-from-url':
-        this.openRepositoryFromUrl(action)
+      case 'open-repository-from-url': {
+        const matched = this.findLocalRepositoryForUrl(action.url)
+        if (matched !== null) {
+          if (await findWindowForRepository(matched.id, matched.path)) {
+            return
+          }
+        }
+
+        const execute = async () => {
+          await this.openRepositoryFromUrl(action)
+        }
+
+        const alreadyInThisWindow =
+          matched !== null && matched.id === this.getSelectedRepositoryId()
+        if (forceCurrentWindow || alreadyInThisWindow) {
+          await execute()
+          return
+        }
+
+        await this.routeExternalAction(
+          { kind: 'url', action },
+          matched?.name ?? action.url,
+          execute
+        )
         break
+      }
 
       default:
         const unknownAction: IUnknownAction = action
@@ -4617,5 +4779,22 @@ export class Dispatcher {
 
   public async setCopilotDiffTruncationLimit(limit: number): Promise<void> {
     await this.appStore._setCopilotDiffTruncationLimit(limit)
+  }
+
+  public setExternalOpenBehavior(behavior: ExternalOpenBehavior): void {
+    this.appStore._setExternalOpenBehavior(behavior)
+  }
+
+  public async openRepositoryInNewWindow(
+    repository: Repository
+  ): Promise<'focused-existing' | 'opened-new'> {
+    return openOrFocusRepository(repository.id, repository.path)
+  }
+
+  public async findWindowForRepository(
+    repositoryId: number | null,
+    repositoryPath: string | null
+  ): Promise<boolean> {
+    return findWindowForRepository(repositoryId, repositoryPath)
   }
 }

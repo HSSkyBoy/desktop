@@ -43,7 +43,9 @@ import { Prompts } from './prompts'
 import { Repository } from '../../models/repository'
 import { Notifications } from './notifications'
 import { Accessibility } from './accessibility'
+import { Extended } from './extended'
 import { CopilotPreferences } from './copilot'
+import { ExternalOpenBehavior } from '../../models/external-open-behavior'
 import type {
   CopilotFeature,
   CopilotModelsByAccount,
@@ -133,6 +135,7 @@ interface IPreferencesProps {
   readonly copilotUseCommitHistoryStyle: boolean
   readonly copilotCustomStyle: string
   readonly copilotDiffTruncationLimit: number
+  readonly externalOpenBehavior: ExternalOpenBehavior
 }
 
 interface IPreferencesState {
@@ -210,6 +213,7 @@ interface IPreferencesState {
   readonly selectedTimeFormat?: TimeFormat
   readonly selectedNumberFormat?: INumberFormat
   readonly preferAbsoluteDates?: boolean
+  readonly externalOpenBehavior: ExternalOpenBehavior
 }
 
 /**
@@ -288,6 +292,7 @@ export class Preferences extends React.Component<
       selectedDateFormat: getDateFormatPreference(),
       selectedTimeFormat: getTimeFormatPreference(),
       selectedNumberFormat: getNumberFormatPreference(),
+      externalOpenBehavior: this.props.externalOpenBehavior,
       preferAbsoluteDates: getPreferAbsoluteDates(),
     }
   }
@@ -450,6 +455,10 @@ export class Preferences extends React.Component<
               <Octicon className="icon" symbol={octicons.accessibility} />
               {t('Accessibility')}
             </span>
+            <span id={this.getTabId(PreferencesTab.Extended)}>
+              <Octicon className="icon" symbol={octicons.tools} />
+              {t('Extended')}
+            </span>
           </TabBar>
 
           {this.renderActiveTab()}
@@ -488,6 +497,9 @@ export class Preferences extends React.Component<
         break
       case PreferencesTab.Accessibility:
         suffix = 'accessibility'
+        break
+      case PreferencesTab.Extended:
+        suffix = 'extended'
         break
       default:
         return assertNever(tab, `Unknown tab type: ${tab}`)
@@ -803,6 +815,14 @@ export class Preferences extends React.Component<
             showDiffCheckMarks={this.state.showDiffCheckMarks}
             onShowDiffCheckMarksChanged={this.onShowDiffCheckMarksChanged}
             onUnderlineLinksChanged={this.onUnderlineLinksChanged}
+          />
+        )
+        break
+      case PreferencesTab.Extended:
+        View = (
+          <Extended
+            externalOpenBehavior={this.state.externalOpenBehavior}
+            onExternalOpenBehaviorChanged={this.onExternalOpenBehaviorChanged}
           />
         )
         break
@@ -1324,8 +1344,15 @@ export class Preferences extends React.Component<
     dispatcher.setCopilotDiffTruncationLimit(
       this.state.copilotDiffTruncationLimit
     )
+    dispatcher.setExternalOpenBehavior(this.state.externalOpenBehavior)
 
     this.props.onDismissed()
+  }
+
+  private onExternalOpenBehaviorChanged = (
+    externalOpenBehavior: ExternalOpenBehavior
+  ) => {
+    this.setState({ externalOpenBehavior })
   }
 
   private onTabClicked = (selectedIndex: number) => {

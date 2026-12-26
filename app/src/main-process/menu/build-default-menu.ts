@@ -27,22 +27,41 @@ export const separator: Electron.MenuItemConstructorOptions = {
   type: 'separator',
 }
 
-export function buildDefaultMenu(params: MenuLabelsEvent): Electron.Menu {
-  return Menu.buildFromTemplate(buildDefaultMenuTemplate(params))
+export interface IWindowMenuEntry {
+  readonly id: number
+  readonly label: string
+  readonly focused: boolean
 }
 
-export function buildDefaultMenuTemplate({
-  selectedExternalEditor,
-  selectedShell,
-  askForConfirmationOnForcePush,
-  askForConfirmationOnRepositoryRemoval,
-  hasCurrentPullRequest = false,
-  contributionTargetDefaultBranch = tMenu('Default Branch', 'default branch'),
-  isForcePushForCurrentRepository = false,
-  isStashedChangesVisible = false,
-  askForConfirmationWhenStashingAllChanges = true,
-  isChangesFilterVisible = true,
-}: MenuLabelsEvent): Electron.MenuItemConstructorOptions[] {
+export interface IAppMenuContext {
+  readonly openWindows: ReadonlyArray<IWindowMenuEntry>
+  readonly onNewWindow: () => void
+  readonly onCloseWindow: (window?: Electron.BrowserWindow) => void
+  readonly onFocusWindow: (windowId: number) => void
+}
+
+export function buildDefaultMenu(
+  params: MenuLabelsEvent,
+  context?: IAppMenuContext
+): Electron.Menu {
+  return Menu.buildFromTemplate(buildDefaultMenuTemplate(params, context))
+}
+
+export function buildDefaultMenuTemplate(
+  {
+    selectedExternalEditor,
+    selectedShell,
+    askForConfirmationOnForcePush,
+    askForConfirmationOnRepositoryRemoval,
+    hasCurrentPullRequest = false,
+    contributionTargetDefaultBranch = tMenu('Default Branch', 'default branch'),
+    isForcePushForCurrentRepository = false,
+    isStashedChangesVisible = false,
+    askForConfirmationWhenStashingAllChanges = true,
+    isChangesFilterVisible = true,
+  }: MenuLabelsEvent,
+  context?: IAppMenuContext
+): Electron.MenuItemConstructorOptions[] {
   contributionTargetDefaultBranch = truncateWithEllipsis(
     contributionTargetDefaultBranch,
     25
@@ -103,6 +122,18 @@ export function buildDefaultMenuTemplate({
         id: 'new-repository',
         click: emit('create-repository'),
         accelerator: 'CmdOrCtrl+N',
+      },
+      {
+        label: tMenu('New Window', 'New &window'),
+        id: 'new-window',
+        accelerator: 'CmdOrCtrl+Alt+N',
+        click: (_, focusedWindow) => {
+          if (context?.onNewWindow !== undefined) {
+            context.onNewWindow()
+          } else {
+            emit('new-window')(_, focusedWindow, {} as Electron.KeyboardEvent)
+          }
+        },
       },
       separator,
       {
@@ -512,16 +543,62 @@ export function buildDefaultMenuTemplate({
     submenu: branchSubmenu,
   })
 
+  const windowSubmenu: Electron.MenuItemConstructorOptions[] = [
+    { role: 'minimize', label: tMenu('Minimize', '&Minimize') },
+    __DARWIN__
+      ? { role: 'zoom', label: tMenu('Zoom', 'Zoom') }
+      : {
+          label: tMenu('Maximize', 'Ma&ximize'),
+          click: (_, focusedWindow) => {
+            if (focusedWindow instanceof BrowserWindow) {
+              if (focusedWindow.isMaximized()) {
+                focusedWindow.unmaximize()
+              } else {
+                focusedWindow.maximize()
+              }
+            }
+          },
+        },
+    {
+      label: tMenu('Close Window', '&Close window'),
+      id: 'close-window',
+      accelerator: 'CmdOrCtrl+W',
+      click: (_, focusedWindow) => {
+        const bw =
+          focusedWindow instanceof BrowserWindow ? focusedWindow : undefined
+        if (context?.onCloseWindow !== undefined) {
+          context.onCloseWindow(bw)
+        } else {
+          bw?.close()
+        }
+      },
+    },
+  ]
+
+  if (context !== undefined && context.openWindows.length > 0) {
+    windowSubmenu.push(separator)
+    for (const winEntry of context.openWindows) {
+      windowSubmenu.push({
+        label: winEntry.label,
+        type: 'checkbox',
+        checked: winEntry.focused,
+        id: `window-${winEntry.id}`,
+        click: () => context.onFocusWindow(winEntry.id),
+      })
+    }
+  }
+
   if (__DARWIN__) {
+    windowSubmenu.push(separator, { role: 'front' })
     template.push({
       role: 'window',
-      submenu: [
-        { role: 'minimize' },
-        { role: 'zoom' },
-        { role: 'close' },
-        separator,
-        { role: 'front' },
-      ],
+      label: t('Window'),
+      submenu: windowSubmenu,
+    })
+  } else {
+    template.push({
+      label: tMenu('Window', '&Window'),
+      submenu: windowSubmenu,
     })
   }
 

@@ -58,8 +58,8 @@ export type RequestChannels = {
   'zoom-factor-changed': (zoomFactor: number) => void
   'app-menu': (menu: IMenu) => void
   'launch-timing-stats': (stats: ILaunchStats) => void
-  'url-action': (action: URLActionType) => void
-  'cli-action': (action: CLIAction) => void
+  'url-action': (action: URLActionType, forceCurrentWindow?: boolean) => void
+  'cli-action': (action: CLIAction, forceCurrentWindow?: boolean) => void
   'certificate-error': (
     certificate: Electron.Certificate,
     error: string,
@@ -80,6 +80,18 @@ export type RequestChannels = {
   'maximize-window': () => void
   'unmaximize-window': () => void
   'close-window': () => void
+  'new-window': () => void
+  'set-window-title': (title: string) => void
+  'window-repository-changed': (
+    repositoryId: number | null,
+    repositoryPath: string | null,
+    repositoryName: string | null
+  ) => void
+  'set-coordinator': (isCoordinator: boolean) => void
+  'broadcast-repositories-changed': () => void
+  'repositories-changed': () => void
+  'broadcast-accounts-changed': () => void
+  'accounts-changed': () => void
   'auto-updater-error': (error: Error) => void
   'auto-updater-checking-for-update': () => void
   'auto-updater-update-available': () => void
@@ -147,4 +159,19 @@ export type RequestResponseChannels = {
   'request-notifications-permission': () => Promise<boolean>
   'open-notification-settings': () => Promise<boolean>
   'set-language-preference': (language: AppLanguagePreference) => Promise<void>
+  'open-or-focus-repository': (
+    repositoryId: number,
+    repositoryPath: string | null
+  ) => Promise<'focused-existing' | 'opened-new'>
+  'find-window-for-repository': (
+    repositoryId: number | null,
+    repositoryPath: string | null
+  ) => Promise<boolean>
+  'open-action-in-new-window': (
+    payload:
+      | { readonly kind: 'cli'; readonly action: CLIAction }
+      | { readonly kind: 'url'; readonly action: URLActionType }
+  ) => Promise<void>
+  'acquire-token-refresh-lock': (accountKey: string) => Promise<boolean>
+  'release-token-refresh-lock': (accountKey: string) => Promise<void>
 }

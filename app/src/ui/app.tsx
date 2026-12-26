@@ -66,6 +66,8 @@ import {
   selectAllWindowContents,
   installWindowsCLI,
   uninstallWindowsCLI,
+  openNewWindow,
+  closeWindow,
 } from './main-process-proxy'
 import { DiscardChanges } from './discard-changes'
 import { Welcome } from './welcome'
@@ -118,6 +120,7 @@ import { PushNeedsPullWarning } from './push-needs-pull'
 import { getCurrentBranchForcePushState } from '../lib/rebase'
 import { Banner, BannerType } from '../models/banner'
 import { StashAndSwitchBranch } from './stash-changes/stash-and-switch-branch-dialog'
+import { ChooseExternalOpenBehaviorDialog } from './multi-window/choose-external-open-behavior-dialog'
 import { OverwriteStash } from './stash-changes/overwrite-stashed-changes-dialog'
 import { ConfirmDiscardStashDialog } from './stashing/confirm-discard-stash'
 import { ConfirmCheckoutCommitDialog } from './checkout/confirm-checkout-commit'
@@ -278,6 +281,10 @@ export class App extends React.Component<IAppProps, IAppState> {
   private lastKeyPressed: string | null = null
 
   private updateIntervalHandle?: number
+  private statsIntervalHandle?: number
+  private updateCheckIntervalHandle?: number
+  private hasRunDeferredLaunchActions = false
+  private hasStartedCoordinatorTasks = false
 
   private repositoryViewRef = React.createRef<RepositoryView>()
 
@@ -325,7 +332,11 @@ export class App extends React.Component<IAppProps, IAppState> {
 
     this.state = props.appStore.getState()
     props.appStore.onDidUpdate(state => {
-      this.setState(state)
+      this.setState(state, () => {
+        if (this.hasRunDeferredLaunchActions && state.isCoordinator) {
+          void this.startCoordinatorTasksIfNeeded()
+        }
+      })
     })
 
     props.appStore.onDidError(error => {
@@ -383,19 +394,25 @@ export class App extends React.Component<IAppProps, IAppState> {
 
   public componentWillUnmount() {
     window.clearInterval(this.updateIntervalHandle)
+    window.clearInterval(this.statsIntervalHandle)
+    window.clearInterval(this.updateCheckIntervalHandle)
 
     if (__DARWIN__) {
       window.removeEventListener('keydown', this.onMacOSWindowKeyDown)
     }
   }
 
-  private async performDeferredLaunchActions() {
-    // Loading emoji is super important but maybe less important that loading
-    // the app. So defer it until we have some breathing space.
-    this.props.appStore.loadEmoji()
+  private async startCoordinatorTasksIfNeeded() {
+    if (this.hasStartedCoordinatorTasks || !this.state.isCoordinator) {
+      return
+    }
+    this.hasStartedCoordinatorTasks = true
 
     this.props.dispatcher.reportStats()
-    setInterval(() => this.props.dispatcher.reportStats(), SendStatsInterval)
+    this.statsIntervalHandle = window.setInterval(
+      () => this.props.dispatcher.reportStats(),
+      SendStatsInterval
+    )
 
     this.props.dispatcher.installGlobalLFSFilters(false)
 
@@ -404,7 +421,10 @@ export class App extends React.Component<IAppProps, IAppState> {
       __RELEASE_CHANNEL__ !== 'development' &&
       __RELEASE_CHANNEL__ !== 'test'
     ) {
-      setInterval(() => this.checkForUpdates(true), UpdateCheckInterval)
+      this.updateCheckIntervalHandle = window.setInterval(
+        () => this.checkForUpdates(true),
+        UpdateCheckInterval
+      )
       this.checkForUpdates(true)
     } else if (await updateStore.isUpdateShowcase()) {
       // The only purpose of this call is so we can see the showcase on dev/test
@@ -412,9 +432,6 @@ export class App extends React.Component<IAppProps, IAppState> {
       // for updates.
       this.props.dispatcher.setUpdateShowCaseVisibility(true)
     }
-
-    log.info(`launching: ${getVersion()} (${getOS()})`)
-    log.info(`execPath: '${process.execPath}'`)
 
     // Only show the popup in beta/production releases and mac machines
     if (
@@ -427,6 +444,18 @@ export class App extends React.Component<IAppProps, IAppState> {
     }
 
     this.setOnOpenBanner()
+  }
+
+  private async performDeferredLaunchActions() {
+    // Loading emoji is super important but maybe less important that loading
+    // the app. So defer it until we have some breathing space.
+    this.props.appStore.loadEmoji()
+
+    log.info(`launching: ${getVersion()} (${getOS()})`)
+    log.info(`execPath: '${process.execPath}'`)
+
+    this.hasRunDeferredLaunchActions = true
+    await this.startCoordinatorTasksIfNeeded()
   }
 
   /**
@@ -473,6 +502,10 @@ export class App extends React.Component<IAppProps, IAppState> {
         return this.showChanges(true)
       case 'show-history':
         return this.showHistory(true)
+      case 'new-window':
+        return openNewWindow()
+      case 'close-window':
+        return closeWindow()
       case 'choose-repository':
         return this.chooseRepository()
       case 'add-local-repository':
@@ -1793,6 +1826,7 @@ export class App extends React.Component<IAppProps, IAppState> {
             }
             copilotCustomStyle={this.state.copilotCustomStyle}
             copilotDiffTruncationLimit={this.state.copilotDiffTruncationLimit}
+            externalOpenBehavior={this.state.externalOpenBehavior}
           />
         )
       case PopupType.CopilotUserSettings:
@@ -2002,6 +2036,15 @@ export class App extends React.Component<IAppProps, IAppState> {
             key="confirm-delete-copilot-byok-provider"
             provider={popup.provider}
             onConfirm={this.onConfirmDeleteCopilotBYOKProvider}
+            onDismissed={onPopupDismissedFn}
+          />
+        )
+      case PopupType.ChooseExternalOpenBehavior:
+        return (
+          <ChooseExternalOpenBehaviorDialog
+            key="choose-external-open-behavior"
+            targetLabel={popup.targetLabel}
+            onChoose={popup.onChoose}
             onDismissed={onPopupDismissedFn}
           />
         )
@@ -3456,6 +3499,7 @@ export class App extends React.Component<IAppProps, IAppState> {
         accounts={this.state.accounts}
         onChangeRepositoryAccount={this.changeRepositoryAccount}
         onShowRepositorySettings={this.showRepositorySettingsFor}
+        onOpenInNewWindow={this.onOpenInNewWindow}
         dispatcher={this.props.dispatcher}
       />
     )
@@ -4196,7 +4240,24 @@ export class App extends React.Component<IAppProps, IAppState> {
     this.props.dispatcher.setRepositoryFilterText(text)
   }
 
-  private onSelectionChanged = (repository: Repository | CloningRepository) => {
+  private onOpenInNewWindow = (repository: Repository) => {
+    void this.props.dispatcher.openRepositoryInNewWindow(repository)
+  }
+
+  private onSelectionChanged = async (
+    repository: Repository | CloningRepository
+  ) => {
+    if (repository instanceof Repository) {
+      const focusedOther = await this.props.dispatcher.findWindowForRepository(
+        repository.id,
+        repository.path
+      )
+      if (focusedOther) {
+        this.props.dispatcher.closeFoldout(FoldoutType.Repository)
+        return
+      }
+    }
+
     this.props.dispatcher.selectRepository(repository)
     this.props.dispatcher.closeFoldout(FoldoutType.Repository)
   }

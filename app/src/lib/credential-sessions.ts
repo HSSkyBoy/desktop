@@ -12,9 +12,15 @@ import {
 } from './oauth-token'
 import {
   AccountCredential,
+  deserializeAccountCredential,
   serializeAccountCredential,
 } from './account-credential'
 import { enableTestMenuItems } from './feature-flag'
+
+export interface ITokenRefreshCoordinator {
+  readonly acquireLock: (accountKey: string) => Promise<boolean>
+  readonly releaseLock: (accountKey: string) => Promise<void>
+}
 
 /** Renew credentials that expire within this window before handing them out. */
 export const refreshMargin = 10 * 60 * 1000
@@ -131,6 +137,8 @@ export class CredentialSessions {
   /** Per-account queue so secure-storage saves and deletes never interleave. */
   private readonly credentialWriteQueues = new Map<string, Promise<void>>()
 
+  private refreshCoordinator?: ITokenRefreshCoordinator
+
   public constructor(
     private readonly secureStore: ISecureStore,
     private readonly delegate: ICredentialSessionsDelegate,
@@ -138,6 +146,11 @@ export class CredentialSessions {
     private readonly now = Date.now,
     private readonly revokeToken = deleteToken
   ) {}
+
+  /** Register cross-window lock hooks to serialize rotating OAuth token refreshes. */
+  public setRefreshCoordinator(coordinator: ITokenRefreshCoordinator) {
+    this.refreshCoordinator = coordinator
+  }
 
   /**
    * Install a credential and return its account snapshot.
@@ -686,10 +699,53 @@ export class CredentialSessions {
     credential: IOAuthToken
   ): Promise<string> {
     const { account } = session
+    const accountKey = getAccountKey(account)
     const refreshToken = credential.refreshToken
     if (refreshToken === undefined) {
       throw new Error('Cannot renew a credential without a refresh token.')
     }
+    const coordinator = this.refreshCoordinator
+    if (coordinator !== undefined) {
+      await coordinator.acquireLock(accountKey)
+    }
+    try {
+      // Another window may have rotated the credential while we waited for the lock.
+      if (coordinator !== undefined) {
+        const storedRaw = await this.secureStore
+          .getItem(getKeyForAccount(account), account.login)
+          .catch(() => null)
+        const stored = deserializeAccountCredential(storedRaw)
+        if (
+          stored !== null &&
+          !session.retired &&
+          stored.accessToken !== credential.accessToken &&
+          (stored.expiresAt === undefined ||
+            stored.expiresAt > this.now() + refreshMargin)
+        ) {
+          session.credential = stored
+          session.expirationOverride = undefined
+          this.sessionsByToken.set(
+            this.tokenKey(account.endpoint, stored.accessToken),
+            session
+          )
+          this.delegate.onTokenRenewed(account, stored.accessToken)
+          return stored.accessToken
+        }
+      }
+      return await this.performRotate(session, credential, refreshToken)
+    } finally {
+      if (coordinator !== undefined) {
+        await coordinator.releaseLock(accountKey).catch(() => {})
+      }
+    }
+  }
+
+  private async performRotate(
+    session: ICredentialSession,
+    credential: IOAuthToken,
+    refreshToken: string
+  ): Promise<string> {
+    const { account } = session
     const reportEvents = session.expirationOverride === undefined
     const notifyRefreshEvent = (event: TokenRefreshEvent) => {
       if (reportEvents) {

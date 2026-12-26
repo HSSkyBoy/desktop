@@ -60,8 +60,22 @@ export class RepositoriesStore extends TypedBaseStore<
   /** Incremented whenever an update is requested, see `emitUpdatedRepositories`. */
   private updateVersion = 0
 
+  private pendingBroadcast = false
+
+  private onLocalMutation?: () => void
+
   public constructor(private readonly db: RepositoriesDatabase) {
     super()
+  }
+
+  /** Register a callback invoked when this window mutates repositories in IndexedDB. */
+  public setOnLocalMutation(callback: () => void) {
+    this.onLocalMutation = callback
+  }
+
+  /** Re-read repositories from IndexedDB after another window reported a change. */
+  public reloadFromDatabase() {
+    this.emitUpdatedRepositories(false)
   }
 
   /**
@@ -1086,8 +1100,11 @@ export class RepositoriesStore extends TypedBaseStore<
    * while they're being read. The read is retried in that case, so listeners
    * never receive repositories older than ones a caller already got back.
    */
-  private emitUpdatedRepositories() {
+  private emitUpdatedRepositories(broadcast = true) {
     this.updateVersion++
+    if (broadcast) {
+      this.pendingBroadcast = true
+    }
     if (!this.emitQueued) {
       this.emitQueued = true
       setImmediate(() => this.emitLatestRepositories())
@@ -1095,6 +1112,8 @@ export class RepositoriesStore extends TypedBaseStore<
   }
 
   private async emitLatestRepositories() {
+    const shouldBroadcast = this.pendingBroadcast
+    this.pendingBroadcast = false
     try {
       let version
       let repositories
@@ -1105,6 +1124,9 @@ export class RepositoriesStore extends TypedBaseStore<
 
       this.emitQueued = false
       this.emitUpdate(repositories)
+      if (shouldBroadcast) {
+        this.onLocalMutation?.()
+      }
     } catch (e) {
       this.emitQueued = false
       log.error(`Failed emitting update`, e)
