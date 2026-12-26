@@ -118,7 +118,10 @@ export async function collectArtifacts(
       const destinationName =
         result.platform === 'darwin' && name.endsWith('.zip')
           ? getOSXZipName()
-          : name.replace(/-(full|delta)\.nupkg$/, `-${result.arch}-$1.nupkg`)
+          : name.replace(
+              /^(.+?)-(\d+(?:\.\d+){0,3}(?:-[A-Za-z][0-9A-Za-z-]*)?)-(full|delta)\.nupkg$/,
+              `$1-${result.arch}-$2-$3.nupkg`
+            )
       const destination = join(outputDir, destinationName)
       await copyFile(artifact, destination)
       names.set(name, destinationName)
