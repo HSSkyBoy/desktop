@@ -85,7 +85,7 @@ describe('Appearance preferences', () => {
     assert.deepStrictEqual(changes, [true, false])
   })
 
-  it('allows selecting the Catppuccin color palette and updates swatch assets', () => {
+  it('allows selecting community color palettes and updates swatch assets', () => {
     const selectedPalettes: string[] = []
     const { container, rerender, props } = renderAppearance({
       onSelectedThemePaletteChanged: palette => selectedPalettes.push(palette),
@@ -95,14 +95,46 @@ describe('Appearance preferences', () => {
       name: 'Color palette',
     })
     fireEvent.change(paletteSelect, { target: { value: 'catppuccin' } })
-    assert.deepStrictEqual(selectedPalettes, ['catppuccin'])
+    fireEvent.change(paletteSelect, { target: { value: 'nord' } })
+    fireEvent.change(paletteSelect, { target: { value: 'tokyonight' } })
+    fireEvent.change(paletteSelect, { target: { value: 'dracula' } })
+    fireEvent.change(paletteSelect, { target: { value: 'gruvbox' } })
+    fireEvent.change(paletteSelect, { target: { value: 'rosepine' } })
+    fireEvent.change(paletteSelect, { target: { value: 'everforest' } })
+    fireEvent.change(paletteSelect, { target: { value: 'solarized' } })
+    fireEvent.change(paletteSelect, { target: { value: 'gemini' } })
+    assert.deepStrictEqual(selectedPalettes, [
+      'catppuccin',
+      'nord',
+      'tokyonight',
+      'dracula',
+      'gruvbox',
+      'rosepine',
+      'everforest',
+      'solarized',
+      'gemini',
+    ])
 
-    rerender(<Appearance {...props} selectedThemePalette="catppuccin" />)
-    const swatchSrcs = [
-      ...container.querySelectorAll('.theme-selector img'),
-    ].map(img => img.getAttribute('src') ?? '')
-    assert.ok(swatchSrcs.some(src => src.includes('ghd_catppuccin_light.svg')))
-    assert.ok(swatchSrcs.some(src => src.includes('ghd_catppuccin_dark.svg')))
+    for (const palette of [
+      'catppuccin',
+      'nord',
+      'tokyonight',
+      'dracula',
+      'gruvbox',
+      'rosepine',
+      'everforest',
+      'solarized',
+      'gemini',
+    ] as const) {
+      rerender(<Appearance {...props} selectedThemePalette={palette} />)
+      const swatchSrcs = [
+        ...container.querySelectorAll('.theme-selector img'),
+      ].map(img => img.getAttribute('src') ?? '')
+      assert.ok(
+        swatchSrcs.some(src => src.includes(`ghd_${palette}_light.svg`))
+      )
+      assert.ok(swatchSrcs.some(src => src.includes(`ghd_${palette}_dark.svg`)))
+    }
   })
 
   it('reports font family, custom font input, and font size changes', () => {

@@ -14,12 +14,14 @@ import {
   getPersistedFontFamily,
   getPersistedFontSize,
   getPersistedThemePalette,
+  isThemePalette,
   sanitizeCustomFontFamily,
   setPersistedCustomFontFamily,
   setPersistedFontFamily,
   setPersistedFontSize,
   setPersistedThemePalette,
   themePaletteKey,
+  themePalettes,
 } from '../../src/ui/lib/appearance-settings'
 
 describe('appearance settings', () => {
@@ -86,6 +88,12 @@ describe('appearance settings', () => {
     assert.strictEqual(getPersistedFontFamily(), defaultFontFamily)
     assert.strictEqual(getPersistedCustomFontFamily(), '')
     assert.strictEqual(getPersistedFontSize(), defaultFontSize)
+
+    for (const palette of themePalettes) {
+      assert.strictEqual(isThemePalette(palette), true)
+      setPersistedThemePalette(palette)
+      assert.strictEqual(getPersistedThemePalette(), palette)
+    }
 
     setPersistedThemePalette('catppuccin')
     setPersistedFontFamily('custom')

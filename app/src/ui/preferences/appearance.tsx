@@ -75,12 +75,37 @@ interface IAppearanceState {
   readonly selectedLanguage: AppLanguagePreference
 }
 
+const themePaletteLabels: Readonly<
+  Record<Exclude<ThemePalette, 'default'>, string>
+> = {
+  catppuccin: 'Catppuccin',
+  nord: 'Nord',
+  tokyonight: 'Tokyo Night',
+  dracula: 'Dracula',
+  gruvbox: 'Gruvbox',
+  rosepine: 'Rosé Pine',
+  everforest: 'Everforest',
+  solarized: 'Solarized',
+  gemini: 'Gemini',
+}
+
 function getThemePaletteLabel(palette: ThemePalette): string {
-  switch (palette) {
-    case 'default':
-      return t('Default')
-    case 'catppuccin':
-      return 'Catppuccin'
+  return palette === 'default' ? t('Default') : themePaletteLabels[palette]
+}
+
+function getThemeSwatchAssets(palette: ThemePalette): {
+  readonly light: string
+  readonly dark: string
+} {
+  if (palette === 'default') {
+    return {
+      light: 'static/ghd_light.svg',
+      dark: 'static/ghd_dark.svg',
+    }
+  }
+  return {
+    light: `static/ghd_${palette}_light.svg`,
+    dark: `static/ghd_${palette}_dark.svg`,
   }
 }
 
@@ -227,15 +252,9 @@ export class Appearance extends React.Component<
   }
 
   public renderThemeSwatch = (theme: ApplicationTheme) => {
-    const isCatppuccin = this.props.selectedThemePalette === 'catppuccin'
-    const darkThemeImage = encodePathAsUrl(
-      __dirname,
-      isCatppuccin ? 'static/ghd_catppuccin_dark.svg' : 'static/ghd_dark.svg'
-    )
-    const lightThemeImage = encodePathAsUrl(
-      __dirname,
-      isCatppuccin ? 'static/ghd_catppuccin_light.svg' : 'static/ghd_light.svg'
-    )
+    const swatchAssets = getThemeSwatchAssets(this.props.selectedThemePalette)
+    const darkThemeImage = encodePathAsUrl(__dirname, swatchAssets.dark)
+    const lightThemeImage = encodePathAsUrl(__dirname, swatchAssets.light)
 
     switch (theme) {
       case ApplicationTheme.Light:
