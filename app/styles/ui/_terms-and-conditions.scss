@@ -20,5 +20,14 @@
       cursor: pointer;
       user-select: text;
     }
+
+    .terms-translation-note {
+      padding: var(--spacing-half) var(--spacing);
+      margin-bottom: var(--spacing);
+      background-color: var(--box-alt-background-color);
+      border: 1px solid var(--box-border-color);
+      border-radius: var(--border-radius);
+      color: var(--text-secondary-color);
+    }
   }
 }
