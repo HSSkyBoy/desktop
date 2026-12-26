@@ -284,11 +284,19 @@ jobs:
           AZURE_TENANT_ID: ${{ secrets.AZURE_CODE_SIGNING_TENANT_ID }}
           AZURE_CLIENT_ID: ${{ secrets.AZURE_CODE_SIGNING_CLIENT_ID }}
           DESKTOP_SKIP_MSI:
-            ${{ github.event_name != 'push' && !inputs.upload-artifacts &&
-            matrix.arch == 'x64' && '1' || '' }}
+            ${{ (github.event_name == 'push' || (!inputs.upload-artifacts &&
+            matrix.arch == 'x64')) && '1' || '' }}
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v7
+        if: ${{ github.event_name == 'push' }}
+        with:
+          name: ${{matrix.friendlyName}}-${{matrix.arch}}
+          compression-level: 0
+          path: dist/GitHubDesktopSetup-${{matrix.arch}}.exe
+          if-no-files-found: error
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
-        if: ${{ github.event_name == 'push' || inputs.upload-artifacts }}
+        if: ${{ github.event_name != 'push' && inputs.upload-artifacts }}
         with:
           name: ${{matrix.friendlyName}}-${{matrix.arch}}
           compression-level: 0

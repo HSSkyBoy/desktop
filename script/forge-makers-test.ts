@@ -34,10 +34,10 @@ it('preserves installer artifacts and rewrites Squirrel manifests to architectur
   await collectArtifacts([result], root)
   assert.equal(
     await readFile(join(root, 'RELEASES'), 'utf8'),
-    'HASH GitHubDesktop-3.7.3-beta1-arm64-full.nupkg 123\r\nHASH GitHubDesktop-3.7.3-beta1-arm64-delta.nupkg 45\r\n'
+    'HASH GitHubDesktop-arm64-3.7.3-beta1-full.nupkg 123\r\nHASH GitHubDesktop-arm64-3.7.3-beta1-delta.nupkg 45\r\n'
   )
   for (const kind of ['full', 'delta']) {
-    const name = `GitHubDesktop-3.7.3-beta1-arm64-${kind}.nupkg`
+    const name = `GitHubDesktop-arm64-3.7.3-beta1-${kind}.nupkg`
     assert.ok(result.artifacts.includes(join(root, name)))
     assert.equal(
       await readFile(join(root, name), 'utf8'),

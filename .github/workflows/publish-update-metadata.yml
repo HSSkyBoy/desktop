@@ -37,7 +37,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           TAG: ${{ inputs.tag || github.event.release.tag_name }}
-          CHANNEL: ${{ inputs.channel || 'production' }}
+          CHANNEL:
+            ${{ inputs.channel || (github.event.release.prerelease && 'beta' ||
+            'production') }}
         run: |
           python3 - <<'PY'
           import datetime
@@ -82,6 +84,7 @@ jobs:
               (
                   'x64',
                   [
+                      f'GitHubDesktop-x64-{version}-full.nupkg',
                       f'GitHubDesktop-{version}-x64-full.nupkg',
                       f'GitHubDesktop-{version}-full.nupkg',
                   ],
@@ -89,6 +92,7 @@ jobs:
               (
                   'arm64',
                   [
+                      f'GitHubDesktop-arm64-{version}-full.nupkg',
                       f'GitHubDesktop-{version}-arm64-full.nupkg',
                       f'GitHubDesktop-{version}.nupkg',
                   ],
@@ -96,9 +100,10 @@ jobs:
           ]:
               asset = next((assets[n] for n in candidates if n in assets), None)
               if asset is None:
-                  pattern = re.compile(rf'^GitHubDesktop-(.+)-{arch}-full\.nupkg$')
+                  prefix_pattern = re.compile(rf'^GitHubDesktop-{arch}-(.+)-full\.nupkg$')
+                  legacy_pattern = re.compile(rf'^GitHubDesktop-(.+)-{arch}-full\.nupkg$')
                   for name in sorted(assets):
-                      m = pattern.fullmatch(name)
+                      m = prefix_pattern.fullmatch(name) or legacy_pattern.fullmatch(name)
                       if m is not None:
                           asset = assets[name]
                           app_version = m.group(1)
