@@ -331,6 +331,14 @@
         flex-shrink: 0;
       }
     }
+
+    .theme-palette-select {
+      margin-top: var(--spacing);
+    }
+
+    .custom-font-family-box {
+      margin-top: var(--spacing-half);
+    }
   }
 
   .settings-description,

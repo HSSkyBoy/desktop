@@ -41,7 +41,15 @@ describe('helper side-effect surfaces', () => {
     try {
       document.body.style.setProperty('--background-color', 'rgb(1, 2, 3)')
 
-      const view = render(<AppTheme theme={ApplicationTheme.Dark} />)
+      const view = render(
+        <AppTheme
+          theme={ApplicationTheme.Dark}
+          palette="default"
+          fontFamily="system"
+          customFontFamily=""
+          fontSize={12}
+        />
+      )
 
       assert.ok(document.body.classList.contains('theme-dark'))
       assert.equal(document.documentElement.style.colorScheme, 'dark')
@@ -49,11 +57,49 @@ describe('helper side-effect surfaces', () => {
         ['update-window-background-color', 'rgb(1, 2, 3)'],
       ])
 
-      view.rerender(<AppTheme theme={ApplicationTheme.Light} />)
+      view.rerender(
+        <AppTheme
+          theme={ApplicationTheme.Dark}
+          palette="catppuccin"
+          fontFamily="custom"
+          customFontFamily="Inter"
+          fontSize={14}
+        />
+      )
+
+      assert.ok(document.body.classList.contains('theme-dark'))
+      assert.ok(document.body.classList.contains('theme-palette-catppuccin'))
+      assert.equal(
+        document.documentElement.style.getPropertyValue('--font-size'),
+        '14px'
+      )
+      assert.ok(
+        document.documentElement.style
+          .getPropertyValue('--font-family-sans-serif')
+          .startsWith('Inter,')
+      )
+
+      view.rerender(
+        <AppTheme
+          theme={ApplicationTheme.Light}
+          palette="default"
+          fontFamily="system"
+          customFontFamily=""
+          fontSize={12}
+        />
+      )
 
       assert.equal(document.body.classList.contains('theme-dark'), false)
+      assert.equal(
+        document.body.classList.contains('theme-palette-catppuccin'),
+        false
+      )
       assert.ok(document.body.classList.contains('theme-light'))
       assert.equal(document.documentElement.style.colorScheme, 'light')
+      assert.equal(
+        document.documentElement.style.getPropertyValue('--font-size'),
+        ''
+      )
       assert.deepEqual(sends.at(-1), [
         'update-window-background-color',
         'rgb(1, 2, 3)',

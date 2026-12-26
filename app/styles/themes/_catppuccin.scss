@@ -1,0 +1,651 @@
+// Catppuccin palette overrides anchored on the Antigravity Catppuccin presets:
+// - Light: background #eaecf0, foreground #4c4f69, accent #8839ef
+// - Dark:  background #070708, foreground #cad3f5, accent #c6a0f6
+
+body.theme-light.theme-palette-catppuccin {
+  $bg: #eaecf0;
+  $bg-alt: #e0e3e9;
+  $toolbar-bg: #dce0e8;
+  $fg: #4c4f69;
+  $fg-secondary: #5c5f77;
+  $fg-muted: #7c7f93;
+  $accent: #8839ef;
+  $accent-hover: #7424df;
+  $link: #7725e0;
+  $border: #ccd0da;
+  $border-contrast: #73778b;
+  $green: #40a02b;
+  $red: #d20f39;
+  $yellow: #df8e1d;
+  $blue: #1e66f5;
+  $peach: #fe640b;
+  $teal: #179299;
+
+  --color-new: #{$green};
+  --color-deleted: #{$red};
+  --color-modified: #{$yellow};
+  --color-renamed: #{$blue};
+  --color-conflicted: #{$peach};
+
+  --text-color: #{$fg};
+  --text-secondary-color: #{$fg-secondary};
+  --text-secondary-color-muted: #{$fg-muted};
+  --background-color: #{$bg};
+
+  --button-background: #{$accent};
+  --button-hover-background: #{$accent-hover};
+  --button-text-color: #ffffff;
+  --button-focus-border-color: #b78bfa;
+
+  --link-button-color: #{$link};
+  --link-button-hover-color: #5f18bf;
+  --link-button-selected-hover-color: #e4d4fc;
+
+  --secondary-button-background: #e3e6ec;
+  --secondary-button-border-color: var(--box-border-contrast-color);
+  --secondary-button-hover-border-color: #{$fg-secondary};
+  --secondary-button-hover-background: #f2f3f6;
+  --secondary-button-text-color: var(--text-color);
+  --secondary-button-focus-shadow-color: #{rgba($accent, 0.25)};
+  --secondary-button-focus-border-color: #{$accent};
+
+  --badge-icon-color: #ffffff;
+  --warning-badge-icon-color: #{$peach};
+
+  --input-icon-warning-color: #b97009;
+  --input-icon-error-color: #{$red};
+  --input-icon-hover-background-color: #{$toolbar-bg};
+
+  --commit-message-icon-warning-color: var(--input-icon-warning-color);
+  --commit-message-icon-error-color: var(--input-icon-error-color);
+  --commit-message-action-button-separator-color: var(--box-border-color);
+
+  --copilot-commit-glow-color: #{rgba($accent, 0.14)};
+  --copilot-commit-accent-color: #{$accent};
+
+  --scroll-bar-thumb-background-color: rgba(76, 79, 105, 0.22);
+  --scroll-bar-thumb-background-color-active: rgba(76, 79, 105, 0.45);
+
+  --box-background-color: #{$bg};
+  --box-alt-background-color: #{$bg-alt};
+
+  --box-skeleton-background-color: #d5d9e2;
+  --skeleton-background-gradient: -webkit-linear-gradient(left, rgba(234, 236, 240, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(234, 236, 240, 0) 100%);
+
+  --box-border-color: #{$border};
+  --box-border-contrast-color: #{$border-contrast};
+  --box-border-accent-color: #{$accent};
+
+  --box-selected-background-color: #d5d9e2;
+  --box-hover-text-color: #{$fg};
+  --box-hover-background-color: #e2e5eb;
+  --box-selected-text-color: #{$fg};
+  --box-selected-border-color: #{$border-contrast};
+  --box-selected-active-background-color: #{$accent};
+  --box-selected-active-text-color: #ffffff;
+  --box-selected-active-border-color: #{$accent-hover};
+
+  --box-overflow-shadow-background: #{linear-gradient(180deg, rgba($bg, 0) 0%, rgba($bg, 1) 90%, rgba($bg, 1) 100%)};
+  --no-shadow-top: #{linear-gradient($bg, rgba($bg, 0))};
+  --no-shadow-bottom: #{linear-gradient(rgba($bg, 0), $bg)};
+  --top-shadow: #{linear-gradient(0deg, rgba($bg, 0) 0%, rgba($border, 0.7) 90%, rgba($border, 1) 100%)};
+  --bottom-shadow: #{linear-gradient(180deg, rgba($bg, 0) 0%, rgba($border, 0.7) 90%, rgba($border, 1) 100%) 0 100%};
+  --box-overflow-shadow-background-two: #{var(--no-shadow-top), var(--no-shadow-bottom) 0 100%, var(--top-shadow), var(--bottom-shadow)};
+
+  --box-placeholder-color: #{$fg-muted};
+
+  --co-author-tag-background-color: #e6ddf8;
+  --co-author-tag-border-color: #c5b0ef;
+
+  --commit-warning-badge-background-color: #f0f2f5;
+  --commit-warning-badge-border: #{$border-contrast};
+
+  --win32-title-bar-background-color: #{$toolbar-bg};
+
+  --shadow-color: rgba(76, 79, 105, 0.16);
+  --base-box-shadow: 0 2px 7px var(--shadow-color);
+
+  --toolbar-background-color: #{$toolbar-bg};
+  --toolbar-border-color: #{$border};
+  --toolbar-text-color: #{$fg};
+  --toolbar-text-secondary-color: #{$fg-secondary};
+
+  --toolbar-button-color: var(--toolbar-text-color);
+  --toolbar-button-background-color: transparent;
+  --toolbar-button-border-color: #{$border};
+  --toolbar-button-secondary-color: var(--toolbar-text-secondary-color);
+
+  --toolbar-button-hover-color: #{$fg};
+  --toolbar-button-hover-background-color: #d2d6e0;
+  --toolbar-button-hover-border-color: var(--toolbar-button-border-color);
+
+  --toolbar-button-focus-background-color: #d2d6e0;
+
+  --toolbar-button-active-color: var(--text-color);
+  --toolbar-button-active-background-color: var(--background-color);
+  --toolbar-button-active-border-color: var(--background-color);
+
+  --toolbar-button-progress-color: #cfd4de;
+  --toolbar-button-focus-progress-color: #c5cad6;
+  --toolbar-button-hover-progress-color: #c5cad6;
+  --toolbar-dropdown-open-progress-color: #d2d6e0;
+  --toolbar-dropdown-text-warning-color: #b97009;
+  --toolbar-dropdown-text-hover-color: var(--box-hover-text-color);
+
+  --toolbar-tooltip-background-color: #{$fg};
+  --toolbar-tooltip-shadow-color: rgba(76, 79, 105, 0.35);
+
+  --app-menu-button-color: var(--toolbar-text-color);
+  --app-menu-button-hover-color: var(--toolbar-button-hover-color);
+  --app-menu-button-hover-background-color: var(--toolbar-button-hover-background-color);
+  --app-menu-button-active-color: var(--toolbar-button-active-color);
+  --app-menu-button-active-background-color: var(--toolbar-button-active-background-color);
+  --app-menu-pane-color: var(--text-color);
+  --app-menu-pane-secondary-color: var(--text-secondary-color);
+  --app-menu-pane-background-color: #f0f2f5;
+  --app-menu-divider-color: var(--box-border-color);
+
+  --toolbar-badge-background-color: #cbd0da;
+  --toolbar-badge-active-background-color: #d5d9e2;
+
+  --tab-bar-active-color: #{$accent};
+  --tab-bar-background-color: #{$bg};
+  --tab-bar-hover-background-color: #{$bg-alt};
+  --tab-bar-count-color: var(--text-color);
+  --tab-bar-count-background-color: #d5d9e2;
+
+  --list-item-badge-color: #{$fg};
+  --list-item-badge-background-color: #d5d9e2;
+  --list-item-selected-badge-color: #{$fg};
+  --list-item-selected-badge-background-color: #c5cad6;
+  --list-item-selected-active-badge-color: #{$accent-hover};
+  --list-item-selected-active-badge-background-color: #ffffff;
+  --list-item-hover-background-color: #e2e5eb;
+
+  --toast-notification-color: #eff1f5;
+  --toast-notification-background-color: #{rgba($fg, 0.85)};
+
+  --tip-box-background-color: #{rgba($accent, 0.08)};
+  --tip-box-border-color: #c5b0ef;
+
+  --focus-color: #{$accent};
+  --accent-color: #{$accent};
+  --diff-linenumber-focus-color: #{$accent};
+
+  --text-field-focus-shadow-color: #{rgba($accent, 0.25)};
+
+  --primary-suggested-action-background: #e6ddf8;
+  --primary-suggested-action-border-color: #c5b0ef;
+  --suggested-action-icon-color: #{$accent};
+
+  // Diff view
+  --diff-text-color: #{$fg};
+  --diff-alt-text-color: #{$fg-secondary};
+  --diff-border-color: #{$border};
+  --diff-gutter-color: #{$border};
+  --diff-gutter-background-color: #{$bg-alt};
+  --diff-line-number-color: #{$fg-muted};
+
+  --diff-selected-background-color: #dfd2f7;
+  --diff-selected-border-color: #{$accent};
+  --diff-selected-gutter-color: #{$accent};
+  --diff-selected-text-color: #{$fg};
+
+  --diff-add-background-color: #dceadb;
+  --diff-add-border-color: #a9d3a2;
+  --diff-add-gutter-color: #a9d3a2;
+  --diff-add-gutter-background-color: #cde3cb;
+  --diff-add-inner-background-color: #b7e1b0;
+  --diff-add-text-color: var(--diff-text-color);
+
+  --diff-delete-background-color: #f0dce1;
+  --diff-delete-border-color: #e3aeb9;
+  --diff-delete-gutter-color: #e3aeb9;
+  --diff-delete-gutter-background-color: #eaccd3;
+  --diff-delete-inner-background-color: #f0bfc9;
+  --diff-delete-text-color: var(--diff-text-color);
+
+  --diff-hunk-background-color: #e4ddf4;
+  --diff-hunk-border-color: #c9bce7;
+  --diff-hunk-gutter-color: #c9bce7;
+  --diff-hunk-gutter-background-color: #dad0ee;
+  --diff-hunk-text-color: #{$fg-secondary};
+
+  --diff-hover-background-color: #ebe3fa;
+  --diff-hover-border-color: #{$accent};
+  --diff-hover-gutter-color: #{$accent};
+  --diff-hover-text-color: #{$fg};
+
+  --diff-add-hover-background-color: #c7e3c4;
+  --diff-add-hover-border-color: #{$green};
+  --diff-add-hover-gutter-color: #{$green};
+  --diff-add-hover-text-color: var(--text-color);
+
+  --diff-delete-hover-background-color: #e9c4cd;
+  --diff-delete-hover-border-color: #{$red};
+  --diff-delete-hover-gutter-color: #{$red};
+  --diff-delete-hover-text-color: var(--text-color);
+
+  --diff-empty-row-background-color: #e4e6ec;
+  --diff-empty-row-gutter-background-color: var(--diff-empty-row-background-color);
+  --diff-empty-hunk-handle: #bcc0cc;
+
+  // Syntax highlighting (Catppuccin Latte, tuned for AA contrast on #eaecf0)
+  --syntax-variable-color: #{$fg};
+  --syntax-alt-variable-color: #1652d4;
+  --syntax-keyword-color: #{$accent};
+  --syntax-atom-color: #b54100;
+  --syntax-string-color: #2b7a1a;
+  --syntax-qualifier-color: #{$accent};
+  --syntax-type-color: #8f5403;
+  --syntax-comment-color: #{$fg-muted};
+  --syntax-tag-color: #1652d4;
+  --syntax-attribute-color: #8f5403;
+  --syntax-link-color: #1652d4;
+  --syntax-header-color: #{$red};
+  --syntax-quote-color: #0f6d72;
+
+  --error-color: #{$red};
+  --form-error-background: #f0dce1;
+  --form-error-border-color: #e3aeb9;
+  --form-error-text-color: #9e0b2b;
+
+  --dialog-banner-success-background: #dceadb;
+  --dialog-banner-success-border-color: #a9d3a2;
+  --dialog-banner-success-text-color: #296b1b;
+
+  --input-warning-text-color: var(--dialog-warning-color);
+  --input-error-text-color: #9e0b2b;
+
+  --dialog-warning-color: #b97009;
+  --dialog-information-color: #{$blue};
+  --dialog-error-color: #{$red};
+
+  --banner-warning-background: #f3ead8;
+  --banner-warning-text-color: var(--text-color);
+  --banner-warning-link-color: #{$link};
+  --banner-warning-icon-color: #b97009;
+
+  --file-warning-background-color: #f3ead8;
+  --file-warning-color: #9f6007;
+  --file-warning-border-color: #{rgba($yellow, 0.45)};
+
+  --tooltip-background-color: #{$fg};
+  --tooltip-color: #eff1f5;
+  --tooltip-shadow-color: #{rgba($fg, 0.4)};
+
+  --path-segment-background: #e4ddf4;
+  --path-segment-background-focus: #d9cff0;
+
+  --status-pending-color: #{$yellow};
+  --status-error-color: #{$red};
+  --status-success-color: #{$green};
+
+  --pr-open-icon-color: #{$green};
+  --pr-draft-icon-color: #{$fg-muted};
+
+  --pr-timeline-line-color: var(--box-border-color);
+  --pr-changes-requested-icon-color: #ffffff;
+  --pr-changes-requested-icon-background-color: #{$red};
+  --pr-approved-icon-color: #ffffff;
+  --pr-approved-icon-background-color: #2b7a1a;
+  --pr-commented-icon-color: var(--md-fg-muted-color);
+  --pr-commented-icon-background-color: #{$toolbar-bg};
+
+  --call-to-action-bubble-border-color: #{$green};
+  --call-to-action-bubble-color: #{$green};
+
+  --title-tool-tip-background-color: #eff1f5;
+  --title-tool-tip-shadow: 1px 2px 5px 0px rgba(76, 79, 105, 0.25);
+
+  // Markdown colors
+  --md-border-default-color: #{$border};
+  --md-border-muted-color: #d5d9e2;
+  --md-canvas-default-color: #{$bg};
+  --md-canvas-subtle-color: #{$bg-alt};
+  --md-fg-default-color: #{$fg};
+  --md-fg-muted-color: #{$fg-secondary};
+  --md-danger-fg-color: #{$red};
+  --md-neutral-muted-color: rgba(140, 143, 161, 0.22);
+  --md-accent-emphasis-color: #{$accent};
+  --md-accent-fg-color: #{$link};
+
+  #desktop-app-title-bar:not(.light-title-bar) {
+    background: #{$toolbar-bg};
+    border-bottom: 1px solid #{$border};
+
+    .window-controls button {
+      color: #{$fg-secondary};
+
+      &:not(.close):hover {
+        background-color: #d2d6e0;
+        color: #{$fg};
+
+        &:active {
+          background-color: #c5cad6;
+        }
+      }
+    }
+  }
+}
+
+body.theme-dark.theme-palette-catppuccin {
+  $bg: #070708;
+  $bg-elevated: #0d0d10;
+  $bg-alt: #101014;
+  $bg-hover: #17171e;
+  $bg-selected: #24273a;
+  $fg: #cad3f5;
+  $fg-secondary: #a5adcb;
+  $fg-muted: #6e738d;
+  $accent: #c6a0f6;
+  $accent-hover: #d4b6fa;
+  $accent-ink: #070708;
+  $border: #1f1f26;
+  $border-contrast: #5b6078;
+  $green: #a6da95;
+  $red: #ed8796;
+  $yellow: #eed49f;
+  $blue: #8aadf4;
+  $peach: #f5a97f;
+  $teal: #8bd5ca;
+
+  --color-new: #{$green};
+  --color-deleted: #{$red};
+  --color-modified: #{$yellow};
+  --color-renamed: #{$blue};
+  --color-conflicted: #{$peach};
+
+  --text-color: #{$fg};
+  --text-secondary-color: #{$fg-secondary};
+  --text-secondary-color-muted: #{$fg-muted};
+  --background-color: #{$bg};
+
+  --button-background: #{$accent};
+  --button-hover-background: #{$accent-hover};
+  --button-text-color: #{$accent-ink};
+  --button-focus-border-color: #e1cafa;
+
+  --link-button-color: #{$accent};
+  --link-button-hover-color: #{$accent-hover};
+  --link-button-selected-hover-color: #{$accent};
+
+  --secondary-button-background: #141419;
+  --secondary-button-border-color: var(--box-border-contrast-color);
+  --secondary-button-hover-border-color: #{$fg-secondary};
+  --secondary-button-hover-background: #1c1c24;
+  --secondary-button-text-color: var(--text-color);
+  --secondary-button-focus-shadow-color: #{rgba($accent, 0.45)};
+  --secondary-button-focus-border-color: #{$accent};
+
+  --badge-icon-color: #{$accent-ink};
+  --warning-badge-icon-color: #{$peach};
+
+  --input-icon-warning-color: #{$yellow};
+  --input-icon-error-color: #{$red};
+  --input-icon-hover-background-color: #1c1c24;
+
+  --commit-message-icon-warning-color: var(--input-icon-warning-color);
+  --commit-message-icon-error-color: var(--input-icon-error-color);
+  --commit-message-action-button-separator-color: var(--box-border-contrast-color);
+
+  --copilot-commit-glow-color: #{rgba($accent, 0.16)};
+  --copilot-commit-accent-color: #{$accent};
+
+  --scroll-bar-thumb-background-color: rgba(202, 211, 245, 0.18);
+  --scroll-bar-thumb-background-color-active: rgba(202, 211, 245, 0.38);
+
+  --box-background-color: #{$bg-elevated};
+  --box-alt-background-color: #{$bg-alt};
+
+  --box-skeleton-background-color: #1e1e26;
+  --skeleton-background-gradient: -webkit-linear-gradient(left, rgba(7, 7, 8, 0) 0%, rgba(198, 160, 246, 0.08) 50%, rgba(7, 7, 8, 0) 100%);
+
+  --box-border-color: #{$border};
+  --box-border-contrast-color: #{$border-contrast};
+  --box-border-accent-color: #{$accent};
+
+  --box-selected-background-color: #{$bg-selected};
+  --box-hover-text-color: var(--text-color);
+  --box-hover-background-color: #{$bg-hover};
+  --box-selected-text-color: var(--text-color);
+  --box-selected-border-color: #{$border-contrast};
+  --box-selected-active-background-color: #{$accent};
+  --box-selected-active-text-color: #{$accent-ink};
+  --box-selected-active-border-color: #{$accent-hover};
+
+  --box-overflow-shadow-background: #{linear-gradient(180deg, rgba($bg, 0) 0%, rgba($bg, 1) 90%, rgba($bg, 1) 100%)};
+  --no-shadow-top: #{linear-gradient($bg, rgba(255, 255, 255, 0))};
+  --no-shadow-bottom: #{linear-gradient(rgba(255, 255, 255, 0), $bg)};
+  --top-shadow: #{linear-gradient(0deg, rgba($bg, 0) 0%, rgba(0, 0, 0, 0.7) 90%, rgba(0, 0, 0, 1) 100%)};
+  --bottom-shadow: #{linear-gradient(180deg, rgba($bg, 0) 0%, rgba(0, 0, 0, 0.7) 90%, rgba(0, 0, 0, 1) 100%) 0 100%};
+  --box-overflow-shadow-background-two: #{var(--no-shadow-top), var(--no-shadow-bottom) 0 100%, var(--top-shadow), var(--bottom-shadow)};
+
+  --box-placeholder-color: #{$fg-muted};
+
+  --co-author-tag-background-color: #241c31;
+  --co-author-tag-border-color: #4f3b6d;
+
+  --commit-warning-badge-background-color: #{$bg-alt};
+  --commit-warning-badge-border-color: #{$border-contrast};
+
+  --win32-title-bar-background-color: #{$bg-elevated};
+
+  --shadow-color: rgba(0, 0, 0, 0.65);
+  --base-box-shadow: 0 2px 7px var(--shadow-color);
+
+  --toolbar-background-color: #{$bg-elevated};
+  --toolbar-border-color: #{$border};
+  --toolbar-text-color: var(--text-color);
+  --toolbar-text-secondary-color: var(--text-secondary-color);
+
+  --toolbar-button-color: var(--toolbar-text-color);
+  --toolbar-button-background-color: transparent;
+  --toolbar-button-border-color: var(--box-border-color);
+  --toolbar-button-secondary-color: var(--toolbar-text-secondary-color);
+
+  --toolbar-button-hover-color: #{$fg};
+  --toolbar-button-hover-background-color: #{$bg-hover};
+  --toolbar-button-hover-border-color: var(--toolbar-button-border-color);
+
+  --toolbar-button-focus-background-color: #{$bg-hover};
+
+  --toolbar-button-active-color: var(--text-color);
+  --toolbar-button-active-background-color: var(--background-color);
+  --toolbar-button-active-border-color: var(--background-color);
+
+  --toolbar-button-progress-color: #17171e;
+  --toolbar-button-focus-progress-color: #23232e;
+  --toolbar-button-hover-progress-color: #23232e;
+  --toolbar-dropdown-open-progress-color: #2b2b38;
+  --toolbar-dropdown-text-warning-color: #{$yellow};
+  --toolbar-dropdown-text-hover-color: #{$fg};
+
+  --toolbar-tooltip-background-color: #1a1a22;
+  --toolbar-tooltip-shadow-color: #000000;
+
+  --app-menu-button-color: var(--toolbar-text-color);
+  --app-menu-button-hover-color: var(--toolbar-button-hover-color);
+  --app-menu-button-hover-background-color: var(--toolbar-button-hover-background-color);
+  --app-menu-button-active-color: var(--text-color);
+  --app-menu-button-active-background-color: #{$bg-alt};
+  --app-menu-pane-color: var(--text-color);
+  --app-menu-pane-secondary-color: var(--text-secondary-color);
+  --app-menu-pane-background-color: #121217;
+  --app-menu-divider-color: #{$border-contrast};
+
+  --toolbar-badge-background-color: #24242f;
+  --toolbar-badge-active-background-color: #2c2c3a;
+
+  --tab-bar-active-color: #{$accent};
+  --tab-bar-background-color: var(--box-background-color);
+  --tab-bar-hover-background-color: #{$bg-hover};
+  --tab-bar-count-color: var(--text-color);
+  --tab-bar-count-background-color: #24242f;
+
+  --list-item-badge-color: var(--text-color);
+  --list-item-badge-background-color: #24273a;
+  --list-item-selected-badge-color: #{$fg};
+  --list-item-selected-badge-background-color: #363a4f;
+  --list-item-selected-active-badge-color: #{$accent-ink};
+  --list-item-selected-active-badge-background-color: #eff1f5;
+  --list-item-hover-background-color: #{$bg-hover};
+
+  --toast-notification-color: var(--text-color);
+  --toast-notification-background-color: rgba(13, 13, 16, 0.9);
+
+  --tip-box-background-color: #{rgba($accent, 0.1)};
+  --tip-box-border-color: #4f3b6d;
+
+  --focus-color: #{$accent};
+  --accent-color: #{$accent};
+  --diff-linenumber-focus-color: #{$accent};
+
+  --text-field-focus-shadow-color: #{rgba($accent, 0.25)};
+
+  --primary-suggested-action-background: #1b1524;
+  --primary-suggested-action-border-color: #4f3b6d;
+  --suggested-action-icon-color: #{$accent};
+
+  // Diff view
+  --diff-text-color: var(--text-color);
+  --diff-alt-text-color: #{$fg-secondary};
+  --diff-border-color: #18181f;
+  --diff-gutter-color: #18181f;
+  --diff-gutter-background-color: #0b0b0e;
+  --diff-line-number-color: #{$fg-muted};
+
+  --diff-selected-background-color: #2c1f40;
+  --diff-selected-border-color: #{$accent};
+  --diff-selected-gutter-color: #{$accent};
+  --diff-selected-text-color: #{$fg};
+
+  --diff-add-background-color: #111c14;
+  --diff-add-border-color: #1f3924;
+  --diff-add-gutter-color: #1f3924;
+  --diff-add-gutter-background-color: #0d1610;
+  --diff-add-inner-background-color: #264d2e;
+  --diff-add-text-color: var(--diff-text-color);
+
+  --diff-delete-background-color: #221116;
+  --diff-delete-border-color: #421f28;
+  --diff-delete-gutter-color: #421f28;
+  --diff-delete-gutter-background-color: #1a0d11;
+  --diff-delete-inner-background-color: #5a2531;
+  --diff-delete-text-color: #f4c6cd;
+
+  --diff-hunk-background-color: #111117;
+  --diff-hunk-border-color: #232230;
+  --diff-hunk-gutter-color: #232230;
+  --diff-hunk-gutter-background-color: #0c0c10;
+  --diff-hunk-text-color: #{$fg-secondary};
+
+  --diff-hover-background-color: #221931;
+  --diff-hover-border-color: #{$accent};
+  --diff-hover-gutter-color: #{$accent};
+  --diff-hover-text-color: #{$fg};
+
+  --diff-add-hover-background-color: #192d1e;
+  --diff-add-hover-border-color: #3f6e46;
+  --diff-add-hover-gutter-color: #3f6e46;
+  --diff-add-hover-text-color: var(--text-color);
+
+  --diff-delete-hover-background-color: #341820;
+  --diff-delete-hover-border-color: #7d3646;
+  --diff-delete-hover-gutter-color: #7d3646;
+  --diff-delete-hover-text-color: var(--text-color);
+
+  --diff-empty-row-background-color: #0c0c0f;
+  --diff-empty-row-gutter-background-color: var(--diff-gutter-background-color);
+  --diff-empty-hunk-handle: #2f3142;
+
+  // Syntax highlighting (Catppuccin Macchiato)
+  --syntax-variable-color: #{$fg};
+  --syntax-alt-variable-color: #{$blue};
+  --syntax-keyword-color: #{$accent};
+  --syntax-atom-color: #{$peach};
+  --syntax-string-color: #{$green};
+  --syntax-qualifier-color: #{$accent};
+  --syntax-type-color: #{$yellow};
+  --syntax-comment-color: #{$fg-muted};
+  --syntax-tag-color: #{$blue};
+  --syntax-attribute-color: #{$yellow};
+  --syntax-link-color: #{$blue};
+  --syntax-header-color: #{$red};
+  --syntax-quote-color: #{$teal};
+
+  --error-color: #{$red};
+  --form-error-background: #221116;
+  --form-error-border-color: #5a2531;
+  --form-error-text-color: #f4c6cd;
+
+  --dialog-banner-success-background: rgba(38, 77, 46, 0.72);
+  --dialog-banner-success-border-color: #3f6e46;
+  --dialog-banner-success-text-color: var(--text-color);
+
+  --input-warning-text-color: var(--dialog-warning-color);
+  --input-error-text-color: #{$red};
+
+  --overlay-background-color: rgba(0, 0, 0, 0.65);
+
+  --dialog-warning-color: #{$yellow};
+  --dialog-information-color: #{$blue};
+  --dialog-error-color: #{$red};
+
+  --banner-warning-background: #211c12;
+  --banner-warning-text-color: var(--text-color);
+  --banner-warning-link-color: #{$accent};
+  --banner-warning-icon-color: #{$yellow};
+
+  --file-warning-background-color: rgba(238, 212, 159, 0.12);
+  --file-warning-color: #{$yellow};
+  --file-warning-border-color: rgba(238, 212, 159, 0.35);
+
+  --tooltip-background-color: #1a1a22;
+  --tooltip-color: #{$fg};
+  --tooltip-shadow-color: #000000;
+
+  --path-segment-background: #241c31;
+  --path-segment-background-focus: #302542;
+
+  --status-pending-color: #{$yellow};
+  --status-error-color: #{$red};
+  --status-success-color: #{$green};
+
+  --pr-open-icon-color: #{$green};
+  --pr-draft-icon-color: #{$fg-muted};
+
+  --pr-timeline-line-color: #{$border-contrast};
+  --pr-changes-requested-icon-background-color: #be354b;
+  --pr-approved-icon-background-color: #317543;
+  --pr-commented-icon-color: #{$fg-secondary};
+  --pr-commented-icon-background-color: #24273a;
+
+  --call-to-action-bubble-background-color: #{$accent};
+  --call-to-action-bubble-border-color: #{$accent};
+  --call-to-action-bubble-color: #{$accent-ink};
+
+  --title-tool-tip-background-color: #1a1a22;
+  --title-tool-tip-shadow: none;
+
+  // Markdown colors
+  --md-border-default-color: #{$border};
+  --md-border-muted-color: #18181f;
+  --md-canvas-default-color: #{$bg};
+  --md-canvas-subtle-color: #{$bg-alt};
+  --md-fg-default-color: #{$fg};
+  --md-fg-muted-color: #{$fg-secondary};
+  --md-danger-fg-color: #{$red};
+  --md-neutral-muted-color: rgba(110, 115, 141, 0.35);
+  --md-accent-emphasis-color: #{$accent};
+  --md-accent-fg-color: #{$accent};
+
+  #desktop-app-title-bar:not(.light-title-bar) {
+    background: #{$bg-elevated};
+    border-bottom: 1px solid #{$border};
+
+    .window-controls button {
+      color: #{$fg-secondary};
+    }
+  }
+}

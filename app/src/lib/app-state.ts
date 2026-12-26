@@ -50,6 +50,7 @@ import { WindowState } from './window-state'
 import { Shell } from './shells'
 
 import { ApplicableTheme, ApplicationTheme } from '../ui/lib/application-theme'
+import { AppFontFamily, ThemePalette } from '../ui/lib/appearance-settings'
 import { IAccountRepositories } from './stores/api-repositories-store'
 import { ManualConflictResolution } from '../models/manual-conflict-resolution'
 import { Banner } from '../models/banner'
@@ -330,6 +331,18 @@ export interface IAppState {
 
   /** The currently applied appearance (aka theme) */
   readonly currentTheme: ApplicableTheme
+
+  /** The selected color palette applied to the light/dark theme */
+  readonly selectedThemePalette: ThemePalette
+
+  /** The selected interface font family preference */
+  readonly selectedFontFamily: AppFontFamily
+
+  /** The user-entered custom font family stack */
+  readonly selectedCustomFontFamily: string
+
+  /** The selected base interface font size in pixels */
+  readonly selectedFontSize: number
 
   /** The selected tab size preference */
   readonly selectedTabSize: number

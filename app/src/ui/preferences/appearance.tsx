@@ -4,10 +4,21 @@ import {
   supportsSystemThemeChanges,
   getCurrentlyAppliedTheme,
 } from '../lib/application-theme'
+import {
+  AppFontFamily,
+  ThemePalette,
+  appFontFamilies,
+  availableFontSizes,
+  defaultFontSize,
+  isAppFontFamily,
+  isThemePalette,
+  themePalettes,
+} from '../lib/appearance-settings'
 import { Row } from '../lib/row'
 import { DialogContent } from '../dialog'
 import { RadioGroup } from '../lib/radio-group'
 import { Select } from '../lib/select'
+import { TextBox } from '../lib/text-box'
 import { Button } from '../lib/button'
 import { Checkbox, CheckboxValue } from '../lib/checkbox'
 import { encodePathAsUrl } from '../../lib/path'
@@ -36,6 +47,14 @@ import { formatNumber } from '../../lib/format-number'
 interface IAppearanceProps {
   readonly selectedTheme: ApplicationTheme
   readonly onSelectedThemeChanged: (theme: ApplicationTheme) => void
+  readonly selectedThemePalette: ThemePalette
+  readonly onSelectedThemePaletteChanged: (palette: ThemePalette) => void
+  readonly selectedFontFamily: AppFontFamily
+  readonly onSelectedFontFamilyChanged: (fontFamily: AppFontFamily) => void
+  readonly selectedCustomFontFamily: string
+  readonly onSelectedCustomFontFamilyChanged: (customFontFamily: string) => void
+  readonly selectedFontSize: number
+  readonly onSelectedFontSizeChanged: (fontSize: number) => void
   readonly selectedTabSize: number
   readonly onSelectedTabSizeChanged: (tabSize: number) => void
   readonly alwaysShowWorktreeList: boolean
@@ -54,6 +73,28 @@ interface IAppearanceState {
   readonly selectedTheme: ApplicationTheme | null
   readonly selectedTabSize: number
   readonly selectedLanguage: AppLanguagePreference
+}
+
+function getThemePaletteLabel(palette: ThemePalette): string {
+  switch (palette) {
+    case 'default':
+      return t('Default')
+    case 'catppuccin':
+      return 'Catppuccin'
+  }
+}
+
+function getFontFamilyLabel(fontFamily: AppFontFamily): string {
+  switch (fontFamily) {
+    case 'system':
+      return t('System UI')
+    case 'serif':
+      return t('Serif')
+    case 'monospace':
+      return t('Monospace')
+    case 'custom':
+      return t('Custom')
+  }
 }
 
 export class Appearance extends React.Component<
@@ -109,6 +150,37 @@ export class Appearance extends React.Component<
     this.props.onSelectedThemeChanged(theme)
   }
 
+  private onSelectedThemePaletteChanged = (
+    event: React.FormEvent<HTMLSelectElement>
+  ) => {
+    const value = event.currentTarget.value
+    if (isThemePalette(value)) {
+      this.props.onSelectedThemePaletteChanged(value)
+    }
+  }
+
+  private onSelectedFontFamilyChanged = (
+    event: React.FormEvent<HTMLSelectElement>
+  ) => {
+    const value = event.currentTarget.value
+    if (isAppFontFamily(value)) {
+      this.props.onSelectedFontFamilyChanged(value)
+    }
+  }
+
+  private onSelectedCustomFontFamilyChanged = (value: string) => {
+    this.props.onSelectedCustomFontFamilyChanged(value)
+  }
+
+  private onSelectedFontSizeChanged = (
+    event: React.FormEvent<HTMLSelectElement>
+  ) => {
+    const value = parseInt(event.currentTarget.value, 10)
+    if (!Number.isNaN(value)) {
+      this.props.onSelectedFontSizeChanged(value)
+    }
+  }
+
   private onSelectedTabSizeChanged = (
     event: React.FormEvent<HTMLSelectElement>
   ) => {
@@ -155,8 +227,15 @@ export class Appearance extends React.Component<
   }
 
   public renderThemeSwatch = (theme: ApplicationTheme) => {
-    const darkThemeImage = encodePathAsUrl(__dirname, 'static/ghd_dark.svg')
-    const lightThemeImage = encodePathAsUrl(__dirname, 'static/ghd_light.svg')
+    const isCatppuccin = this.props.selectedThemePalette === 'catppuccin'
+    const darkThemeImage = encodePathAsUrl(
+      __dirname,
+      isCatppuccin ? 'static/ghd_catppuccin_dark.svg' : 'static/ghd_dark.svg'
+    )
+    const lightThemeImage = encodePathAsUrl(
+      __dirname,
+      isCatppuccin ? 'static/ghd_catppuccin_light.svg' : 'static/ghd_light.svg'
+    )
 
     switch (theme) {
       case ApplicationTheme.Light:
@@ -216,6 +295,65 @@ export class Appearance extends React.Component<
           onSelectionChanged={this.onSelectedThemeChanged}
           renderRadioButtonLabelContents={this.renderThemeSwatch}
         />
+
+        <Select
+          className="theme-palette-select"
+          label={t('Color palette')}
+          value={this.props.selectedThemePalette}
+          onChange={this.onSelectedThemePaletteChanged}
+        >
+          {themePalettes.map(palette => (
+            <option key={palette} value={palette}>
+              {getThemePaletteLabel(palette)}
+            </option>
+          ))}
+        </Select>
+      </div>
+    )
+  }
+
+  private renderTypography() {
+    return (
+      <div className="appearance-section">
+        <h2 id="typography-heading">{t('Typography')}</h2>
+
+        <Row>
+          <Select
+            label={t('Font')}
+            value={this.props.selectedFontFamily}
+            onChange={this.onSelectedFontFamilyChanged}
+          >
+            {appFontFamilies.map(fontFamily => (
+              <option key={fontFamily} value={fontFamily}>
+                {getFontFamilyLabel(fontFamily)}
+              </option>
+            ))}
+          </Select>
+
+          <Select
+            label={t('Font size')}
+            value={this.props.selectedFontSize.toString()}
+            onChange={this.onSelectedFontSizeChanged}
+          >
+            {availableFontSizes.map(size => (
+              <option key={size} value={size}>
+                {size === defaultFontSize
+                  ? t('{{count}}px (default)', { count: size })
+                  : `${size}px`}
+              </option>
+            ))}
+          </Select>
+        </Row>
+
+        {this.props.selectedFontFamily === 'custom' && (
+          <TextBox
+            className="custom-font-family-box"
+            label={t('Custom font family')}
+            placeholder="Inter, Noto Sans TC, sans-serif"
+            value={this.props.selectedCustomFontFamily}
+            onValueChanged={this.onSelectedCustomFontFamilyChanged}
+          />
+        )}
       </div>
     )
   }
@@ -364,6 +502,7 @@ export class Appearance extends React.Component<
     return (
       <DialogContent className="appearance-preferences">
         {this.renderSelectedTheme()}
+        {this.renderTypography()}
         {this.renderLanguage()}
         {this.renderFormatting()}
         {this.renderMiscellaneous()}

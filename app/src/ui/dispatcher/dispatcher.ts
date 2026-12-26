@@ -105,6 +105,7 @@ import { TipState, IValidBranch } from '../../models/tip'
 import { Banner, BannerType } from '../../models/banner'
 
 import { ApplicationTheme } from '../lib/application-theme'
+import { AppFontFamily, ThemePalette } from '../lib/appearance-settings'
 import { installCLI } from '../lib/install-cli'
 import {
   executeMenuItem,
@@ -3052,6 +3053,34 @@ export class Dispatcher {
    */
   public setSelectedTheme(theme: ApplicationTheme) {
     return this.appStore._setSelectedTheme(theme)
+  }
+
+  /**
+   * Set the application-wide color palette
+   */
+  public setSelectedThemePalette(palette: ThemePalette) {
+    return this.appStore._setSelectedThemePalette(palette)
+  }
+
+  /**
+   * Set the application-wide interface font family preset
+   */
+  public setSelectedFontFamily(fontFamily: AppFontFamily) {
+    return this.appStore._setSelectedFontFamily(fontFamily)
+  }
+
+  /**
+   * Set the application-wide custom interface font family
+   */
+  public setSelectedCustomFontFamily(customFontFamily: string) {
+    return this.appStore._setSelectedCustomFontFamily(customFontFamily)
+  }
+
+  /**
+   * Set the application-wide interface font size in pixels
+   */
+  public setSelectedFontSize(fontSize: number) {
+    return this.appStore._setSelectedFontSize(fontSize)
   }
 
   /**

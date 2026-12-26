@@ -4,49 +4,86 @@ import {
   getThemeName,
   getCurrentlyAppliedTheme,
 } from './lib/application-theme'
+import {
+  AppFontFamily,
+  ThemePalette,
+  applyTypographyPreferences,
+} from './lib/appearance-settings'
 import * as ipcRenderer from '../lib/ipc-renderer'
 
 interface IAppThemeProps {
   readonly theme: ApplicationTheme
+  readonly palette: ThemePalette
+  readonly fontFamily: AppFontFamily
+  readonly customFontFamily: string
+  readonly fontSize: number
 }
 
 /**
  * A pseudo-component responsible for adding the applicable CSS
  * class names to the body tag in order to apply the currently
- * selected theme.
+ * selected theme and palette, and updating root typography variables.
  *
  * This component is a PureComponent, meaning that it'll only
  * render when its props changes (shallow comparison).
  *
  * This component does not render anything into the DOM, it's
  * purely (a)busing the component lifecycle to manipulate the
- * body class list.
+ * body class list and documentElement inline styles.
  */
 export class AppTheme extends React.PureComponent<IAppThemeProps> {
   public componentDidMount() {
     this.ensureTheme()
+    this.ensureTypography()
   }
 
   public componentDidUpdate() {
     this.ensureTheme()
+    this.ensureTypography()
   }
 
   public componentWillUnmount() {
     this.clearThemes()
   }
 
-  private async ensureTheme() {
-    let themeToDisplay = this.props.theme
+  private ensureTypography() {
+    applyTypographyPreferences(
+      this.props.fontFamily,
+      this.props.customFontFamily,
+      this.props.fontSize
+    )
+  }
 
-    if (this.props.theme === ApplicationTheme.System) {
-      themeToDisplay = await getCurrentlyAppliedTheme()
-    }
+  private async ensureTheme() {
+    const themeToDisplay =
+      this.props.theme === ApplicationTheme.System
+        ? await getCurrentlyAppliedTheme()
+        : this.props.theme
 
     const newThemeClassName = `theme-${getThemeName(themeToDisplay)}`
+    const newPaletteClassName =
+      this.props.palette === 'default'
+        ? null
+        : `theme-palette-${this.props.palette}`
 
-    if (!document.body.classList.contains(newThemeClassName)) {
+    const currentPaletteClasses = [...document.body.classList].filter(c =>
+      c.startsWith('theme-palette-')
+    )
+    const paletteMatches =
+      newPaletteClassName === null
+        ? currentPaletteClasses.length === 0
+        : currentPaletteClasses.length === 1 &&
+          currentPaletteClasses[0] === newPaletteClassName
+
+    if (
+      !document.body.classList.contains(newThemeClassName) ||
+      !paletteMatches
+    ) {
       this.clearThemes()
       document.body.classList.add(newThemeClassName)
+      if (newPaletteClassName !== null) {
+        document.body.classList.add(newPaletteClassName)
+      }
       this.updateColorScheme()
     }
   }
