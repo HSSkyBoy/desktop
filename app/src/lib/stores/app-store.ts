@@ -168,7 +168,16 @@ import {
   quitApp,
   sendCancelQuittingSync,
   showOpenDialog,
+  setWindowTitle,
+  sendWindowRepositoryChanged,
 } from '../../ui/main-process-proxy'
+import {
+  ExternalOpenBehavior,
+  ExternalOpenBehaviorStorageKey,
+  getExternalOpenBehavior,
+  setExternalOpenBehavior,
+} from '../../models/external-open-behavior'
+import type { IWindowBootstrapOptions } from '../window-bootstrap'
 import {
   API,
   getDotComAPIEndpoint,
@@ -811,6 +820,12 @@ export class AppStore extends TypedBaseStore<IAppState> {
 
   private showDiffCheckMarks: boolean = showDiffCheckMarksDefault
   private alwaysShowWorktreeList: boolean = false
+  private externalOpenBehavior: ExternalOpenBehavior = ExternalOpenBehavior.Ask
+  private isCoordinator: boolean = true
+  private initialRepositoryId: number | null | undefined = undefined
+  private explicitlyBlankWindow: boolean = false
+  private openRepositoryListOnLoad: boolean = false
+  private lastReportedRepoKey: string | null = null
 
   private preferAbsoluteDates: boolean = false
 
@@ -988,7 +1003,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
     )
 
     window.setTimeout(() => {
-      if (this.repositoryIndicatorsEnabled) {
+      if (this.isCoordinator && this.repositoryIndicatorsEnabled) {
         this.repositoryIndicatorUpdater.start()
       }
     }, InitialRepositoryIndicatorTimeout)
@@ -1199,7 +1214,9 @@ export class AppStore extends TypedBaseStore<IAppState> {
         ({ endpoint, token }) => ({ endpoint, token })
       )
 
-      updateAccounts(endpointTokens)
+      if (this.isCoordinator) {
+        updateAccounts(endpointTokens)
+      }
 
       this.refreshSelectedRepositoryAfterAccountChange()
       this.requestExternalAuthorshipUpdate()
@@ -1382,6 +1399,29 @@ export class AppStore extends TypedBaseStore<IAppState> {
 
     super.emitUpdate(state)
     updateMenuState(state, this.appMenu)
+    this.updateWindowRepositoryMetadata()
+  }
+
+  private updateWindowRepositoryMetadata() {
+    const repo =
+      this.selectedRepository instanceof Repository
+        ? this.selectedRepository
+        : null
+    const key = repo ? `${repo.id}\0${repo.path}\0${repo.name}` : ''
+    if (key === this.lastReportedRepoKey) {
+      return
+    }
+    this.lastReportedRepoKey = key
+    const title = repo ? `${repo.name} - GitHub Desktop` : 'GitHub Desktop'
+    if (typeof document !== 'undefined') {
+      document.title = title
+    }
+    setWindowTitle(title)
+    sendWindowRepositoryChanged(
+      repo?.id ?? null,
+      repo?.path ?? null,
+      repo?.name ?? null
+    )
   }
 
   /**
@@ -1523,6 +1563,8 @@ export class AppStore extends TypedBaseStore<IAppState> {
       underlineLinks: this.underlineLinks,
       showDiffCheckMarks: this.showDiffCheckMarks,
       alwaysShowWorktreeList: this.alwaysShowWorktreeList,
+      externalOpenBehavior: this.externalOpenBehavior,
+      isCoordinator: this.isCoordinator,
       preferAbsoluteDates: this.preferAbsoluteDates,
       updateState: updateStore.state,
       commitMessageGenerationDisclaimerLastSeen:
@@ -2404,6 +2446,10 @@ export class AppStore extends TypedBaseStore<IAppState> {
 
     this.selectedRepository = repository
 
+    if (repository !== null) {
+      this.explicitlyBlankWindow = false
+    }
+
     this.emitUpdate()
     this.stopBackgroundFetching()
     this.stopPullRequestUpdater()
@@ -2418,7 +2464,9 @@ export class AppStore extends TypedBaseStore<IAppState> {
       return Promise.resolve(null)
     }
 
-    setNumber(LastSelectedRepositoryIDKey, repository.id)
+    if (this.appIsFocused || this.isCoordinator) {
+      setNumber(LastSelectedRepositoryIDKey, repository.id)
+    }
 
     const previousRepositoryId = previouslySelectedRepository
       ? previouslySelectedRepository.id
@@ -2744,8 +2792,14 @@ export class AppStore extends TypedBaseStore<IAppState> {
       accounts.some(account => this.accountsStore.isRefreshable(account))
     )
     this.alwaysShowWorktreeList = getBoolean(alwaysShowWorktreeListKey, false)
+    this.externalOpenBehavior = getExternalOpenBehavior()
 
     this.updateRepositorySelectionAfterRepositoriesChanged()
+
+    if (this.openRepositoryListOnLoad && this.repositories.length > 0) {
+      this.currentFoldout = { type: FoldoutType.Repository }
+      this.openRepositoryListOnLoad = false
+    }
 
     this.sidebarWidth = constrain(
       getNumber(sidebarWidthConfigKey, defaultSidebarWidth)
@@ -3250,7 +3304,26 @@ export class AppStore extends TypedBaseStore<IAppState> {
       newSelectedRepository = r
     }
 
-    if (newSelectedRepository === null && this.repositories.length > 0) {
+    if (
+      newSelectedRepository === null &&
+      this.initialRepositoryId !== undefined
+    ) {
+      if (this.initialRepositoryId === null) {
+        this.explicitlyBlankWindow = true
+        this.initialRepositoryId = undefined
+      } else if (this.repositories.length > 0) {
+        const targetId = this.initialRepositoryId
+        this.initialRepositoryId = undefined
+        newSelectedRepository =
+          this.repositories.find(r => r.id === targetId) || null
+      }
+    }
+
+    if (
+      newSelectedRepository === null &&
+      this.repositories.length > 0 &&
+      !this.explicitlyBlankWindow
+    ) {
       const lastSelectedID = getNumber(LastSelectedRepositoryIDKey, 0)
       if (lastSelectedID > 0) {
         newSelectedRepository =
@@ -4732,7 +4805,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
 
     setBoolean(repositoryIndicatorsEnabledKey, repositoryIndicatorsEnabled)
     this.repositoryIndicatorsEnabled = repositoryIndicatorsEnabled
-    if (repositoryIndicatorsEnabled) {
+    if (repositoryIndicatorsEnabled && this.isCoordinator) {
       this.repositoryIndicatorUpdater.start()
     } else {
       this.repositoryIndicatorUpdater.stop()
@@ -5086,6 +5159,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
     // started to refresh the repository indicators let's do so.
     if (
       foldout.type === FoldoutType.Repository &&
+      this.isCoordinator &&
       this.repositoryIndicatorsEnabled
     ) {
       // N.B: RepositoryIndicatorUpdater.prototype.start is
@@ -9719,7 +9793,9 @@ export class AppStore extends TypedBaseStore<IAppState> {
     }
 
     if (this.appIsFocused) {
-      this.repositoryIndicatorUpdater.resume()
+      if (this.isCoordinator && this.repositoryIndicatorsEnabled) {
+        this.repositoryIndicatorUpdater.resume()
+      }
       if (this.selectedRepository instanceof Repository) {
         this.startPullRequestUpdater(this.selectedRepository)
         // if we're in the tutorial and we don't have an editor yet, check for one!
@@ -13237,6 +13313,301 @@ export class AppStore extends TypedBaseStore<IAppState> {
   public async _setCopilotDiffTruncationLimit(limit: number): Promise<void> {
     setNumber(copilotDiffTruncationLimitKey, limit)
     this.copilotDiffTruncationLimit = limit
+    this.emitUpdate()
+  }
+
+  /** Apply bootstrap parameters supplied to this renderer window at creation. */
+  public setWindowBootstrap(options: IWindowBootstrapOptions): void {
+    this.isCoordinator = options.isCoordinator
+    this.initialRepositoryId = options.initialRepositoryId
+    this.openRepositoryListOnLoad = options.openRepositoryListOnLoad === true
+    if (options.initialRepositoryId === null) {
+      this.explicitlyBlankWindow = true
+    }
+    if (!options.isCoordinator) {
+      this.repositoryIndicatorUpdater.stop()
+    }
+  }
+
+  /** Update whether this window coordinates app-global background tasks. */
+  public setIsCoordinator(isCoordinator: boolean): void {
+    if (this.isCoordinator === isCoordinator) {
+      return
+    }
+    this.isCoordinator = isCoordinator
+    if (isCoordinator) {
+      const endpointTokens: ReadonlyArray<EndpointToken> = this.accounts.map(
+        ({ endpoint, token }) => ({ endpoint, token })
+      )
+      updateAccounts(endpointTokens)
+      if (this.repositoryIndicatorsEnabled) {
+        this.repositoryIndicatorUpdater.start()
+      }
+    } else {
+      this.repositoryIndicatorUpdater.stop()
+    }
+    this.emitUpdate()
+  }
+
+  public getIsCoordinator(): boolean {
+    return this.isCoordinator
+  }
+
+  public getExternalOpenBehavior(): ExternalOpenBehavior {
+    return this.externalOpenBehavior
+  }
+
+  public _setExternalOpenBehavior(behavior: ExternalOpenBehavior): void {
+    if (this.externalOpenBehavior === behavior) {
+      return
+    }
+    this.externalOpenBehavior = behavior
+    setExternalOpenBehavior(behavior)
+    this.emitUpdate()
+  }
+
+  /** Persist this window's repository as the last focused repository for next launch. */
+  public recordFocusedRepositoryAsLastSelected(): void {
+    if (this.selectedRepository instanceof Repository) {
+      setNumber(LastSelectedRepositoryIDKey, this.selectedRepository.id)
+    }
+  }
+
+  /** Synchronize shared preferences and themes changed by another renderer window. */
+  public syncFromStorageEvent(event: StorageEvent): void {
+    const key = event.key
+    if (key === null) {
+      return
+    }
+
+    switch (key) {
+      case ExternalOpenBehaviorStorageKey:
+        this.externalOpenBehavior = getExternalOpenBehavior()
+        break
+      case 'theme':
+        this.selectedTheme = getPersistedThemeName()
+        getCurrentlyAppliedTheme()
+          .then(theme => {
+            this.currentTheme = theme
+            this.emitUpdate()
+          })
+          .catch(e => log.error('Failed syncing theme from storage event', e))
+        return
+      case tabSizeKey:
+        this.selectedTabSize = getNumber(tabSizeKey, tabSizeDefault)
+        break
+      case alwaysShowWorktreeListKey:
+        this.alwaysShowWorktreeList = getBoolean(
+          alwaysShowWorktreeListKey,
+          false
+        )
+        break
+      case repositoryIndicatorsEnabledKey: {
+        this.repositoryIndicatorsEnabled =
+          getBoolean(repositoryIndicatorsEnabledKey) ?? true
+        if (this.isCoordinator && this.repositoryIndicatorsEnabled) {
+          this.repositoryIndicatorUpdater.start()
+        } else {
+          this.repositoryIndicatorUpdater.stop()
+        }
+        break
+      }
+      case RecentRepositoriesKey:
+        this.recentRepositories = getNumberArray(RecentRepositoriesKey)
+        break
+      case underlineLinksKey:
+        this.underlineLinks = getBoolean(
+          underlineLinksKey,
+          underlineLinksDefault
+        )
+        break
+      case showDiffCheckMarksKey:
+        this.showDiffCheckMarks = getBoolean(
+          showDiffCheckMarksKey,
+          showDiffCheckMarksDefault
+        )
+        break
+      case showChangesFilterKey:
+        this.showChangesFilter = getBoolean(
+          showChangesFilterKey,
+          showChangesFilterDefault
+        )
+        this.updateMenuLabelsForSelectedRepository()
+        break
+      case commitSpellcheckEnabledKey:
+        this.commitSpellcheckEnabled = getBoolean(
+          commitSpellcheckEnabledKey,
+          commitSpellcheckEnabledDefault
+        )
+        break
+      case hideWhitespaceInChangesDiffKey:
+        this.hideWhitespaceInChangesDiff = getBoolean(
+          hideWhitespaceInChangesDiffKey,
+          hideWhitespaceInChangesDiffDefault
+        )
+        break
+      case hideWhitespaceInHistoryDiffKey:
+        this.hideWhitespaceInHistoryDiff = getBoolean(
+          hideWhitespaceInHistoryDiffKey,
+          hideWhitespaceInHistoryDiffDefault
+        )
+        break
+      case hideWhitespaceInPullRequestDiffKey:
+        this.hideWhitespaceInPullRequestDiff = getBoolean(
+          hideWhitespaceInPullRequestDiffKey,
+          hideWhitespaceInPullRequestDiffDefault
+        )
+        break
+      case 'show-side-by-side-diff':
+        this.showSideBySideDiff = getShowSideBySideDiff()
+        break
+      case 'preferAbsoluteDates':
+        this.preferAbsoluteDates = getPreferAbsoluteDates()
+        break
+      case imageDiffTypeKey: {
+        const imageDiffTypeValue = localStorage.getItem(imageDiffTypeKey)
+        this.imageDiffType =
+          imageDiffTypeValue === null
+            ? imageDiffTypeDefault
+            : parseInt(imageDiffTypeValue)
+        break
+      }
+      case confirmRepoRemovalKey:
+        this.askForConfirmationOnRepositoryRemoval = getBoolean(
+          confirmRepoRemovalKey,
+          confirmRepoRemovalDefault
+        )
+        break
+      case showCommitLengthWarningKey:
+        this.showCommitLengthWarning = getBoolean(
+          showCommitLengthWarningKey,
+          showCommitLengthWarningDefault
+        )
+        break
+      case confirmDiscardChangesKey:
+        this.confirmDiscardChanges = getBoolean(
+          confirmDiscardChangesKey,
+          confirmDiscardChangesDefault
+        )
+        break
+      case confirmDiscardChangesPermanentlyKey:
+        this.confirmDiscardChangesPermanently = getBoolean(
+          confirmDiscardChangesPermanentlyKey,
+          confirmDiscardChangesPermanentlyDefault
+        )
+        break
+      case confirmDiscardStashKey:
+        this.confirmDiscardStash = getBoolean(
+          confirmDiscardStashKey,
+          confirmDiscardStashDefault
+        )
+        break
+      case confirmCheckoutCommitKey:
+        this.confirmCheckoutCommit = getBoolean(
+          confirmCheckoutCommitKey,
+          confirmCheckoutCommitDefault
+        )
+        break
+      case confirmForcePushKey:
+        this.askForConfirmationOnForcePush = getBoolean(
+          confirmForcePushKey,
+          askForConfirmationOnForcePushDefault
+        )
+        break
+      case confirmUndoCommitKey:
+        this.confirmUndoCommit = getBoolean(
+          confirmUndoCommitKey,
+          confirmUndoCommitDefault
+        )
+        break
+      case confirmCommitFilteredChangesKey:
+        this.confirmCommitFilteredChanges = getBoolean(
+          confirmCommitFilteredChangesKey,
+          confirmCommitFilteredChangesDefault
+        )
+        break
+      case confirmCommitMessageOverrideKey:
+        this.confirmCommitMessageOverride = getBoolean(
+          confirmCommitMessageOverrideKey,
+          confirmCommitMessageOverrideDefault
+        )
+        break
+      case confirmWorktreeRemovalKey:
+        this.confirmWorktreeRemoval = getBoolean(
+          confirmWorktreeRemovalKey,
+          confirmWorktreeRemovalDefault
+        )
+        break
+      case uncommittedChangesStrategyKey:
+        this.uncommittedChangesStrategy =
+          getEnum(uncommittedChangesStrategyKey, UncommittedChangesStrategy) ??
+          defaultUncommittedChangesStrategy
+        break
+      case shellKey: {
+        const shellValue = localStorage.getItem(shellKey)
+        this.selectedShell = shellValue ? parseShell(shellValue) : DefaultShell
+        this.updateMenuLabelsForSelectedRepository()
+        break
+      }
+      case useCustomShellKey:
+        this.useCustomShell = getBoolean(useCustomShellKey, false)
+        this.updateMenuLabelsForSelectedRepository()
+        break
+      case customShellKey:
+        this.customShell = getObject<ICustomIntegration>(customShellKey) ?? null
+        break
+      case useCustomEditorKey:
+        this.useCustomEditor = getBoolean(useCustomEditorKey, false)
+        this.updateMenuLabelsForSelectedRepository()
+        break
+      case customEditorKey:
+        this.customEditor =
+          getObject<ICustomIntegration>(customEditorKey) ?? null
+        break
+      case copilotAppPathKey:
+        this.copilotAppPath = localStorage.getItem(copilotAppPathKey)
+        break
+      case externalEditorKey:
+        this.lookupSelectedExternalEditor()
+          .then(editor => this.updateSelectedExternalEditor(editor))
+          .catch(e => log.error('Failed syncing selected editor', e))
+        return
+      case copilotUseCommitHistoryStyleKey:
+        this.copilotUseCommitHistoryStyle = getBoolean(
+          copilotUseCommitHistoryStyleKey,
+          false
+        )
+        break
+      case copilotCustomStyleKey:
+        this.copilotCustomStyle = getString(copilotCustomStyleKey, '')
+        break
+      case copilotDiffTruncationLimitKey:
+        this.copilotDiffTruncationLimit = getNumber(
+          copilotDiffTruncationLimitKey,
+          20000
+        )
+        break
+      case alwaysUseCopilotForConflictResolutionKey:
+        this.alwaysUseCopilotForConflictResolution = getBoolean(
+          alwaysUseCopilotForConflictResolutionKey,
+          false
+        )
+        break
+      case selectedCopilotModelsByAccountKey:
+        this.selectedCopilotModelsByAccount =
+          this.loadCopilotModelSelectionsByAccount()
+        break
+      case pullRequestSuggestedNextActionKey:
+        this.pullRequestSuggestedNextAction =
+          getEnum(
+            pullRequestSuggestedNextActionKey,
+            PullRequestSuggestedNextAction
+          ) ?? defaultPullRequestSuggestedNextAction
+        break
+      default:
+        return
+    }
+
     this.emitUpdate()
   }
 }

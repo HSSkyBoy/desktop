@@ -13,8 +13,9 @@ import {
 } from 'electron'
 import * as Fs from 'fs'
 
-import { AppWindow } from './app-window'
-import { buildDefaultMenu, getAllMenuItems } from './menu'
+import { WindowManager } from './window-manager'
+import type { AppWindow } from './app-window'
+import { buildDefaultMenu } from './menu'
 import { shellNeedsPatching, updateEnvironmentForProcess } from '../lib/shell'
 import { parseAppURL } from '../lib/parse-app-url'
 import {
@@ -22,7 +23,6 @@ import {
   installWindowsCLI,
   uninstallWindowsCLI,
 } from './squirrel-updater'
-import { fatalError } from '../lib/fatal-error'
 
 import { log as writeLog } from './log'
 import { openInBrowser, UNSAFE_openDirectory } from './shell'
@@ -65,31 +65,28 @@ import { t } from '../lib/i18n'
 app.setAppLogsPath()
 enableSourceMaps()
 
-let mainWindow: AppWindow | null = null
+let windowManager: WindowManager | null = null
+let pendingWindowActions: Array<(window: AppWindow) => void> = []
+
+function runOnActiveWindow(fn: (window: AppWindow) => void) {
+  if (windowManager !== null) {
+    windowManager.onTargetWindowReady(fn)
+  } else {
+    pendingWindowActions.push(fn)
+  }
+}
 
 const launchTime = now()
 
-let preventQuit = false
 let readyTime: number | null = null
 
-type OnDidLoadFn = (window: AppWindow) => void
-/** See the `onDidLoad` function. */
-let onDidLoadFns: Array<OnDidLoadFn> | null = []
-
 function handleUncaughtException(error: Error) {
-  preventQuit = true
+  windowManager?.setPreventQuit(true)
 
-  // If we haven't got a window we'll assume it's because
-  // we've just launched and haven't created it yet.
-  // It could also be because we're encountering an unhandled
-  // exception on shutdown but that's less likely and since
-  // this only affects the presentation of the crash dialog
-  // it's a safe assumption to make.
-  const isLaunchError = mainWindow === null
+  const isLaunchError = windowManager === null || !windowManager.hasWindows
 
-  if (mainWindow) {
-    mainWindow.destroy()
-    mainWindow = null
+  if (windowManager) {
+    windowManager.destroyAllWindows()
   }
 
   showUncaughtException(isLaunchError, error)
@@ -169,10 +166,10 @@ initializeDesktopNotifications()
 function handleAppURL(url: string) {
   log.info('Processing protocol url')
   const action = parseAppURL(url)
-  onDidLoad(window => {
+  runOnActiveWindow(window => {
     // This manual focus call _shouldn't_ be necessary, but is for Chrome on
     // macOS. See https://github.com/desktop/desktop/issues/973.
-    window.focus()
+    window.showAndFocus()
     window.sendURLAction(action)
   })
 }
@@ -187,16 +184,10 @@ if (!handlingSquirrelEvent) {
 
   app.on('second-instance', (event, args, workingDirectory) => {
     // Someone tried to run a second instance, we should focus our window.
-    if (mainWindow) {
-      if (mainWindow.isMinimized()) {
-        mainWindow.restore()
-      }
-
-      if (!mainWindow.isVisible()) {
-        mainWindow.show()
-      }
-
-      mainWindow.focus()
+    const target =
+      windowManager?.getFocusedWindow() ?? windowManager?.primaryWindow ?? null
+    if (target !== null) {
+      target.showAndFocus()
     }
 
     handleCommandLineArguments(args)
@@ -313,10 +304,15 @@ async function handleCommandLineArguments(argv: string[]) {
 }
 
 function handleCLIAction(action: CLIAction) {
-  onDidLoad(window => {
-    // This manual focus call _shouldn't_ be necessary, but is for Chrome on
-    // macOS. See https://github.com/desktop/desktop/issues/973.
-    window.focus()
+  if (action.kind === 'open-repository' && windowManager !== null) {
+    const existing = windowManager.findWindowByRepository(null, action.path)
+    if (existing !== null) {
+      existing.showAndFocus()
+      return
+    }
+  }
+  runOnActiveWindow(window => {
+    window.showAndFocus()
     window.sendCLIAction(action)
   })
 }
@@ -353,7 +349,54 @@ app.on('ready', () => {
 
   possibleProtocols.forEach(protocol => setAsDefaultProtocolClient(protocol))
 
-  createWindow()
+  if (__DEV__) {
+    const {
+      default: installExtension,
+      REACT_DEVELOPER_TOOLS,
+    } = require('electron-devtools-installer')
+
+    const axeDevTools = {
+      id: 'lhdoppojpmngadmnindnejefpokejbdd',
+    }
+
+    const extensions = [REACT_DEVELOPER_TOOLS, axeDevTools]
+
+    try {
+      installExtension(extensions, {
+        loadExtensionOptions: { allowFileAccess: true },
+      })
+      console.log('Added Extensions: "React Developer Tools", "axe DevTools"')
+    } catch (e) {
+      console.log('An error occurred while loading extensions: ', e)
+    }
+  }
+
+  const wm = new WindowManager()
+  windowManager = wm
+
+  Menu.setApplicationMenu(
+    buildDefaultMenu(
+      {
+        selectedShell: null,
+        selectedExternalEditor: null,
+        askForConfirmationOnRepositoryRemoval: false,
+        askForConfirmationOnForcePush: false,
+      },
+      wm.getMenuContext()
+    )
+  )
+
+  wm.createWindow({ isPrimaryWindow: true }, win => ({
+    mainReadyTime: readyTime!,
+    loadTime: win.loadTime!,
+    rendererReadyTime: win.rendererReadyTime!,
+  }))
+
+  const pending = pendingWindowActions
+  pendingWindowActions = []
+  for (const fn of pending) {
+    wm.onTargetWindowReady(fn)
+  }
 
   const orderedWebRequest = new OrderedWebRequest(
     session.defaultSession.webRequest
@@ -369,24 +412,21 @@ app.on('ready', () => {
   // Adds an authorization header for requests of avatars on GHES and private
   // repo assets
   const imageTokenResolver = createAuthenticatedImageTokenResolver(
-    () => mainWindow?.webContents
+    () =>
+      wm.getCoordinatorWindow()?.webContents ?? wm.primaryWindow?.webContents
   )
   const updateAccounts = installAuthenticatedImageFilter(
     orderedWebRequest,
     imageTokenResolver.resolveToken
   )
 
-  Menu.setApplicationMenu(
-    buildDefaultMenu({
-      selectedShell: null,
-      selectedExternalEditor: null,
-      askForConfirmationOnRepositoryRemoval: false,
-      askForConfirmationOnForcePush: false,
-    })
-  )
-
   ipcMain.on('update-accounts', (event, accounts) => {
-    if (event.sender !== mainWindow?.webContents) {
+    const senderWindow = wm.getWindowByWebContents(event.sender)
+    if (senderWindow === null) {
+      return
+    }
+    const coordinator = wm.getCoordinatorWindow()
+    if (coordinator !== null && senderWindow !== coordinator) {
       return
     }
     imageTokenResolver.updateAccounts(accounts)
@@ -396,76 +436,8 @@ app.on('ready', () => {
     imageTokenResolver.acceptResponse(event.sender, requestId, token)
   })
 
-  ipcMain.on('update-preferred-app-menu-item-labels', (_, labels) => {
-    // The current application menu is mutable and we frequently
-    // change whether particular items are enabled or not through
-    // the update-menu-state IPC event. This menu that we're creating
-    // now will have all the items enabled so we need to merge the
-    // current state with the new in order to not get a temporary
-    // race conditions where menu items which shouldn't be enabled
-    // are.
-    const newMenu = buildDefaultMenu(labels)
-
-    const currentMenu = Menu.getApplicationMenu()
-
-    // This shouldn't happen but whenever one says that it does
-    // so here's the escape hatch when we can't merge the current
-    // menu with the new one; we just use the new one.
-    if (currentMenu === null) {
-      // https://github.com/electron/electron/issues/2717
-      Menu.setApplicationMenu(newMenu)
-
-      if (mainWindow !== null) {
-        mainWindow.sendAppMenu()
-      }
-
-      return
-    }
-
-    // It's possible that after rebuilding the menu we'll end up
-    // with the exact same structural menu as we had before so we
-    // keep track of whether anything has actually changed in order
-    // to avoid updating the global menu and telling the renderer
-    // about it.
-    let menuHasChanged = false
-
-    for (const newItem of getAllMenuItems(newMenu)) {
-      // Our menu items always have ids and Electron.MenuItem takes on whatever
-      // properties was defined on the MenuItemOptions template used to create it
-      // but doesn't surface those in the type declaration.
-      const id = (newItem as any).id
-
-      if (!id) {
-        continue
-      }
-
-      const currentItem = currentMenu.getMenuItemById(id)
-
-      // Unfortunately the type information for getMenuItemById
-      // doesn't specify if it'll return null or undefined when
-      // the item doesn't exist so we'll do a falsy check here.
-      if (!currentItem) {
-        menuHasChanged = true
-      } else {
-        if (currentItem.label !== newItem.label) {
-          menuHasChanged = true
-        }
-
-        // Copy the enabled property from the existing menu
-        // item since it'll be the most recent reflection of
-        // what the renderer wants.
-        if (currentItem.enabled !== newItem.enabled) {
-          newItem.enabled = currentItem.enabled
-          menuHasChanged = true
-        }
-      }
-    }
-
-    if (menuHasChanged && mainWindow) {
-      // https://github.com/electron/electron/issues/2717
-      Menu.setApplicationMenu(newMenu)
-      mainWindow.sendAppMenu()
-    }
+  ipcMain.on('update-preferred-app-menu-item-labels', (event, labels) => {
+    wm.updateMenuLabelsForWindow(event.sender, labels)
   })
 
   /**
@@ -487,47 +459,12 @@ app.on('ready', () => {
     }
   })
 
-  ipcMain.on('update-menu-state', (_, items) => {
-    let sendMenuChangedEvent = false
-
-    const currentMenu = Menu.getApplicationMenu()
-
-    if (currentMenu === null) {
-      log.debug(`unable to get current menu, bailing out...`)
-      return
-    }
-
-    for (const item of items) {
-      const { id, state } = item
-
-      const menuItem = currentMenu.getMenuItemById(id)
-
-      if (menuItem) {
-        // Only send the updated app menu when the state actually changes
-        // or we might end up introducing a never ending loop between
-        // the renderer and the main process
-        if (state.enabled !== undefined && menuItem.enabled !== state.enabled) {
-          menuItem.enabled = state.enabled
-          sendMenuChangedEvent = true
-        }
-      } else {
-        fatalError(`Unknown menu id: ${id}`)
-      }
-    }
-
-    if (sendMenuChangedEvent && mainWindow) {
-      Menu.setApplicationMenu(currentMenu)
-      mainWindow.sendAppMenu()
-    }
+  ipcMain.on('update-menu-state', (event, items) => {
+    wm.updateMenuStateForWindow(event.sender, items)
   })
 
   /**
    * Handle the action to show a contextual menu.
-   *
-   * It responds an array of indices that maps to the path to reach
-   * the menu (or submenu) item that was clicked or null if the menu was closed
-   * without clicking on any item or the item click was handled by the main
-   * process as opposed to the renderer.
    */
   ipcMain.handle('show-contextual-menu', (event, items, addSpellCheckMenu) => {
     return new Promise(async resolve => {
@@ -551,43 +488,123 @@ app.on('ready', () => {
     clipboard.writeText(text)
   )
 
-  ipcMain.handle('check-for-updates', async (_, url) =>
-    mainWindow?.checkForUpdates(url)
-  )
+  ipcMain.handle('check-for-updates', async (_, url) => wm.checkForUpdates(url))
 
-  ipcMain.on('quit-and-install-updates', () =>
-    mainWindow?.quitAndInstallUpdate()
-  )
+  ipcMain.on('quit-and-install-updates', () => wm.quitAndInstallUpdate())
 
   ipcMain.on('quit-app', () => app.quit())
 
-  ipcMain.on('minimize-window', () => mainWindow?.minimizeWindow())
+  ipcMain.on('minimize-window', event =>
+    wm.getWindowByWebContents(event.sender)?.minimizeWindow()
+  )
 
-  ipcMain.on('maximize-window', () => mainWindow?.maximizeWindow())
+  ipcMain.on('maximize-window', event =>
+    wm.getWindowByWebContents(event.sender)?.maximizeWindow()
+  )
 
-  ipcMain.on('unmaximize-window', () => mainWindow?.unmaximizeWindow())
+  ipcMain.on('unmaximize-window', event =>
+    wm.getWindowByWebContents(event.sender)?.unmaximizeWindow()
+  )
 
-  ipcMain.on('close-window', () => mainWindow?.closeWindow())
+  ipcMain.on('close-window', event =>
+    wm.getWindowByWebContents(event.sender)?.closeWindow()
+  )
+
+  ipcMain.on('new-window', event => {
+    const sourceWindow = wm.getWindowByWebContents(event.sender)
+    wm.createWindow({
+      isPrimaryWindow: false,
+      initialRepositoryId: null,
+      openRepositoryListOnLoad: true,
+      sourceWindow,
+    })
+  })
+
+  ipcMain.on('set-window-title', (event, title) => {
+    wm.getWindowByWebContents(event.sender)?.setTitle(title)
+  })
+
+  ipcMain.on(
+    'window-repository-changed',
+    (event, repositoryId, repositoryPath, repositoryName) => {
+      wm.handleWindowRepositoryChanged(
+        event.sender,
+        repositoryId,
+        repositoryPath,
+        repositoryName
+      )
+    }
+  )
+
+  ipcMain.on('broadcast-repositories-changed', event => {
+    wm.broadcastRepositoriesChanged(event.sender)
+  })
+
+  ipcMain.on('broadcast-accounts-changed', event => {
+    wm.broadcastAccountsChanged(event.sender)
+  })
+
+  ipcMain.handle(
+    'open-or-focus-repository',
+    async (event, repositoryId, repositoryPath) => {
+      const sourceWindow = wm.getWindowByWebContents(event.sender)
+      return wm.openOrFocusRepository(
+        repositoryId,
+        repositoryPath,
+        sourceWindow
+      )
+    }
+  )
+
+  ipcMain.handle(
+    'find-window-for-repository',
+    async (event, repositoryId, repositoryPath) => {
+      const existing = wm.findWindowByRepository(
+        repositoryId,
+        repositoryPath,
+        event.sender.id
+      )
+      if (existing !== null) {
+        existing.showAndFocus()
+        return true
+      }
+      return false
+    }
+  )
+
+  ipcMain.handle('open-action-in-new-window', async (event, payload) => {
+    const sourceWindow = wm.getWindowByWebContents(event.sender)
+    wm.openActionInNewWindow(payload, sourceWindow)
+  })
+
+  ipcMain.handle('acquire-token-refresh-lock', async (event, accountKey) =>
+    wm.acquireRefreshLock(event.sender.id, accountKey)
+  )
+
+  ipcMain.handle('release-token-refresh-lock', async (event, accountKey) => {
+    wm.releaseRefreshLock(event.sender.id, accountKey)
+  })
 
   ipcMain.handle(
     'is-window-maximized',
-    async () => mainWindow?.isMaximized() ?? false
+    async event =>
+      wm.getWindowByWebContents(event.sender)?.isMaximized() ?? false
   )
 
   ipcMain.handle('get-apple-action-on-double-click', async () =>
     systemPreferences.getUserDefault('AppleActionOnDoubleClick', 'string')
   )
 
-  ipcMain.handle('get-current-window-state', async () =>
-    mainWindow?.getCurrentWindowState()
+  ipcMain.handle('get-current-window-state', async event =>
+    wm.getWindowByWebContents(event.sender)?.getCurrentWindowState()
   )
 
-  ipcMain.handle('get-current-window-zoom-factor', async () =>
-    mainWindow?.getCurrentWindowZoomFactor()
+  ipcMain.handle('get-current-window-zoom-factor', async event =>
+    wm.getWindowByWebContents(event.sender)?.getCurrentWindowZoomFactor()
   )
 
-  ipcMain.on('set-window-zoom-factor', (_, zoomFactor: number) =>
-    mainWindow?.setWindowZoomFactor(zoomFactor)
+  ipcMain.on('set-window-zoom-factor', (event, zoomFactor: number) =>
+    wm.getWindowByWebContents(event.sender)?.setWindowZoomFactor(zoomFactor)
   )
 
   if (__WIN32__) {
@@ -599,14 +616,21 @@ app.on('ready', () => {
    * An event sent by the renderer asking for a copy of the current
    * application menu.
    */
-  ipcMain.on('get-app-menu', () => mainWindow?.sendAppMenu())
+  ipcMain.on('get-app-menu', event => {
+    wm.getWindowByWebContents(event.sender)?.sendAppMenu()
+  })
 
-  ipcMain.on('show-certificate-trust-dialog', (_, certificate, message) => {
+  ipcMain.on('show-certificate-trust-dialog', (event, certificate, message) => {
     // This API is only implemented for macOS and Windows right now.
     if (__DARWIN__ || __WIN32__) {
-      onDidLoad(window => {
-        window.showCertificateTrustDialog(certificate, message)
-      })
+      const target = wm.getWindowByWebContents(event.sender)
+      if (target !== null) {
+        target.showCertificateTrustDialog(certificate, message)
+      } else {
+        wm.onTargetWindowReady(window => {
+          window.showCertificateTrustDialog(certificate, message)
+        })
+      }
     }
   })
 
@@ -621,38 +645,14 @@ app.on('ready', () => {
   ipcMain.handle('open-in-browser', (_, url) => openInBrowser(url))
   ipcMain.handle('open-notification-settings', () => openNotificationSettings())
 
-  /**
-   * An event sent by the renderer asking for the app's architecture
-   */
   ipcMain.handle('get-path', async (_, path) => app.getPath(path))
-
-  /**
-   * An event sent by the renderer asking for the app's architecture
-   */
   ipcMain.handle('get-app-architecture', async () => getArchitecture(app))
-
-  /**
-   * An event sent by the renderer asking for the app's path
-   */
   ipcMain.handle('get-app-path', async () => app.getAppPath())
-
-  /**
-   * An event sent by the renderer asking for the executable path
-   */
   ipcMain.handle('get-exec-path', async () => process.execPath)
-
-  /**
-   * An event sent by the renderer asking for whether the app is running under
-   * rosetta translation
-   */
   ipcMain.handle('is-running-under-arm64-translation', async () =>
     isAppRunningUnderARM64Translation(app)
   )
 
-  /**
-   * An event sent by the renderer asking to move the app to the application
-   * folder
-   */
   ipcMain.handle('move-to-applications-folder', async () => {
     app.moveToApplicationsFolder?.()
   })
@@ -687,57 +687,37 @@ app.on('ready', () => {
     UNSAFE_openDirectory(path)
   )
 
-  /** An event sent by the renderer asking to select all of the window's contents */
-  ipcMain.on('select-all-window-contents', () =>
-    mainWindow?.selectAllWindowContents()
+  ipcMain.on('select-all-window-contents', event =>
+    wm.getWindowByWebContents(event.sender)?.selectAllWindowContents()
   )
 
-  /** An event sent by the renderer indicating a modal dialog is opened */
-  ipcMain.on('dialog-did-open', () => mainWindow?.dialogDidOpen())
+  ipcMain.on('dialog-did-open', event =>
+    wm.getWindowByWebContents(event.sender)?.dialogDidOpen()
+  )
 
-  /**
-   * An event sent by the renderer asking whether the Desktop is in the
-   * applications folder
-   *
-   * Note: This will return null when not running on Darwin
-   */
   ipcMain.handle('is-in-application-folder', async () => {
-    // Contrary to what the types tell you the `isInApplicationsFolder` will be undefined
-    // when not on macOS
     return app.isInApplicationsFolder?.() ?? null
   })
 
-  /**
-   * Handle action to resolve proxy
-   */
   ipcMain.handle('resolve-proxy', async (_, url: string) => {
     return session.defaultSession.resolveProxy(url)
   })
 
-  /**
-   * An event sent by the renderer asking to show the save dialog
-   *
-   * Returns null if filepath is undefined or if dialog is canceled.
-   */
   ipcMain.handle(
     'show-save-dialog',
-    async (_, options) => mainWindow?.showSaveDialog(options) ?? null
+    async (event, options) =>
+      wm.getWindowByWebContents(event.sender)?.showSaveDialog(options) ?? null
   )
 
-  /**
-   * An event sent by the renderer asking to show the open dialog
-   */
   ipcMain.handle(
     'show-open-dialog',
-    async (_, options) => mainWindow?.showOpenDialog(options) ?? null
+    async (event, options) =>
+      wm.getWindowByWebContents(event.sender)?.showOpenDialog(options) ?? null
   )
 
-  /**
-   * An event sent by the renderer asking obtain whether the window is focused
-   */
   ipcMain.handle(
     'is-window-focused',
-    async () => mainWindow?.isFocused() ?? false
+    async event => wm.getWindowByWebContents(event.sender)?.isFocused() ?? false
   )
 
   /** Persist the user's preferred UI language in userData. */
@@ -755,9 +735,9 @@ app.on('ready', () => {
     app.exit(0)
   })
 
-  /** An event sent by the renderer asking to focus the main window. */
-  ipcMain.on('focus-window', () => {
-    mainWindow?.focus()
+  /** An event sent by the renderer asking to focus its window. */
+  ipcMain.on('focus-window', event => {
+    wm.getWindowByWebContents(event.sender)?.showAndFocus()
   })
 
   ipcMain.on('set-native-theme-source', (_, themeName) => {
@@ -786,9 +766,15 @@ app.on('ready', () => {
 })
 
 app.on('activate', () => {
-  onDidLoad(window => {
-    window.show()
-  })
+  if (windowManager !== null) {
+    if (!windowManager.hasWindows) {
+      windowManager.createWindow({ isPrimaryWindow: true })
+    } else {
+      windowManager.onTargetWindowReady(window => {
+        window.showAndFocus()
+      })
+    }
+  }
 })
 
 app.on('web-contents-created', (event, contents) => {
@@ -810,74 +796,13 @@ app.on(
   (event, webContents, url, error, certificate, callback) => {
     callback(false)
 
-    onDidLoad(window => {
-      window.sendCertificateError(certificate, error, url)
-    })
+    const target = windowManager?.getWindowByWebContents(webContents) ?? null
+    if (target !== null) {
+      target.sendCertificateError(certificate, error, url)
+    } else {
+      runOnActiveWindow(window => {
+        window.sendCertificateError(certificate, error, url)
+      })
+    }
   }
 )
-
-function createWindow() {
-  const window = new AppWindow()
-
-  if (__DEV__) {
-    const {
-      default: installExtension,
-      REACT_DEVELOPER_TOOLS,
-    } = require('electron-devtools-installer')
-
-    const axeDevTools = {
-      id: 'lhdoppojpmngadmnindnejefpokejbdd',
-    }
-
-    const extensions = [REACT_DEVELOPER_TOOLS, axeDevTools]
-
-    try {
-      installExtension(extensions, {
-        loadExtensionOptions: { allowFileAccess: true },
-      })
-      console.log('Added Extensions: "React Developer Tools", "axe DevTools"')
-    } catch (e) {
-      console.log('An error occurred while loading extensions: ', e)
-    }
-  }
-
-  window.onClosed(() => {
-    mainWindow = null
-    if (!__DARWIN__ && !preventQuit) {
-      app.quit()
-    }
-  })
-
-  window.onDidLoad(() => {
-    window.show()
-    window.sendLaunchTimingStats({
-      mainReadyTime: readyTime!,
-      loadTime: window.loadTime!,
-      rendererReadyTime: window.rendererReadyTime!,
-    })
-
-    const fns = onDidLoadFns!
-    onDidLoadFns = null
-    for (const fn of fns) {
-      fn(window)
-    }
-  })
-
-  window.load()
-
-  mainWindow = window
-}
-
-/**
- * Register a function to be called once the window has been loaded. If the
- * window has already been loaded, the function will be called immediately.
- */
-function onDidLoad(fn: OnDidLoadFn) {
-  if (onDidLoadFns) {
-    onDidLoadFns.push(fn)
-  } else {
-    if (mainWindow) {
-      fn(mainWindow)
-    }
-  }
-}

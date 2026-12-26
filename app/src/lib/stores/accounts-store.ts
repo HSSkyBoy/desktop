@@ -104,6 +104,8 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
    */
   private persistedIdentities: ReadonlyArray<IAccountIdentity> = []
 
+  private onLocalMutation?: () => void
+
   public constructor(
     dataStore: IDataStore,
     secureStore: ISecureStore,
@@ -137,6 +139,19 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
       revokeToken
     )
     this.loadingPromise = this.loadFromStore()
+  }
+
+  /** Wire cross-window change broadcasting and serialized OAuth refresh locking. */
+  public configureCrossWindowCoordination(sync: {
+    readonly onLocalMutation: () => void
+    readonly acquireRefreshLock: (accountKey: string) => Promise<boolean>
+    readonly releaseRefreshLock: (accountKey: string) => Promise<void>
+  }) {
+    this.onLocalMutation = sync.onLocalMutation
+    this.credentials.setRefreshCoordinator({
+      acquireLock: sync.acquireRefreshLock,
+      releaseLock: sync.releaseRefreshLock,
+    })
   }
 
   /**
@@ -204,6 +219,7 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
       manageExternalApplications,
     }
     this.saveCommitIdentitySettings()
+    this.onLocalMutation?.()
   }
 
   /** Notify once per account when invalid credentials sign it out. */
@@ -571,6 +587,74 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
     }
   }
 
+  /** Re-read accounts, identities, and credentials after another window changed them. */
+  public async reloadFromStore(): Promise<void> {
+    await this.loadingPromise
+    const savedIdentities = this.dataStore.getItem('commit-identity-settings')
+    if (savedIdentities != null) {
+      try {
+        const settings: unknown = JSON.parse(savedIdentities)
+        if (isCommitIdentitySettings(settings)) {
+          this.commitIdentitySettings = settings
+        }
+      } catch (e) {
+        log.warn('Failed reloading commit identity settings', e)
+      }
+    }
+
+    const raw = this.dataStore.getItem('users')
+    if (!raw || !raw.length) {
+      for (const account of this.accounts) {
+        this.credentials.retire(account)
+      }
+      this.accounts = []
+      this.persistedIdentities = []
+      this.emitUpdate(this.accounts)
+      return
+    }
+
+    const parsedAccounts: ReadonlyArray<IAccount> = JSON.parse(raw)
+    this.persistedIdentities = parsedAccounts.map(({ endpoint, login }) => ({
+      endpoint,
+      login,
+    }))
+
+    const accountsByKey = new Map<string, Account>()
+    for (const account of parsedAccounts) {
+      const accountWithoutToken = new Account(
+        account.login,
+        account.endpoint,
+        '',
+        account.emails,
+        account.avatarURL,
+        account.id,
+        account.name,
+        account.plan
+      )
+      const key = getKeyForAccount(accountWithoutToken)
+      try {
+        const stored = await this.secureStore.getItem(key, account.login)
+        const credential = deserializeAccountCredential(stored)
+        const loaded = accountWithoutToken.withToken(
+          credential?.accessToken ?? ''
+        )
+        const restored = this.credentials.restore(loaded, credential)
+        accountsByKey.set(getAccountKey(restored), restored)
+      } catch (e) {
+        log.error(`Error reloading token for '${key}'. Skipping.`, e)
+      }
+    }
+
+    for (const previous of this.accounts) {
+      if (!accountsByKey.has(getAccountKey(previous))) {
+        this.credentials.retire(previous)
+      }
+    }
+
+    this.accounts = sortAccounts([...accountsByKey.values()])
+    this.emitUpdate(this.accounts)
+  }
+
   private save() {
     this.commitIdentitySettings = {
       ...this.commitIdentitySettings,
@@ -586,6 +670,7 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
     this.dataStore.setItem('users', JSON.stringify(usersWithoutTokens))
 
     this.emitUpdate(this.accounts)
+    this.onLocalMutation?.()
   }
 
   private saveCommitIdentitySettings() {

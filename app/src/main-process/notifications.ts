@@ -3,7 +3,7 @@ import {
   onNotificationEvent,
   terminateNotifications,
 } from 'desktop-notifications'
-import { BrowserWindow } from 'electron'
+import { NotificationCallback } from 'desktop-notifications'
 import { findToastActivatorClsid } from '../lib/find-toast-activator-clsid'
 import { DesktopAliveEvent } from '../lib/stores/alive-store'
 import * as ipcWebContents from './ipc-webcontents'
@@ -45,14 +45,15 @@ export function terminateDesktopNotifications() {
   terminateNotifications()
 }
 
-export function installNotificationCallback(window: BrowserWindow) {
+export function installGlobalNotificationCallback(
+  getTargetWebContents: (
+    ...args: Parameters<NotificationCallback<DesktopAliveEvent>>
+  ) => Electron.WebContents | null
+) {
   onNotificationEvent<DesktopAliveEvent>((event, id, userInfo) => {
-    ipcWebContents.send(
-      window.webContents,
-      'notification-event',
-      event,
-      id,
-      userInfo
-    )
+    const target = getTargetWebContents(event, id, userInfo)
+    if (target !== null && !target.isDestroyed()) {
+      ipcWebContents.send(target, 'notification-event', event, id, userInfo)
+    }
   })
 }

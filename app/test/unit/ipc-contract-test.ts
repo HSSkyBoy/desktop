@@ -57,6 +57,14 @@ describe('IPC channel contract', () => {
     'maximize-window',
     'unmaximize-window',
     'close-window',
+    'new-window',
+    'set-window-title',
+    'window-repository-changed',
+    'set-coordinator',
+    'broadcast-repositories-changed',
+    'repositories-changed',
+    'broadcast-accounts-changed',
+    'accounts-changed',
     'auto-updater-error',
     'auto-updater-checking-for-update',
     'auto-updater-update-available',
@@ -105,6 +113,11 @@ describe('IPC channel contract', () => {
     'request-notifications-permission',
     'open-notification-settings',
     'set-language-preference',
+    'open-or-focus-repository',
+    'find-window-for-repository',
+    'open-action-in-new-window',
+    'acquire-token-refresh-lock',
+    'release-token-refresh-lock',
   ] as const
 
   describe('RequestChannels', () => {

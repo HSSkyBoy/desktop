@@ -483,3 +483,51 @@ export const openNotificationSettings = invokeProxy(
 /** Tell the main process to (un)install the CLI on Windows */
 export const installWindowsCLI = sendProxy('install-windows-cli', 0)
 export const uninstallWindowsCLI = sendProxy('uninstall-windows-cli', 0)
+
+/** Tell the main process to open a new blank window. */
+export const openNewWindow = sendProxy('new-window', 0)
+
+/** Update the OS window title for the current window. */
+export const setWindowTitle = sendProxy('set-window-title', 1)
+
+/** Report the current window's selected repository to the main process. */
+export const sendWindowRepositoryChanged = sendProxy(
+  'window-repository-changed',
+  3
+)
+
+/** Notify other windows that repositories changed in IndexedDB. */
+export const broadcastRepositoriesChanged = sendProxy(
+  'broadcast-repositories-changed',
+  0
+)
+
+/** Notify other windows that accounts or credentials changed. */
+export const broadcastAccountsChanged = sendProxy(
+  'broadcast-accounts-changed',
+  0
+)
+
+/** Open a repository in a new window, or focus the window that already has it open. */
+export const openOrFocusRepository = invokeProxy('open-or-focus-repository', 2)
+
+/** Focus another window if it already has the given repository open. */
+export const findWindowForRepository = invokeProxy(
+  'find-window-for-repository',
+  2
+)
+
+/** Open an external CLI or URL action in a newly created window. */
+export const openActionInNewWindow = invokeProxy('open-action-in-new-window', 1)
+
+/** Acquire the cross-window OAuth token refresh lock for an account key. */
+export const acquireTokenRefreshLock = invokeProxy(
+  'acquire-token-refresh-lock',
+  1
+)
+
+/** Release the cross-window OAuth token refresh lock for an account key. */
+export const releaseTokenRefreshLock = invokeProxy(
+  'release-token-refresh-lock',
+  1
+)

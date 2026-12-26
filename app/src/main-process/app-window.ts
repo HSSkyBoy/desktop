@@ -1,11 +1,4 @@
-import {
-  Menu,
-  app,
-  dialog,
-  BrowserWindow,
-  autoUpdater,
-  nativeTheme,
-} from 'electron'
+import { Menu, app, dialog, BrowserWindow } from 'electron'
 import { shell } from '../lib/app-shell'
 import { Emitter, Disposable } from 'event-kit'
 import { encodePathAsUrl } from '../lib/path'
@@ -17,18 +10,31 @@ import { MenuEvent } from './menu'
 import { URLActionType } from '../lib/parse-app-url'
 import { ILaunchStats } from '../lib/stats'
 import { menuFromElectronMenu } from '../models/app-menu'
+import { MenuIDs } from '../models/menu-ids'
+import { MenuLabelsEvent } from '../models/menu-labels'
 import { now } from './now'
 import * as path from 'path'
 import windowStateKeeper from 'electron-window-state'
 import * as ipcMain from './ipc-main'
 import * as ipcWebContents from './ipc-webcontents'
-import {
-  installNotificationCallback,
-  terminateDesktopNotifications,
-} from './notifications'
 import { addTrustedIPCSender } from './trusted-ipc-sender'
-import { getUpdaterGUID } from '../lib/get-updater-guid'
 import { CLIAction } from '../lib/cli-action'
+import {
+  IWindowBootstrapOptions,
+  encodeWindowBootstrapHash,
+} from '../lib/window-bootstrap'
+
+export interface IAppWindowOptions {
+  readonly isPrimaryWindow: boolean
+  readonly initialBounds?: {
+    readonly x: number
+    readonly y: number
+    readonly width: number
+    readonly height: number
+  }
+  readonly bootstrap: Omit<IWindowBootstrapOptions, 'localeCountryCode'>
+  readonly onClose: (window: AppWindow, event: Electron.Event) => void
+}
 
 export class AppWindow {
   private window: Electron.BrowserWindow
@@ -36,7 +42,13 @@ export class AppWindow {
 
   private _loadTime: number | null = null
   private _rendererReadyTime: number | null = null
-  private isDownloadingUpdate: boolean = false
+  private _repositoryId: number | null = null
+  private _repositoryPath: string | null = null
+  private _repositoryName: string | null = null
+  private _isLoaded = false
+
+  public menuLabels: MenuLabelsEvent | null = null
+  public readonly menuItemStates = new Map<MenuIDs, boolean>()
 
   private minWidth = 960
   private minHeight = 660
@@ -44,18 +56,35 @@ export class AppWindow {
   // See https://github.com/desktop/desktop/pull/11162
   private shouldMaximizeOnShow = false
 
-  public constructor() {
-    const savedWindowState = windowStateKeeper({
-      defaultWidth: this.minWidth,
-      defaultHeight: this.minHeight,
-      maximize: false,
-    })
+  private readonly onRendererReady: (
+    event: Electron.IpcMainEvent,
+    readyTime: number
+  ) => void
+  private readonly onUpdateBackgroundColor: (
+    event: Electron.IpcMainEvent,
+    color: string
+  ) => void
 
+  private readonly bootstrapOptions: Omit<
+    IWindowBootstrapOptions,
+    'localeCountryCode'
+  >
+
+  public constructor(options: IAppWindowOptions) {
+    const savedWindowState = options.isPrimaryWindow
+      ? windowStateKeeper({
+          defaultWidth: this.minWidth,
+          defaultHeight: this.minHeight,
+          maximize: false,
+        })
+      : null
+
+    const bounds = options.initialBounds ?? savedWindowState
     const windowOptions: Electron.BrowserWindowConstructorOptions = {
-      x: savedWindowState.x,
-      y: savedWindowState.y,
-      width: savedWindowState.width,
-      height: savedWindowState.height,
+      x: bounds?.x,
+      y: bounds?.y,
+      width: bounds?.width ?? this.minWidth,
+      height: bounds?.height ?? this.minHeight,
       minWidth: this.minWidth,
       minHeight: this.minHeight,
       show: false,
@@ -84,88 +113,114 @@ export class AppWindow {
     this.window = new BrowserWindow(windowOptions)
     addTrustedIPCSender(this.window.webContents)
 
-    installNotificationCallback(this.window)
+    if (savedWindowState !== null) {
+      savedWindowState.manage(this.window)
+      this.shouldMaximizeOnShow = savedWindowState.isMaximized
+    }
 
-    savedWindowState.manage(this.window)
-    this.shouldMaximizeOnShow = savedWindowState.isMaximized
+    if (
+      options.bootstrap.initialRepositoryId !== undefined &&
+      options.bootstrap.initialRepositoryId !== null
+    ) {
+      this._repositoryId = options.bootstrap.initialRepositoryId
+    }
 
-    let quitting = false
-    let quittingEvenIfUpdating = false
-    app.on('before-quit', () => {
-      quitting = true
-    })
-
-    ipcMain.on('will-quit', event => {
-      quitting = true
-      event.returnValue = true
-    })
-
-    ipcMain.on('will-quit-even-if-updating', event => {
-      quitting = true
-      quittingEvenIfUpdating = true
-      event.returnValue = true
-    })
-
-    ipcMain.on('cancel-quitting', event => {
-      quitting = false
-      quittingEvenIfUpdating = false
-      event.returnValue = true
-    })
-
-    this.window.on('close', e => {
-      // On macOS, closing the window doesn't mean the app is quitting. If the
-      // app is updating, we will prevent the window from closing only when the
-      // app is also quitting.
-      if (
-        (!__DARWIN__ || quitting) &&
-        !quittingEvenIfUpdating &&
-        this.isDownloadingUpdate
-      ) {
-        e.preventDefault()
-        ipcWebContents.send(this.window.webContents, 'show-installing-update')
-
-        // Make sure the window is visible, so the user can see why we're
-        // preventing the app from quitting. This is important on macOS, where
-        // the window could be hidden/closed when the user tries to quit.
-        // It could also happen on Windows if the user quits the app from the
-        // task bar while it's in the background.
-        this.show()
+    this.onRendererReady = (event, readyTime) => {
+      if (event.sender !== this.window.webContents) {
         return
       }
+      ipcMain.removeListener('renderer-ready', this.onRendererReady)
+      this._rendererReadyTime = readyTime
+      this.maybeEmitDidLoad()
+    }
 
-      // on macOS, when the user closes the window we really just hide it. This
-      // lets us activate quickly and keep all our interesting logic in the
-      // renderer.
-      if (__DARWIN__ && !quitting) {
-        e.preventDefault()
-        // https://github.com/desktop/desktop/issues/12838
-        if (this.window.isFullScreen()) {
-          this.window.setFullScreen(false)
-          this.window.once('leave-full-screen', () => this.window.hide())
-        } else {
-          this.window.hide()
-        }
+    this.onUpdateBackgroundColor = (event, color) => {
+      if (event.sender !== this.window.webContents) {
         return
       }
-      nativeTheme.removeAllListeners()
-      autoUpdater.removeAllListeners()
-      terminateDesktopNotifications()
+      if (!this.window.isDestroyed()) {
+        this.window.setBackgroundColor(color)
+      }
+    }
+
+    this.window.on('close', event => {
+      options.onClose(this, event)
     })
+
+    this.window.on('closed', () => {
+      ipcMain.removeListener('renderer-ready', this.onRendererReady)
+      ipcMain.removeListener(
+        'update-window-background-color',
+        this.onUpdateBackgroundColor
+      )
+      this.emitter.dispose()
+    })
+
+    this.bootstrapOptions = options.bootstrap
   }
 
-  /** The main renderer, used to authenticate and target IPC requests. */
+  public get id(): number {
+    return this.window.id
+  }
+
+  public get browserWindow(): Electron.BrowserWindow {
+    return this.window
+  }
+
+  /** The renderer WebContents, used to authenticate and target IPC requests. */
   public get webContents(): Electron.WebContents {
     return this.window.webContents
+  }
+
+  public get webContentsId(): number {
+    return this.window.webContents.id
+  }
+
+  public get isLoaded(): boolean {
+    return this._isLoaded
+  }
+
+  public get repositoryId(): number | null {
+    return this._repositoryId
+  }
+
+  public get repositoryPath(): string | null {
+    return this._repositoryPath
+  }
+
+  public get repositoryName(): string | null {
+    return this._repositoryName
+  }
+
+  public setRepository(
+    repositoryId: number | null,
+    repositoryPath: string | null,
+    repositoryName: string | null
+  ) {
+    this._repositoryId = repositoryId
+    this._repositoryPath = repositoryPath
+    this._repositoryName = repositoryName
+  }
+
+  public setTitle(title: string) {
+    if (!this.window.isDestroyed()) {
+      this.window.setTitle(title)
+    }
+  }
+
+  public getBounds(): Electron.Rectangle {
+    return this.window.getBounds()
+  }
+
+  public isDestroyed(): boolean {
+    return this.window.isDestroyed()
   }
 
   public load() {
     let startLoad = 0
     // We only listen for the first of the loading events to avoid a bug in
     // Electron/Chromium where they can sometimes fire more than once. See
-    // See
-    // https://github.com/desktop/desktop/pull/513#issuecomment-253028277. This
-    // shouldn't really matter as in production builds loading _should_ only
-    // happen once.
+    // https://github.com/desktop/desktop/pull/513#issuecomment-253028277.
     this.window.webContents.once('did-start-loading', () => {
       this._rendererReadyTime = null
       this._loadTime = null
@@ -192,11 +247,8 @@ export class AppWindow {
       this.window.show()
     })
 
-    // TODO: This should be scoped by the window.
-    ipcMain.once('renderer-ready', (_, readyTime) => {
-      this._rendererReadyTime = readyTime
-      this.maybeEmitDidLoad()
-    })
+    ipcMain.on('renderer-ready', this.onRendererReady)
+    ipcMain.on('update-window-background-color', this.onUpdateBackgroundColor)
 
     this.window.on('focus', () =>
       ipcWebContents.send(this.window.webContents, 'focus')
@@ -207,25 +259,14 @@ export class AppWindow {
 
     registerWindowStateChangedEvents(this.window)
 
-    // We want to have the locale country code available in the renderer on load
-    // so that it can be used to try to deduce some sane date/time/number
-    // formatting defaults. This is a bit of a hack but it avoids the need to
-    // have an IPC round trip to get that information from the main process.
+    // Pass locale country code and per-window bootstrap flags in the hash so
+    // the renderer knows its startup mode synchronously without an IPC round trip.
     const localeCountryCode = app.getLocaleCountryCode() ?? ''
-    this.window.loadURL(
-      encodePathAsUrl(__dirname, 'index.html') +
-        `#lc=${encodeURIComponent(localeCountryCode)}`
-    )
-
-    nativeTheme.addListener('updated', () => {
-      ipcWebContents.send(this.window.webContents, 'native-theme-updated')
+    const hash = encodeWindowBootstrapHash({
+      ...this.bootstrapOptions,
+      localeCountryCode,
     })
-
-    ipcMain.on('update-window-background-color', (_, color) => {
-      this.window.setBackgroundColor(color)
-    })
-
-    this.setupAutoUpdater()
+    this.window.loadURL(encodePathAsUrl(__dirname, 'index.html') + hash)
   }
 
   /**
@@ -237,6 +278,7 @@ export class AppWindow {
       return
     }
 
+    this._isLoaded = true
     this.emitter.emit('did-load', null)
   }
 
@@ -247,6 +289,10 @@ export class AppWindow {
 
   public onClosed(fn: () => void) {
     this.window.on('closed', fn)
+  }
+
+  public onFocus(fn: () => void) {
+    this.window.on('focus', fn)
   }
 
   /**
@@ -278,6 +324,19 @@ export class AppWindow {
     this.window.focus()
   }
 
+  public hide() {
+    this.window.hide()
+  }
+
+  public isFullScreen() {
+    return this.window.isFullScreen()
+  }
+
+  public leaveFullScreenAndHide() {
+    this.window.setFullScreen(false)
+    this.window.once('leave-full-screen', () => this.window.hide())
+  }
+
   /** Selects all the windows web contents */
   public selectAllWindowContents() {
     this.window.webContents.selectAll()
@@ -294,6 +353,17 @@ export class AppWindow {
     }
   }
 
+  /** Bring the window to the front, restoring if minimized or hidden. */
+  public showAndFocus() {
+    if (this.isMinimized()) {
+      this.restore()
+    }
+    if (!this.isVisible()) {
+      this.show()
+    }
+    this.focus()
+  }
+
   /** Send the menu event to the renderer. */
   public sendMenuEvent(name: MenuEvent) {
     this.show()
@@ -302,17 +372,27 @@ export class AppWindow {
   }
 
   /** Send the URL action to the renderer. */
-  public sendURLAction(action: URLActionType) {
+  public sendURLAction(action: URLActionType, forceCurrentWindow = false) {
     this.show()
 
-    ipcWebContents.send(this.window.webContents, 'url-action', action)
+    ipcWebContents.send(
+      this.window.webContents,
+      'url-action',
+      action,
+      forceCurrentWindow
+    )
   }
 
-  /** Send the URL action to the renderer. */
-  public sendCLIAction(action: CLIAction) {
+  /** Send the CLI action to the renderer. */
+  public sendCLIAction(action: CLIAction, forceCurrentWindow = false) {
     this.show()
 
-    ipcWebContents.send(this.window.webContents, 'cli-action', action)
+    ipcWebContents.send(
+      this.window.webContents,
+      'cli-action',
+      action,
+      forceCurrentWindow
+    )
   }
 
   /** Send the app launch timing stats to the renderer. */
@@ -323,9 +403,48 @@ export class AppWindow {
   /** Send the app menu to the renderer. */
   public sendAppMenu() {
     const appMenu = Menu.getApplicationMenu()
-    if (appMenu) {
+    if (appMenu && !this.window.isDestroyed()) {
       const menu = menuFromElectronMenu(appMenu)
       ipcWebContents.send(this.window.webContents, 'app-menu', menu)
+    }
+  }
+
+  /** Send updated coordinator flag to the renderer. */
+  public sendCoordinatorState(isCoordinator: boolean) {
+    if (!this.window.isDestroyed()) {
+      ipcWebContents.send(
+        this.window.webContents,
+        'set-coordinator',
+        isCoordinator
+      )
+    }
+  }
+
+  /** Notify renderer that another window mutated repositories. */
+  public sendRepositoriesChanged() {
+    if (!this.window.isDestroyed()) {
+      ipcWebContents.send(this.window.webContents, 'repositories-changed')
+    }
+  }
+
+  /** Notify renderer that another window mutated accounts or tokens. */
+  public sendAccountsChanged() {
+    if (!this.window.isDestroyed()) {
+      ipcWebContents.send(this.window.webContents, 'accounts-changed')
+    }
+  }
+
+  /** Notify renderer that the native OS theme updated. */
+  public sendNativeThemeUpdated() {
+    if (!this.window.isDestroyed()) {
+      ipcWebContents.send(this.window.webContents, 'native-theme-updated')
+    }
+  }
+
+  /** Notify renderer to show the installing-update dialog. */
+  public sendShowInstallingUpdate() {
+    if (!this.window.isDestroyed()) {
+      ipcWebContents.send(this.window.webContents, 'show-installing-update')
     }
   }
 
@@ -337,19 +456,9 @@ export class AppWindow {
     }
     // Care is taken to mimic OS dialog behaviors.
     if (__DARWIN__) {
-      // macOS beeps when a modal dialog is opened.
       shell.beep()
-      // See https://developer.apple.com/documentation/appkit/nsapplication/1428358-requestuserattention
-      // "If the inactive app presents a modal panel, this method will be invoked with NSCriticalRequest
-      // automatically. The modal panel is not brought to the front for an inactive app."
-      // NOTE: flashFrame() uses the 'informational' level, so we need to explicitly bounce the dock
-      // with the 'critical' level in order to that described behavior.
       app.dock?.bounce('critical')
     } else {
-      // See https://learn.microsoft.com/en-us/windows/win32/uxguide/winenv-taskbar#taskbar-button-flashing
-      // "If an inactive program requires immediate attention,
-      // flash its taskbar button to draw attention and leave it highlighted."
-      // It advises not to beep.
       this.window.once('focus', () => this.window.flashFrame(false))
       this.window.flashFrame(true)
     }
@@ -404,60 +513,9 @@ export class AppWindow {
   }
 
   public destroy() {
-    this.window.destroy()
-  }
-
-  public setupAutoUpdater() {
-    autoUpdater.on('error', (error: Error) => {
-      this.isDownloadingUpdate = false
-      ipcWebContents.send(this.window.webContents, 'auto-updater-error', error)
-    })
-
-    autoUpdater.on('checking-for-update', () => {
-      this.isDownloadingUpdate = false
-      ipcWebContents.send(
-        this.window.webContents,
-        'auto-updater-checking-for-update'
-      )
-    })
-
-    autoUpdater.on('update-available', () => {
-      this.isDownloadingUpdate = true
-      ipcWebContents.send(
-        this.window.webContents,
-        'auto-updater-update-available'
-      )
-    })
-
-    autoUpdater.on('update-not-available', () => {
-      this.isDownloadingUpdate = false
-      ipcWebContents.send(
-        this.window.webContents,
-        'auto-updater-update-not-available'
-      )
-    })
-
-    autoUpdater.on('update-downloaded', () => {
-      this.isDownloadingUpdate = false
-      ipcWebContents.send(
-        this.window.webContents,
-        'auto-updater-update-downloaded'
-      )
-    })
-  }
-
-  public async checkForUpdates(url: string) {
-    try {
-      autoUpdater.setFeedURL({ url: await trySetUpdaterGuid(url) })
-      autoUpdater.checkForUpdates()
-    } catch (e) {
-      return e
+    if (!this.window.isDestroyed()) {
+      this.window.destroy()
     }
-    return undefined
-  }
-
-  public quitAndInstallUpdate() {
-    autoUpdater.quitAndInstall()
   }
 
   public minimizeWindow() {
@@ -509,20 +567,5 @@ export class AppWindow {
   public async showOpenDialog(options: Electron.OpenDialogOptions) {
     const { filePaths } = await dialog.showOpenDialog(this.window, options)
     return filePaths.length > 0 ? filePaths[0] : null
-  }
-}
-
-const trySetUpdaterGuid = async (url: string) => {
-  try {
-    const id = await getUpdaterGUID()
-    if (!id) {
-      return url
-    }
-
-    const parsed = new URL(url)
-    parsed.searchParams.set('guid', id)
-    return parsed.toString()
-  } catch {
-    return url
   }
 }

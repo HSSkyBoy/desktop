@@ -255,5 +255,51 @@ describe('main-process menu', () => {
         )
       }
     })
+
+    it('includes New Window and cross-platform Window menu items with open window list', () => {
+      const focusedIds: number[] = []
+      const template = buildDefaultMenuTemplate(baseParams, {
+        openWindows: [
+          { id: 1, label: 'desktop', focused: true },
+          { id: 2, label: 'desktop (2)', focused: false },
+        ],
+        onNewWindow: () => {},
+        onCloseWindow: () => {},
+        onFocusWindow: id => focusedIds.push(id),
+      })
+
+      const fileMenu = template.find(item =>
+        __DARWIN__ ? item.label === 'File' : item.label === '&File'
+      )
+      assert.ok(Array.isArray(fileMenu?.submenu))
+      const newWindowItem = fileMenu.submenu.find(
+        item => item.id === 'new-window'
+      )
+      assert.ok(newWindowItem)
+      assert.strictEqual(newWindowItem.accelerator, 'CmdOrCtrl+Alt+N')
+
+      const windowMenu = template.find(item =>
+        __DARWIN__ ? item.role === 'window' : item.label === '&Window'
+      )
+      assert.ok(Array.isArray(windowMenu?.submenu))
+      const closeWindowItem = windowMenu.submenu.find(
+        item => item.id === 'close-window'
+      )
+      assert.ok(closeWindowItem)
+      assert.strictEqual(closeWindowItem.accelerator, 'CmdOrCtrl+W')
+
+      const secondWindowItem = windowMenu.submenu.find(
+        item => item.id === 'window-2'
+      )
+      assert.ok(secondWindowItem)
+      assert.strictEqual(secondWindowItem.type, 'checkbox')
+      assert.strictEqual(secondWindowItem.checked, false)
+      secondWindowItem.click?.(
+        {} as Electron.MenuItem,
+        undefined,
+        {} as Electron.KeyboardEvent
+      )
+      assert.deepStrictEqual(focusedIds, [2])
+    })
   })
 })

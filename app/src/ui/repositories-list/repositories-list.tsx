@@ -87,6 +87,9 @@ interface IRepositoriesListProps {
   /** Called when the repository's settings should be shown. */
   readonly onShowRepositorySettings: (repository: Repository) => void
 
+  /** Called when the repository should be opened in a new window. */
+  readonly onOpenInNewWindow?: (repository: Repository) => void
+
   readonly dispatcher: Dispatcher
 }
 
@@ -319,6 +322,7 @@ export class RepositoriesList extends React.Component<
       accounts: this.props.accounts,
       onChangeRepositoryAccount: this.props.onChangeRepositoryAccount,
       onShowRepositorySettings: this.props.onShowRepositorySettings,
+      onOpenInNewWindow: this.props.onOpenInNewWindow,
       externalEditorLabel: this.props.externalEditorLabel,
       onChangeRepositoryAlias: this.onChangeRepositoryAlias,
       onRemoveRepositoryAlias: this.onRemoveRepositoryAlias,

@@ -48,7 +48,15 @@ import {
 } from '../lib/databases'
 import { shellNeedsPatching, updateEnvironmentForProcess } from '../lib/shell'
 import { installDevGlobals } from './install-globals'
-import { reportUncaughtException, sendErrorReport } from './main-process-proxy'
+import {
+  reportUncaughtException,
+  sendErrorReport,
+  broadcastRepositoriesChanged,
+  broadcastAccountsChanged,
+  acquireTokenRefreshLock,
+  releaseTokenRefreshLock,
+} from './main-process-proxy'
+import { parseWindowBootstrapHash } from '../lib/window-bootstrap'
 import { getOS } from '../lib/get-os'
 import {
   enableSourceMaps,
@@ -247,7 +255,14 @@ const statsStore = new StatsStore(
   new UiActivityMonitor()
 )
 
+const bootstrap = parseWindowBootstrapHash(window.location.hash)
+
 const accountsStore = new AccountsStore(localStorage, TokenStore)
+accountsStore.configureCrossWindowCoordination({
+  onLocalMutation: () => broadcastAccountsChanged(),
+  acquireRefreshLock: accountKey => acquireTokenRefreshLock(accountKey),
+  releaseRefreshLock: accountKey => releaseTokenRefreshLock(accountKey),
+})
 API.setTokenProvider(accountsStore.resolveToken)
 API.onTokenInvalidated(accountsStore.handleTokenInvalidated)
 installAuthenticatedImageTokenHandler(accountsStore.resolveToken)
@@ -262,6 +277,7 @@ trampolineServer.registerCommandHandler(
 const repositoriesStore = new RepositoriesStore(
   new RepositoriesDatabase('Database')
 )
+repositoriesStore.setOnLocalMutation(() => broadcastRepositoriesChanged())
 
 trampolineServer.registerCommandHandler(
   TrampolineCommandIdentifier.CredentialHelper,
@@ -298,7 +314,8 @@ const notificationsStore = new NotificationsStore(
   aliveStore,
   pullRequestCoordinator,
   statsStore,
-  repositoriesStore
+  repositoriesStore,
+  bootstrap.isCoordinator
 )
 
 const notificationsDebugStore = new NotificationsDebugStore(
@@ -321,6 +338,7 @@ const appStore = new AppStore(
   notificationsStore,
   copilotStore
 )
+appStore.setWindowBootstrap(bootstrap)
 
 setCommitIdentityProvider(path =>
   appStore.getManagedCommitIdentityForPath(path)
@@ -375,6 +393,7 @@ ipcRenderer.on('focus', () => {
     dispatcher.refreshRepository(selectedState.repository)
   }
 
+  appStore.recordFocusedRepositoryAsLastSelected()
   dispatcher.setAppFocusState(true)
 })
 
@@ -386,15 +405,36 @@ ipcRenderer.on('blur', () => {
   dispatcher.setAppFocusState(false)
 })
 
-ipcRenderer.on('url-action', (_, action) =>
+ipcRenderer.on('repositories-changed', () => {
+  repositoriesStore.reloadFromDatabase()
+})
+
+ipcRenderer.on('accounts-changed', () => {
+  accountsStore
+    .reloadFromStore()
+    .catch(e =>
+      log.error('Failed reloading accounts from cross-window sync', e)
+    )
+})
+
+ipcRenderer.on('set-coordinator', (_, isCoordinator) => {
+  notificationsStore.setCoordinatorActive(isCoordinator)
+  appStore.setIsCoordinator(isCoordinator)
+})
+
+window.addEventListener('storage', ev => {
+  appStore.syncFromStorageEvent(ev)
+})
+
+ipcRenderer.on('url-action', (_, action, forceCurrentWindow) =>
   dispatcher
-    .dispatchURLAction(action)
+    .dispatchURLAction(action, forceCurrentWindow)
     .catch(e => log.error(`URL action ${action.name} failed`, e))
 )
 
-ipcRenderer.on('cli-action', (_, action) =>
+ipcRenderer.on('cli-action', (_, action, forceCurrentWindow) =>
   dispatcher
-    .dispatchCLIAction(action)
+    .dispatchCLIAction(action, forceCurrentWindow)
     .catch(e => log.error(`CLI action ${action.kind} failed`, e))
 )
 
