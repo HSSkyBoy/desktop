@@ -81,6 +81,23 @@ describe('helper side-effect surfaces', () => {
 
       view.rerender(
         <AppTheme
+          theme={ApplicationTheme.Dark}
+          palette="nord"
+          fontFamily="custom"
+          customFontFamily="Inter"
+          fontSize={14}
+        />
+      )
+
+      assert.ok(document.body.classList.contains('theme-dark'))
+      assert.equal(
+        document.body.classList.contains('theme-palette-catppuccin'),
+        false
+      )
+      assert.ok(document.body.classList.contains('theme-palette-nord'))
+
+      view.rerender(
+        <AppTheme
           theme={ApplicationTheme.Light}
           palette="default"
           fontFamily="system"
@@ -91,7 +108,7 @@ describe('helper side-effect surfaces', () => {
 
       assert.equal(document.body.classList.contains('theme-dark'), false)
       assert.equal(
-        document.body.classList.contains('theme-palette-catppuccin'),
+        document.body.classList.contains('theme-palette-nord'),
         false
       )
       assert.ok(document.body.classList.contains('theme-light'))

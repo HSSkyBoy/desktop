@@ -1,7 +1,17 @@
 import { getNumber, setNumber } from '../../lib/local-storage'
 
 /** Color palette applied on top of the active light or dark theme mode. */
-export type ThemePalette = 'default' | 'catppuccin'
+export type ThemePalette =
+  | 'default'
+  | 'catppuccin'
+  | 'nord'
+  | 'tokyonight'
+  | 'dracula'
+  | 'gruvbox'
+  | 'rosepine'
+  | 'everforest'
+  | 'solarized'
+  | 'gemini'
 
 /** Built-in interface font choices plus user-specified custom font family. */
 export type AppFontFamily = 'system' | 'serif' | 'monospace' | 'custom'
@@ -18,6 +28,14 @@ export const defaultFontSize = 12
 export const themePalettes: ReadonlyArray<ThemePalette> = [
   'default',
   'catppuccin',
+  'nord',
+  'tokyonight',
+  'dracula',
+  'gruvbox',
+  'rosepine',
+  'everforest',
+  'solarized',
+  'gemini',
 ]
 
 export const appFontFamilies: ReadonlyArray<AppFontFamily> = [
@@ -53,7 +71,10 @@ const controlHeightBaselineVariables: ReadonlyArray<readonly [string, number]> =
 
 /** Type guard for persisted or user-selected theme palette values. */
 export function isThemePalette(value: unknown): value is ThemePalette {
-  return value === 'default' || value === 'catppuccin'
+  return (
+    typeof value === 'string' &&
+    (themePalettes as ReadonlyArray<string>).includes(value)
+  )
 }
 
 /** Type guard for persisted or user-selected font family values. */
