@@ -84,6 +84,7 @@ macOS：发布 macOS 产物后支持自动更新。
 ## 致谢
 
 - 感谢 [zetaloop/desktop](https://github.com/zetaloop/desktop) 在社区中文汉化与功能增强方面的先行探索与贡献。
+- 感谢 [bluelovers/idea-l10n-zht](https://github.com/bluelovers/idea-l10n-zht) 提供的繁体中文软件术语对照表，为本项目的繁体中文（`zh-TW`）本地化优化提供了重要参考。
 - 感谢官方上游项目 [desktop/desktop](https://github.com/desktop/desktop)。
 
 ## 许可证
