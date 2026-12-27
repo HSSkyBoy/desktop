@@ -37,6 +37,18 @@ describe('release-notes', () => {
       assert.equal(result[0].kind, 'other')
       assert.equal(result[0].message, 'we did a thing!')
     })
+    it('parses multiline [Pretext] entries with CRLF newlines', () => {
+      const values = ['[Pretext] # Release Title\r\n\r\n- Item 1\r\n- Item 2']
+
+      const result = parseReleaseEntries(values)
+
+      assert.equal(result.length, 1)
+      assert.equal(result[0].kind, 'pretext')
+      assert.equal(
+        result[0].message,
+        '# Release Title\r\n\r\n- Item 1\r\n- Item 2'
+      )
+    })
   })
 
   describe('getReleaseSummary', () => {
@@ -209,6 +221,29 @@ describe('release-notes', () => {
       const result = await getChangeLog()
       assert.deepEqual(result, releases)
     })
+
+    it('slices static changelog responses when limit is provided', async t => {
+      const releases = [
+        {
+          name: 'v2',
+          notes: ['[Pretext] Second'],
+          pub_date: new Date().toISOString(),
+          version: '4.0.2',
+        },
+        {
+          name: 'v1',
+          notes: ['[Pretext] First'],
+          pub_date: new Date().toISOString(),
+          version: '4.0.1',
+        },
+      ]
+      t.mock.method(globalThis, 'fetch', async () =>
+        Response.json(releases, { status: 200 })
+      )
+
+      const result = await getChangeLog(1)
+      assert.deepEqual(result, [releases[0]])
+    })
   })
 
   describe('getUserContributions', () => {
@@ -328,6 +363,31 @@ describe('release-notes', () => {
       assert.equal(result.length, 1)
       assert.equal(result[0].latestVersion, '3.6.0')
       assert.equal(result[0].enhancements.length, 1)
+    })
+
+    it('skips invalid semver entries without throwing', async t => {
+      const releases = [
+        {
+          name: 'Invalid',
+          notes: ['[Pretext] Nightly build'],
+          pub_date: new Date().toISOString(),
+          version: 'nightly',
+        },
+        {
+          name: 'Valid',
+          notes: ['[Pretext] Valid release'],
+          pub_date: new Date().toISOString(),
+          version: '4.0.2-beta1',
+        },
+      ]
+      t.mock.method(globalThis, 'fetch', async () =>
+        Response.json(releases, { status: 200 })
+      )
+
+      const result = await generateReleaseSummary('4.0.1')
+      assert.equal(result.length, 1)
+      assert.equal(result[0].latestVersion, '4.0.2-beta1')
+      assert.equal(result[0].pretext.length, 1)
     })
   })
 })

@@ -77,6 +77,7 @@ jobs:
                       total += len(chunk)
               return h.hexdigest().upper(), total
 
+          binary_updated = []
           updated = []
           app_version = version.removesuffix('-cn')
 
@@ -124,6 +125,7 @@ jobs:
               out_file = os.path.join(out_dir, 'RELEASES')
               with open(out_file, 'w', encoding='utf-8') as f:
                   f.write(f'{sha1} {url} {size}')
+              binary_updated.append(out_file)
               updated.append(out_file)
 
           for arch, candidates in [
@@ -160,10 +162,62 @@ jobs:
               }
               with open(out_file, 'w', encoding='utf-8') as f:
                   json.dump(payload, f)
+              binary_updated.append(out_file)
+              updated.append(out_file)
+
+          releases_raw = subprocess.check_output(
+              ['gh', 'api', '--paginate', '--slurp', f'repos/{repo}/releases?per_page=100'],
+              text=True,
+          )
+          release_pages = json.loads(releases_raw)
+          all_releases = [
+              r
+              for page in release_pages
+              for r in page
+              if not r.get('draft', False)
+          ]
+          all_releases.sort(
+              key=lambda r: r.get('published_at') or r.get('created_at') or '',
+              reverse=True,
+          )
+
+          def to_changelog_entry(r: dict) -> dict:
+              r_tag = r.get('tag_name') or ''
+              r_version = (
+                  r_tag.removeprefix('release-').removeprefix('v').removesuffix('-cn')
+              )
+              r_pub_date = r.get('published_at') or r.get('created_at') or pub_date
+              r_body = (
+                  (r.get('body') or '')
+                  .replace('\r\n', '\n')
+                  .replace('\r', '\n')
+                  .strip()
+              )
+              r_notes = [f'[Pretext] {r_body}'] if r_body else []
+              return {
+                  'version': r_version,
+                  'name': r.get('name') or r_tag,
+                  'pub_date': r_pub_date,
+                  'notes': r_notes,
+              }
+
+          stable_changelog = [
+              to_changelog_entry(r)
+              for r in all_releases
+              if not r.get('prerelease', False)
+          ]
+          beta_changelog = [to_changelog_entry(r) for r in all_releases]
+
+          for out_file, payload in [
+              ('changelog.json', stable_changelog),
+              ('changelog-beta.json', beta_changelog),
+          ]:
+              with open(out_file, 'w', encoding='utf-8') as f:
+                  json.dump(payload, f, ensure_ascii=False, indent=2)
               updated.append(out_file)
 
           print('Updated metadata files:', updated)
-          if not updated:
+          if not binary_updated:
               raise SystemExit(f'No matching release assets found for {tag}')
           PY
 

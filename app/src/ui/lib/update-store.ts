@@ -21,7 +21,7 @@ import { generateReleaseSummary } from '../../lib/release-notes'
 import { setNumber, getNumber } from '../../lib/local-storage'
 import { enableUpdateFromEmulatedX64ToARM64 } from '../../lib/feature-flag'
 import { offsetFromNow } from '../../lib/offset-from'
-import { gte, SemVer } from 'semver'
+import { gte, lt, parse as parseSemVer } from 'semver'
 import { getVersion } from './app-proxy'
 import { getUserAgent } from '../../lib/http'
 
@@ -318,11 +318,23 @@ class UpdateStore {
       return false
     }
 
+    const latestRelease = parseSemVer(this.newReleases[0].latestVersion)
+    const currentVersion = parseSemVer(getVersion())
+    if (
+      latestRelease !== null &&
+      currentVersion !== null &&
+      lt(latestRelease, currentVersion)
+    ) {
+      return false
+    }
+
     const lastShowCaseVersion = localStorage.getItem(lastShowCaseVersionSeen)
-    if (lastShowCaseVersion !== null) {
-      const lastShowCaseSemVersion = new SemVer(lastShowCaseVersion)
-      const latestRelease = new SemVer(this.newReleases[0].latestVersion)
-      if (gte(lastShowCaseSemVersion, latestRelease)) {
+    if (lastShowCaseVersion !== null && latestRelease !== null) {
+      const lastShowCaseSemVersion = parseSemVer(lastShowCaseVersion)
+      if (
+        lastShowCaseSemVersion !== null &&
+        gte(lastShowCaseSemVersion, latestRelease)
+      ) {
         return false
       }
     }

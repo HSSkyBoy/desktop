@@ -13,7 +13,9 @@ const optionalStringReplacement = (value: string | undefined) =>
   value === undefined || value.length === 0 ? 'undefined' : s(value)
 
 const defaultChangelogURL =
-  'https://central.github.com/deployments/desktop/desktop/changelog.json'
+  channel === 'beta'
+    ? 'https://hsskyboy.github.io/desktop/changelog-beta.json'
+    : 'https://hsskyboy.github.io/desktop/changelog.json'
 
 function getChangelogURL() {
   const changelogURL = process.env.DESKTOP_E2E_CHANGELOG_URL?.trim()

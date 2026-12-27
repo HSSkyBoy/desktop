@@ -15,7 +15,7 @@ import { getUserAgent } from './http'
 // expects a release note entry to contain a header and then some text
 // example:
 //    [New] Fallback to Gravatar for loading avatars - #821
-const itemEntryRe = /^\[([a-z]{1,})\]\s((.|\n)*)/i
+const itemEntryRe = /^\[([a-z]+)\]\s([\s\S]*)/i
 
 function parseEntry(note: string): ReleaseNote | null {
   const text = note.trim()
@@ -119,7 +119,7 @@ export async function getChangeLog(
       return null
     }
 
-    return releases
+    return limit !== undefined ? releases.slice(0, limit) : releases
   } catch (e) {
     log.error('[ReleaseNotes] failed to fetch changelog', e)
     return null
@@ -134,12 +134,19 @@ export async function generateReleaseSummary(
     return []
   }
 
-  const currentVersion = new semver.SemVer(version ?? getVersion())
-  const recentReleases = lastTenReleases.filter(
-    r =>
-      semver.gt(new semver.SemVer(r.version), currentVersion) &&
+  const currentVersion = semver.parse(version ?? getVersion())
+  if (currentVersion === null) {
+    return [getReleaseSummary(lastTenReleases[0])]
+  }
+
+  const recentReleases = lastTenReleases.filter(r => {
+    const releaseVersion = semver.parse(r.version)
+    return (
+      releaseVersion !== null &&
+      semver.gt(releaseVersion, currentVersion) &&
       new Date(r.pub_date).getTime() > offsetFromNow(-90, 'days')
-  )
+    )
+  })
 
   // We should only be pulling release notes when a release just happened, so
   // there should be one within the past 90 days. Thus, this is just precaution
