@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { ReleaseNote, ReleaseSummary } from '../../models/release-notes'
-import { updateStore } from '../lib/update-store'
+import { UpdateStatus, updateStore } from '../lib/update-store'
 import { LinkButton } from '../lib/link-button'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
 import { RichText } from '../lib/rich-text'
@@ -118,11 +118,16 @@ export class ReleaseNotes extends React.Component<IReleaseNotesProps, {}> {
 
     return (
       <SandboxedMarkdown
-        markdown={pretext[0].message}
+        markdown={pretext.map(p => p.message).join('\n\n---\n\n')}
         emoji={this.props.emoji}
         onMarkdownLinkClicked={this.onMarkdownLinkClicked}
         underlineLinks={this.props.underlineLinks}
         title={t('Release notes generated from markdown')}
+        customCSS={`
+          .markdown-body h1 { font-size: 1.35em; }
+          .markdown-body h2 { font-size: 1.15em; }
+          .markdown-body h3 { font-size: 1.05em; }
+        `}
       />
     )
   }
@@ -132,9 +137,16 @@ export class ReleaseNotes extends React.Component<IReleaseNotesProps, {}> {
     this.props.onDismissed()
   }
 
-  private renderButtons = () => {
+  private canInstallUpdate = () => {
     const latestVersion = this.props.newReleases[0].latestVersion
-    if (latestVersion === __APP_VERSION__) {
+    return (
+      latestVersion !== __APP_VERSION__ &&
+      updateStore.state.status === UpdateStatus.UpdateReady
+    )
+  }
+
+  private renderButtons = () => {
+    if (!this.canInstallUpdate()) {
       return (
         <Button type="submit" onClick={this.onDismissed}>
           {t('Close')}
@@ -160,13 +172,22 @@ export class ReleaseNotes extends React.Component<IReleaseNotesProps, {}> {
       return null
     }
 
-    const { latestVersion, datePublished, enhancements, bugfixes, pretext } =
-      release
+    const {
+      latestVersion,
+      datePublished,
+      enhancements,
+      bugfixes,
+      other,
+      pretext,
+    } = release
 
-    const contents =
-      enhancements.length > 0 && bugfixes.length > 0
+    const hasEntries =
+      enhancements.length > 0 || bugfixes.length > 0 || other.length > 0
+    const contents = hasEntries
+      ? enhancements.length > 0 && bugfixes.length > 0
         ? this.drawTwoColumnLayout(release)
         : this.drawSingleColumnLayout(release)
+      : null
 
     const dialogHeader = (
       <>
@@ -199,6 +220,11 @@ export class ReleaseNotes extends React.Component<IReleaseNotesProps, {}> {
   }
 
   private updateNow = () => {
+    if (!this.canInstallUpdate()) {
+      this.props.onDismissed()
+      return
+    }
+
     updateStore.quitAndInstallUpdate()
   }
 
