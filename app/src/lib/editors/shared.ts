@@ -35,3 +35,20 @@ export const suggestedExternalEditor = {
   name: 'Visual Studio Code',
   url: 'https://code.visualstudio.com',
 }
+
+const editorDisplayNames = new Map<string, string>([
+  ['JetBrains IntelliJ Idea', 'IntelliJ IDEA'],
+  ['JetBrains IntelliJ Idea Community Edition', 'IntelliJ IDEA CE'],
+  ['JetBrains PyCharm', 'PyCharm'],
+  ['JetBrains PyCharm Community Edition', 'PyCharm CE'],
+  ['IntelliJ Community Edition', 'IntelliJ CE'],
+  ['PyCharm Community Edition', 'PyCharm CE'],
+])
+
+/**
+ * Return a concise display label for a known external editor name while
+ * keeping the underlying identifier stored in preferences unchanged.
+ */
+export function getEditorDisplayName(name: string): string {
+  return editorDisplayNames.get(name) ?? name
+}

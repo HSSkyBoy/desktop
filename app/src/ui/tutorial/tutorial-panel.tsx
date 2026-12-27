@@ -15,7 +15,10 @@ import { encodePathAsUrl } from '../../lib/path'
 import { PopupType } from '../../models/popup'
 import { PreferencesTab } from '../../models/preferences'
 import { Ref } from '../lib/ref'
-import { suggestedExternalEditor } from '../../lib/editors/shared'
+import {
+  getEditorDisplayName,
+  suggestedExternalEditor,
+} from '../../lib/editors/shared'
 import { TutorialStepInstructions } from './tutorial-step-instruction'
 import { KeyboardShortcut } from '../keyboard-shortcut/keyboard-shortcut'
 import { t, tNodes } from '../../lib/i18n'
@@ -173,7 +176,9 @@ export class TutorialPanel extends React.Component<
                     ),
                   },
                   {
-                    editor: this.props.resolvedExternalEditor ?? '',
+                    editor: this.props.resolvedExternalEditor
+                      ? getEditorDisplayName(this.props.resolvedExternalEditor)
+                      : '',
                     settings: __DARWIN__ ? t('Settings') : t('options'),
                   }
                 )}

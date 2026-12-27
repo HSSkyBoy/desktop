@@ -16,6 +16,7 @@ import { MenuLabelsEvent } from '../../models/menu-labels'
 import * as ipcWebContents from '../ipc-webcontents'
 import { mkdir } from 'fs/promises'
 import { buildTestMenu } from './build-test-menu'
+import { getEditorDisplayName } from '../../lib/editors/shared'
 
 enum ZoomDirection {
   Reset,
@@ -70,6 +71,10 @@ export function buildDefaultMenuTemplate(
   const removeRepoLabel = askForConfirmationOnRepositoryRemoval
     ? tMenu('Remove…', '&Remove…')
     : tMenu('Remove', '&Remove')
+
+  const externalEditorLabel = selectedExternalEditor
+    ? getEditorDisplayName(selectedExternalEditor)
+    : null
 
   const pullRequestLabel = hasCurrentPullRequest
     ? tMenu('View Pull Request on GitHub', 'View &pull request on GitHub')
@@ -389,10 +394,10 @@ export function buildDefaultMenuTemplate(
         label:
           getCurrentLocale() === 'en'
             ? __DARWIN__
-              ? `Open in ${selectedExternalEditor ?? 'External Editor'}`
-              : `&Open in ${selectedExternalEditor ?? 'external editor'}`
+              ? `Open in ${externalEditorLabel ?? 'External Editor'}`
+              : `&Open in ${externalEditorLabel ?? 'external editor'}`
             : t('Open in {{app}}', {
-                app: selectedExternalEditor ?? t('External Editor'),
+                app: externalEditorLabel ?? t('External Editor'),
               }),
         id: 'open-external-editor',
         accelerator: 'CmdOrCtrl+Shift+A',

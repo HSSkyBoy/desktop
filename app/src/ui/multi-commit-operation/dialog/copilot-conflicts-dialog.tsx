@@ -38,6 +38,7 @@ import { getDefaultFileAction } from '../../lib/default-file-action'
 import { revealInFileManager } from '../../../lib/app-shell'
 import { CopilotConflictsResolutionSummary } from './copilot-conflicts-resolution-summary'
 import { PopupType } from '../../../models/popup'
+import { getEditorDisplayName } from '../../../lib/editors/shared'
 import { PreferencesTab } from '../../../models/preferences'
 import { MultiCommitOperationKind } from '../../../models/multi-commit-operation'
 import { TabBar, TabBarType } from '../../tab-bar'
@@ -219,7 +220,9 @@ export class CopilotConflictsDialog extends React.Component<
 
     if (resolvedExternalEditor !== null) {
       items.push({
-        label: t('Open in {{editor}}', { editor: resolvedExternalEditor }),
+        label: t('Open in {{editor}}', {
+          editor: getEditorDisplayName(resolvedExternalEditor),
+        }),
         action: () => this.props.openFileInExternalEditor(absolutePath),
       })
     }
