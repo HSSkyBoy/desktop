@@ -1,0 +1,96 @@
+name: Publish Release Assets
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'CI workflow run ID containing platform build artifacts'
+        required: true
+        type: string
+      tag:
+        description: 'Existing release tag (e.g. v4.0.2-beta2)'
+        required: true
+        type: string
+      title:
+        description: 'Optional release title if creating a new draft release'
+        required: false
+        type: string
+      prerelease:
+        description: 'Mark release as a pre-release when creating'
+        required: false
+        default: true
+        type: boolean
+      publish:
+        description: 'Publish the release after uploading assets'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  upload-assets:
+    name: Download CI artifacts and upload to release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download build artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          for name in Windows-x64 Windows-arm64 macOS-x64 macOS-arm64; do
+            echo "Downloading artifact: ${name}"
+            gh run download "$RUN_ID" \
+              --repo "$REPO" \
+              --name "$name" \
+              --dir "artifacts/${name}"
+          done
+
+      - name: Collect release assets
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          find artifacts -type f \( \
+            -name 'GitHubDesktopSetup-*.exe' -o \
+            -name 'GitHubDesktopSetup-*.msi' -o \
+            -name 'GitHubDesktop-*.nupkg' -o \
+            -name 'GitHub Desktop-*.zip' \
+          \) -exec cp -v {} release-assets/ \;
+
+          echo "Collected assets:"
+          ls -lh release-assets/
+          count="$(find release-assets -type f | wc -l)"
+          if [ "$count" -eq 0 ]; then
+            echo "::error::No matching release assets found."
+            exit 1
+          fi
+
+      - name: Upload assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+          TITLE: ${{ inputs.title }}
+          PRERELEASE: ${{ inputs.prerelease }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            release_title="${TITLE:-GitHub Desktop ${TAG}}"
+            create_args=(--repo "$REPO" --verify-tag --draft --title "$release_title" --generate-notes)
+            if [ "$PRERELEASE" = "true" ]; then
+              create_args+=(--prerelease)
+            fi
+            gh release create "$TAG" "${create_args[@]}"
+          fi
+
+          gh release upload "$TAG" release-assets/* --repo "$REPO" --clobber
+
+          if [ "$PUBLISH" = "true" ]; then
+            gh release edit "$TAG" --repo "$REPO" --draft=false
+          fi
