@@ -350,6 +350,9 @@ export interface IAppState {
   /** Whether to show the worktree dropdown even without linked worktrees. */
   readonly alwaysShowWorktreeList: boolean
 
+  /** Whether to render recognized Conventional Commits prefixes as colored badges. */
+  readonly showConventionalCommitBadges: boolean
+
   /** How external CLI/URL actions open repositories that are not already open. */
   readonly externalOpenBehavior: ExternalOpenBehavior
 

@@ -3084,6 +3084,13 @@ export class Dispatcher {
   }
 
   /**
+   * Set whether Conventional Commits prefixes are rendered as colored badges
+   */
+  public setShowConventionalCommitBadges(show: boolean) {
+    return this.appStore._setShowConventionalCommitBadges(show)
+  }
+
+  /**
    * Set the application-wide tab size
    */
   public setSelectedTabSize(tabSize: number) {

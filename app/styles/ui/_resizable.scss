@@ -21,3 +21,48 @@
     border: none;
   }
 }
+
+.vertical-resizable-component {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+
+  > .vertical-resize-handle {
+    position: absolute;
+    top: -3px;
+    left: 0;
+    height: 6px;
+    width: 100%;
+    padding: 0;
+    z-index: var(--drag-overlay-z-index);
+    cursor: ns-resize;
+    background: none;
+    border: none;
+
+    &[data-edge='bottom'] {
+      top: auto;
+      bottom: -3px;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 2px;
+      height: 2px;
+      background-color: transparent;
+      transition: background-color 120ms ease;
+    }
+
+    &:hover::after {
+      background-color: var(--focus-color);
+      opacity: 0.45;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--focus-color);
+      outline-offset: -2px;
+    }
+  }
+}

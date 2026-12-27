@@ -74,6 +74,7 @@ describe('assisted commit error details', () => {
           showSideBySideDiff={false}
           showDiffCheckMarks={false}
           preferAbsoluteDates={true}
+          showConventionalCommitBadges={false}
           askForConfirmationOnDiscardChanges={false}
           askForConfirmationOnCommitFilteredChanges={false}
           askForConfirmationOnDiscardStash={false}

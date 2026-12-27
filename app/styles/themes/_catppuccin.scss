@@ -648,4 +648,114 @@ body.theme-dark.theme-palette-catppuccin {
       color: #{$fg-secondary};
     }
   }
+
+  #commit-drag-element .commit,
+  #commit-list .commit {
+    .conventional-commit-badge {
+      background-color: #363a4f;
+      color: #{$fg};
+
+      &[data-cc-type='feat'],
+      &[data-cc-type='feature'] {
+        background-color: #{$green};
+        color: #{$accent-ink};
+      }
+
+      &[data-cc-type='fix'],
+      &[data-cc-type='fixes'],
+      &[data-cc-type='hotfix'] {
+        background-color: #{$red};
+        color: #{$accent-ink};
+      }
+
+      &[data-cc-type='docs'],
+      &[data-cc-type='doc'],
+      &[data-cc-type='documentation'] {
+        background-color: #{$blue};
+        color: #{$accent-ink};
+      }
+
+      &[data-cc-type='build'],
+      &[data-cc-type='ci'] {
+        background-color: #{$yellow};
+        color: #{$accent-ink};
+      }
+
+      &[data-cc-type='refactor'] {
+        background-color: #{$accent};
+        color: #{$accent-ink};
+      }
+
+      &[data-cc-type='test'],
+      &[data-cc-type='tests'] {
+        background-color: #7dc4e4;
+        color: #{$accent-ink};
+      }
+
+      &[data-cc-type='release'] {
+        background-color: #91d7e3;
+        color: #{$accent-ink};
+      }
+
+      &[data-cc-type='chore'],
+      &[data-cc-type='temp'],
+      &[data-cc-type='tmp'],
+      &[data-cc-type='wip'] {
+        background-color: #363a4f;
+        color: #{$fg};
+      }
+
+      &[data-cc-type='revert'] {
+        background-color: #{$peach};
+        color: #{$accent-ink};
+      }
+
+      &[data-cc-type='style'],
+      &[data-cc-type='spelling'] {
+        background-color: #f5bde6;
+        color: #{$accent-ink};
+      }
+
+      &[data-cc-type='security'] {
+        background-color: #ee99a0;
+        color: #{$accent-ink};
+      }
+
+      &[data-cc-type='perf'],
+      &[data-cc-type='performance'] {
+        background-color: #{$teal};
+        color: #{$accent-ink};
+      }
+
+      &[data-cc-type='deps'],
+      &[data-cc-type='dependency'],
+      &[data-cc-type='dependencies'],
+      &[data-cc-type='config'],
+      &[data-cc-type='configuration'] {
+        background-color: #b7bdf8;
+        color: #{$accent-ink};
+      }
+
+      &[data-cc-type='infra'],
+      &[data-cc-type='infrastructure'],
+      &[data-cc-type='ops'],
+      &[data-cc-type='operations'] {
+        background-color: #a5adcb;
+        color: #{$accent-ink};
+      }
+
+      &[data-cc-type='ui'],
+      &[data-cc-type='ux'],
+      &[data-cc-type='design'] {
+        background-color: #f0c6c6;
+        color: #{$accent-ink};
+      }
+
+      &[data-cc-type='i18n'],
+      &[data-cc-type='l10n'] {
+        background-color: #{$blue};
+        color: #{$accent-ink};
+      }
+    }
+  }
 }

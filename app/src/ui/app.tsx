@@ -1814,6 +1814,9 @@ export class App extends React.Component<IAppProps, IAppState> {
             underlineLinks={this.state.underlineLinks}
             showDiffCheckMarks={this.state.showDiffCheckMarks}
             alwaysShowWorktreeList={this.state.alwaysShowWorktreeList}
+            showConventionalCommitBadges={
+              this.state.showConventionalCommitBadges
+            }
             selectedCopilotModelsByAccount={
               this.state.selectedCopilotModelsByAccount
             }
@@ -3412,6 +3415,9 @@ export class App extends React.Component<IAppProps, IAppState> {
             selectedCommits={selectedCommits}
             emoji={emoji}
             accounts={this.state.accounts}
+            showConventionalCommitBadges={
+              this.state.showConventionalCommitBadges
+            }
           />
         )
       default:
@@ -4135,6 +4141,7 @@ export class App extends React.Component<IAppProps, IAppState> {
           hideWhitespaceInHistoryDiff={state.hideWhitespaceInHistoryDiff}
           showDiffCheckMarks={state.showDiffCheckMarks}
           preferAbsoluteDates={state.preferAbsoluteDates}
+          showConventionalCommitBadges={state.showConventionalCommitBadges}
           showSideBySideDiff={state.showSideBySideDiff}
           focusCommitMessage={state.focusCommitMessage}
           askForConfirmationOnDiscardChanges={

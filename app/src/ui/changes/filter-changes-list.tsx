@@ -38,6 +38,7 @@ import {
   CopySelectedRelativePathsLabel,
 } from '../lib/context-menu'
 import { getDefaultFileAction } from '../lib/default-file-action'
+import { PersistedVerticalResizable } from '../resizable'
 import { CommitMessage } from './commit-message'
 import { ChangedFile } from './changed-file'
 import { IAutocompletionProvider } from '../autocompletion'
@@ -83,6 +84,8 @@ import { ChangesListFilterOptions } from './changes-list-filter-options'
 import { HookProgress } from '../../lib/git'
 import { formatNumber } from '../../lib/format-number'
 import { CommitIdentityMode } from '../../lib/managed-commit-identity'
+
+const commitMessageHeightStorageKey = 'commit-message-height'
 
 export interface IChangesListItem extends IFilterListItem {
   readonly id: string
@@ -992,7 +995,7 @@ export class FilterChangesList extends React.Component<
         this.props.fileListFilter
       )
 
-    return (
+    const form = (
       <CommitMessage
         commitIdentityMode={this.props.commitIdentityMode}
         onCreateCommit={this.props.onCreateCommit}
@@ -1087,6 +1090,16 @@ export class FilterChangesList extends React.Component<
         }
         onAssistedCommitErrorDetails={this.onAssistedCommitErrorDetails}
       />
+    )
+
+    return (
+      <PersistedVerticalResizable
+        id="resizable-commit-message"
+        storageKey={commitMessageHeightStorageKey}
+        description={t('commit message')}
+      >
+        {form}
+      </PersistedVerticalResizable>
     )
   }
 

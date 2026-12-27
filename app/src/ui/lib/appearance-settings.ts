@@ -1,4 +1,9 @@
-import { getNumber, setNumber } from '../../lib/local-storage'
+import {
+  getBoolean,
+  getNumber,
+  setBoolean,
+  setNumber,
+} from '../../lib/local-storage'
 
 /** Color palette applied on top of the active light or dark theme mode. */
 export type ThemePalette =
@@ -20,10 +25,12 @@ export const themePaletteKey = 'themePalette'
 export const fontFamilyKey = 'fontFamily'
 export const customFontFamilyKey = 'customFontFamily'
 export const fontSizeKey = 'fontSize'
+export const showConventionalCommitBadgesKey = 'showConventionalCommitBadges'
 
 export const defaultThemePalette: ThemePalette = 'default'
 export const defaultFontFamily: AppFontFamily = 'system'
 export const defaultFontSize = 12
+export const defaultShowConventionalCommitBadges = true
 
 export const themePalettes: ReadonlyArray<ThemePalette> = [
   'default',
@@ -198,6 +205,19 @@ export function getPersistedFontSize(): number {
 export function setPersistedFontSize(fontSize: number): void {
   const normalized = isSupportedFontSize(fontSize) ? fontSize : defaultFontSize
   setNumber(fontSizeKey, normalized)
+}
+
+/** Load whether Conventional Commits badges should be shown, defaulting to true. */
+export function getPersistedShowConventionalCommitBadges(): boolean {
+  return getBoolean(
+    showConventionalCommitBadgesKey,
+    defaultShowConventionalCommitBadges
+  )
+}
+
+/** Persist whether Conventional Commits badges should be shown. */
+export function setPersistedShowConventionalCommitBadges(show: boolean): void {
+  setBoolean(showConventionalCommitBadgesKey, show)
 }
 
 /** Apply font family and font size CSS variable overrides on `document.documentElement`. */

@@ -162,17 +162,21 @@ import {
   customFontFamilyKey,
   defaultFontFamily,
   defaultFontSize,
+  defaultShowConventionalCommitBadges,
   defaultThemePalette,
   fontFamilyKey,
   fontSizeKey,
   getPersistedCustomFontFamily,
   getPersistedFontFamily,
   getPersistedFontSize,
+  getPersistedShowConventionalCommitBadges,
   getPersistedThemePalette,
   setPersistedCustomFontFamily,
   setPersistedFontFamily,
   setPersistedFontSize,
+  setPersistedShowConventionalCommitBadges,
   setPersistedThemePalette,
+  showConventionalCommitBadgesKey,
   themePaletteKey,
 } from '../../ui/lib/appearance-settings'
 import {
@@ -808,6 +812,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
   private selectedFontFamily: AppFontFamily = defaultFontFamily
   private selectedCustomFontFamily = ''
   private selectedFontSize = defaultFontSize
+  private showConventionalCommitBadges = defaultShowConventionalCommitBadges
   private selectedTabSize = tabSizeDefault
 
   private useWindowsOpenSSH: boolean = false
@@ -1567,6 +1572,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
       selectedFontFamily: this.selectedFontFamily,
       selectedCustomFontFamily: this.selectedCustomFontFamily,
       selectedFontSize: this.selectedFontSize,
+      showConventionalCommitBadges: this.showConventionalCommitBadges,
       selectedTabSize: this.selectedTabSize,
       apiRepositories: this.apiRepositoriesStore.getState(),
       useWindowsOpenSSH: this.useWindowsOpenSSH,
@@ -2970,6 +2976,8 @@ export class AppStore extends TypedBaseStore<IAppState> {
     this.selectedFontFamily = getPersistedFontFamily()
     this.selectedCustomFontFamily = getPersistedCustomFontFamily()
     this.selectedFontSize = getPersistedFontSize()
+    this.showConventionalCommitBadges =
+      getPersistedShowConventionalCommitBadges()
 
     this.selectedTabSize = getNumber(tabSizeKey, tabSizeDefault)
 
@@ -11211,6 +11219,17 @@ export class AppStore extends TypedBaseStore<IAppState> {
   }
 
   /**
+   * Set whether Conventional Commits prefixes are rendered as colored badges
+   */
+  public _setShowConventionalCommitBadges(show: boolean) {
+    setPersistedShowConventionalCommitBadges(show)
+    this.showConventionalCommitBadges = show
+    this.emitUpdate()
+
+    return Promise.resolve()
+  }
+
+  /**
    * Set the application-wide tab indentation
    */
   public _setSelectedTabSize(tabSize: number) {
@@ -13485,6 +13504,10 @@ export class AppStore extends TypedBaseStore<IAppState> {
         break
       case fontSizeKey:
         this.selectedFontSize = getPersistedFontSize()
+        break
+      case showConventionalCommitBadgesKey:
+        this.showConventionalCommitBadges =
+          getPersistedShowConventionalCommitBadges()
         break
       case tabSizeKey:
         this.selectedTabSize = getNumber(tabSizeKey, tabSizeDefault)
