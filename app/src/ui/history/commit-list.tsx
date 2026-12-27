@@ -186,6 +186,9 @@ interface ICommitListProps {
 
   readonly preferAbsoluteDates: boolean
 
+  /** Whether to render recognized Conventional Commits prefixes as colored badges. */
+  readonly showConventionalCommitBadges: boolean
+
   /** This will make the list semantics friendly to screen reader users in browse mode. */
   readonly isInformationalView?: boolean
 }
@@ -337,6 +340,7 @@ export class CommitList extends React.Component<
         disableSquashing={this.props.disableSquashing}
         accounts={this.props.accounts}
         preferAbsoluteDates={this.props.preferAbsoluteDates}
+        showConventionalCommitBadges={this.props.showConventionalCommitBadges}
       />
     )
   }
@@ -645,6 +649,8 @@ export class CommitList extends React.Component<
             tagsToPush: this.props.tagsToPush,
             shasToHighlight: this.props.shasToHighlight,
             preferAbsoluteDates: this.props.preferAbsoluteDates,
+            showConventionalCommitBadges:
+              this.props.showConventionalCommitBadges,
             isAssistedCommitRepositoryLocked,
           }}
           setScrollTop={this.props.compareListScrollTop}
@@ -714,6 +720,9 @@ export class CommitList extends React.Component<
             isKeyboardInsertion={true}
             emoji={emoji}
             accounts={this.props.accounts}
+            showConventionalCommitBadges={
+              this.props.showConventionalCommitBadges
+            }
           />
         )
       default:

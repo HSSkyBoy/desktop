@@ -7,19 +7,23 @@ import {
   customFontFamilyKey,
   defaultFontFamily,
   defaultFontSize,
+  defaultShowConventionalCommitBadges,
   defaultThemePalette,
   fontFamilyKey,
   fontSizeKey,
   getPersistedCustomFontFamily,
   getPersistedFontFamily,
   getPersistedFontSize,
+  getPersistedShowConventionalCommitBadges,
   getPersistedThemePalette,
   isThemePalette,
   sanitizeCustomFontFamily,
   setPersistedCustomFontFamily,
   setPersistedFontFamily,
   setPersistedFontSize,
+  setPersistedShowConventionalCommitBadges,
   setPersistedThemePalette,
+  showConventionalCommitBadgesKey,
   themePaletteKey,
   themePalettes,
 } from '../../src/ui/lib/appearance-settings'
@@ -88,6 +92,10 @@ describe('appearance settings', () => {
     assert.strictEqual(getPersistedFontFamily(), defaultFontFamily)
     assert.strictEqual(getPersistedCustomFontFamily(), '')
     assert.strictEqual(getPersistedFontSize(), defaultFontSize)
+    assert.strictEqual(
+      getPersistedShowConventionalCommitBadges(),
+      defaultShowConventionalCommitBadges
+    )
 
     for (const palette of themePalettes) {
       assert.strictEqual(isThemePalette(palette), true)
@@ -99,21 +107,25 @@ describe('appearance settings', () => {
     setPersistedFontFamily('custom')
     setPersistedCustomFontFamily('Inter')
     setPersistedFontSize(14)
+    setPersistedShowConventionalCommitBadges(false)
 
     assert.strictEqual(getPersistedThemePalette(), 'catppuccin')
     assert.strictEqual(getPersistedFontFamily(), 'custom')
     assert.strictEqual(getPersistedCustomFontFamily(), 'Inter')
     assert.strictEqual(getPersistedFontSize(), 14)
+    assert.strictEqual(getPersistedShowConventionalCommitBadges(), false)
 
     localStorage.setItem(themePaletteKey, 'unknown')
     localStorage.setItem(fontFamilyKey, 'unknown')
     localStorage.setItem(customFontFamilyKey, 'Maple Mono')
     localStorage.setItem(fontSizeKey, '999')
+    localStorage.setItem(showConventionalCommitBadgesKey, '1')
 
     assert.strictEqual(getPersistedThemePalette(), 'default')
     assert.strictEqual(getPersistedFontFamily(), 'system')
     assert.strictEqual(getPersistedCustomFontFamily(), 'Maple Mono')
     assert.strictEqual(getPersistedFontSize(), 12)
+    assert.strictEqual(getPersistedShowConventionalCommitBadges(), true)
   })
 
   it('applies and clears inline CSS variables on documentElement', () => {

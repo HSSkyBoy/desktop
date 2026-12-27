@@ -123,6 +123,7 @@ interface IPreferencesProps {
   readonly selectedFontSize: number
   readonly selectedTabSize: number
   readonly alwaysShowWorktreeList: boolean
+  readonly showConventionalCommitBadges: boolean
   readonly useCustomEditor: boolean
   readonly customEditor: ICustomIntegration | null
   readonly useCustomShell: boolean
@@ -199,6 +200,7 @@ interface IPreferencesState {
   readonly initiallySelectedFontSize: number
   readonly initiallySelectedTabSize: number
   readonly alwaysShowWorktreeList: boolean
+  readonly showConventionalCommitBadges: boolean
   readonly copilotUseCommitHistoryStyle: boolean
   readonly copilotCustomStyle: string
   readonly copilotDiffTruncationLimit: number
@@ -289,6 +291,7 @@ export class Preferences extends React.Component<
       initiallySelectedFontSize: this.props.selectedFontSize,
       initiallySelectedTabSize: this.props.selectedTabSize,
       alwaysShowWorktreeList: this.props.alwaysShowWorktreeList,
+      showConventionalCommitBadges: this.props.showConventionalCommitBadges,
       isLoadingGitConfig: true,
       underlineLinks: this.props.underlineLinks,
       showDiffCheckMarks: this.props.showDiffCheckMarks,
@@ -758,6 +761,12 @@ export class Preferences extends React.Component<
             onAlwaysShowWorktreeListChanged={
               this.onAlwaysShowWorktreeListChanged
             }
+            showConventionalCommitBadges={
+              this.state.showConventionalCommitBadges
+            }
+            onShowConventionalCommitBadgesChanged={
+              this.onShowConventionalCommitBadgesChanged
+            }
             selectedDateFormat={
               this.state.selectedDateFormat ?? getDateFormatPreference()
             }
@@ -1073,6 +1082,12 @@ export class Preferences extends React.Component<
     this.setState({ showDiffCheckMarks })
   }
 
+  private onShowConventionalCommitBadgesChanged = (
+    showConventionalCommitBadges: boolean
+  ) => {
+    this.setState({ showConventionalCommitBadges })
+  }
+
   private onSelectedCopilotModelChanged = (
     account: Account,
     feature: CopilotFeature,
@@ -1375,6 +1390,9 @@ export class Preferences extends React.Component<
 
     dispatcher.setDiffCheckMarksSetting(this.state.showDiffCheckMarks)
     dispatcher.setAlwaysShowWorktreeList(this.state.alwaysShowWorktreeList)
+    dispatcher.setShowConventionalCommitBadges(
+      this.state.showConventionalCommitBadges
+    )
 
     dispatcher.setSelectedCopilotModelsByAccount(
       this.state.selectedCopilotModelsByAccount

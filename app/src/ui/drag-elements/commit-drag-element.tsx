@@ -24,6 +24,7 @@ interface ICommitDragElementProps {
   readonly isKeyboardInsertion?: boolean
   readonly emoji: Map<string, Emoji>
   readonly accounts: ReadonlyArray<Account>
+  readonly showConventionalCommitBadges?: boolean
 }
 
 interface ICommitDragElementState {
@@ -199,6 +200,9 @@ export class CommitDragElement extends React.Component<
             showUnpushedIndicator={false}
             accounts={this.props.accounts}
             preferAbsoluteDates={false}
+            showConventionalCommitBadges={
+              this.props.showConventionalCommitBadges ?? false
+            }
           />
         </div>
         {this.renderDragToolTip()}

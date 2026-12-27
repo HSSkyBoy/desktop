@@ -59,6 +59,8 @@ interface IAppearanceProps {
   readonly onSelectedTabSizeChanged: (tabSize: number) => void
   readonly alwaysShowWorktreeList: boolean
   readonly onAlwaysShowWorktreeListChanged: (value: boolean) => void
+  readonly showConventionalCommitBadges: boolean
+  readonly onShowConventionalCommitBadgesChanged: (value: boolean) => void
   readonly selectedDateFormat: DateFormat
   readonly onSelectedDateFormatChanged: (format: DateFormat) => void
   readonly selectedTimeFormat: TimeFormat
@@ -249,6 +251,14 @@ export class Appearance extends React.Component<
     event: React.FormEvent<HTMLInputElement>
   ) => {
     this.props.onAlwaysShowWorktreeListChanged(event.currentTarget.checked)
+  }
+
+  private onShowConventionalCommitBadgesChanged = (
+    event: React.FormEvent<HTMLInputElement>
+  ) => {
+    this.props.onShowConventionalCommitBadgesChanged(
+      event.currentTarget.checked
+    )
   }
 
   public renderThemeSwatch = (theme: ApplicationTheme) => {
@@ -512,6 +522,17 @@ export class Appearance extends React.Component<
               : CheckboxValue.Off
           }
           onChange={this.onAlwaysShowWorktreeListChanged}
+        />
+
+        <Checkbox
+          className="show-conventional-commit-badges"
+          label={t('Show Conventional Commits prefixes as badges')}
+          value={
+            this.props.showConventionalCommitBadges
+              ? CheckboxValue.On
+              : CheckboxValue.Off
+          }
+          onChange={this.onShowConventionalCommitBadgesChanged}
         />
       </div>
     )

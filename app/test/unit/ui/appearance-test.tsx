@@ -14,6 +14,7 @@ function renderAppearance(
   overrides: Partial<React.ComponentProps<typeof Appearance>> = {}
 ) {
   const changes: boolean[] = []
+  const badgeChanges: boolean[] = []
   const props: React.ComponentProps<typeof Appearance> = {
     selectedTheme: ApplicationTheme.Light,
     onSelectedThemeChanged: () => {},
@@ -37,10 +38,13 @@ function renderAppearance(
     onPreferAbsoluteDatesChanged: () => {},
     alwaysShowWorktreeList: false,
     onAlwaysShowWorktreeListChanged: (value: boolean) => changes.push(value),
+    showConventionalCommitBadges: true,
+    onShowConventionalCommitBadgesChanged: (value: boolean) =>
+      badgeChanges.push(value),
     ...overrides,
   }
   const view = render(<Appearance {...props} />)
-  return { ...view, props, changes }
+  return { ...view, props, changes, badgeChanges }
 }
 
 describe('Appearance preferences', () => {
@@ -166,5 +170,29 @@ describe('Appearance preferences', () => {
     const fontSizeSelect = screen.getByRole('combobox', { name: 'Font size' })
     fireEvent.change(fontSizeSelect, { target: { value: '14' } })
     assert.deepStrictEqual(fontSizes, [14])
+  })
+
+  it('shows the Conventional Commits badges checkbox in Miscellaneous and reports toggles', () => {
+    const { rerender, props, badgeChanges } = renderAppearance()
+    const heading = screen.getByRole('heading', { name: 'Miscellaneous' })
+    const checkbox = screen.getByRole('checkbox', {
+      name: 'Show Conventional Commits prefixes as badges',
+    })
+
+    assert.strictEqual(
+      heading.parentElement,
+      checkbox.closest('.appearance-section')
+    )
+    assert.ok(checkbox instanceof HTMLInputElement)
+    assert.strictEqual(checkbox.checked, true)
+
+    fireEvent.click(checkbox)
+    assert.deepStrictEqual(badgeChanges, [false])
+
+    rerender(<Appearance {...props} showConventionalCommitBadges={false} />)
+    assert.strictEqual(checkbox.checked, false)
+
+    fireEvent.click(checkbox)
+    assert.deepStrictEqual(badgeChanges, [false, true])
   })
 })
