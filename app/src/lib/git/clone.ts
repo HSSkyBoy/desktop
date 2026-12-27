@@ -1,7 +1,12 @@
 import { git, IGitStringExecutionOptions } from './core'
 import { ICloneProgress } from '../../models/progress'
 import { CloneOptions } from '../../models/clone-options'
-import { CloneProgressParser, executionOptionsWithProgress } from '../progress'
+import {
+  CloneProgressParser,
+  executionOptionsWithProgress,
+  localizeGitProgress,
+} from '../progress'
+import { t } from '../i18n'
 import { getDefaultBranch } from '../helpers/default-branch'
 import { envForRemoteOperation } from './environment'
 import { homedir } from 'os'
@@ -250,15 +255,14 @@ async function cloneCore(
   if (progressCallback) {
     args.push('--progress')
 
-    const title = `Cloning into ${path}`
+    const title = t('Cloning into {{path}}', { path })
     const kind = 'clone'
 
     opts = await executionOptionsWithProgress(
       { ...opts, trackLFSProgress: true },
       new CloneProgressParser(),
       progress => {
-        const description =
-          progress.kind === 'progress' ? progress.details.text : progress.text
+        const description = localizeGitProgress(progress)
         const value = progress.percent
 
         withoutRepositoryGitAccess(() =>

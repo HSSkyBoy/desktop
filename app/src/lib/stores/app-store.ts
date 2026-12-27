@@ -6498,7 +6498,9 @@ export class AppStore extends TypedBaseStore<IAppState> {
         value: pushWeight + progress.value * fetchWeight,
       })
     })
-    const title = __DARWIN__ ? 'Refreshing Repository' : 'Refreshing repository'
+    const title = __DARWIN__
+      ? t('Refreshing Repository')
+      : t('Refreshing repository')
     this.updatePushPullFetchProgress(repository, {
       kind: 'generic',
       title,
@@ -6762,8 +6764,8 @@ export class AppStore extends TypedBaseStore<IAppState> {
 
           const refreshStartProgress = pullWeight + fetchWeight
           const refreshTitle = __DARWIN__
-            ? 'Refreshing Repository'
-            : 'Refreshing repository'
+            ? t('Refreshing Repository')
+            : t('Refreshing repository')
 
           this.updatePushPullFetchProgress(repository, {
             kind: 'generic',
@@ -7383,8 +7385,8 @@ export class AppStore extends TypedBaseStore<IAppState> {
         }
 
         const refreshTitle = __DARWIN__
-          ? 'Refreshing Repository'
-          : 'Refreshing repository'
+          ? t('Refreshing Repository')
+          : t('Refreshing repository')
 
         this.updatePushPullFetchProgress(repository, {
           kind: 'generic',

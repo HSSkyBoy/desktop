@@ -8,7 +8,11 @@ import {
 } from './core'
 import { Repository } from '../../models/repository'
 import { IPullProgress } from '../../models/progress'
-import { PullProgressParser, executionOptionsWithProgress } from '../progress'
+import {
+  PullProgressParser,
+  executionOptionsWithProgress,
+  localizeGitProgress,
+} from '../progress'
 import { IRemote } from '../../models/remote'
 import { envForRemoteOperation } from './environment'
 import { getConfigValue } from './config'
@@ -82,8 +86,7 @@ export async function pull(
           }
         }
 
-        const description =
-          progress.kind === 'progress' ? progress.details.text : progress.text
+        const description = localizeGitProgress(progress)
 
         const value = progress.percent
 

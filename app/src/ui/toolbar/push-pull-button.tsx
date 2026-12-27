@@ -216,10 +216,26 @@ export class PushPullButton extends React.Component<
     }
 
     if (progressComplete) {
+      let completeMessage: string
+      switch (this.state.actionInProgress) {
+        case 'push':
+          completeMessage = t('Push complete')
+          break
+        case 'pull':
+          completeMessage = t('Pull complete')
+          break
+        case 'fetch':
+          completeMessage = t('Fetch complete')
+          break
+        case 'force push':
+          completeMessage = t('Force push complete')
+          break
+        case null:
+          completeMessage = t('Pull, push, or fetch complete')
+          break
+      }
       this.setState({
-        screenReaderStateMessage: `${
-          this.state.actionInProgress ?? 'Pull, push, or fetch'
-        } complete`,
+        screenReaderStateMessage: completeMessage,
         actionInProgress: null,
       })
     }
@@ -237,7 +253,7 @@ export class PushPullButton extends React.Component<
     }
 
     const { description, title, kind } = progress
-    const screenReaderStateMessage = `${title} ${description ?? 'Hang on…'}`
+    const screenReaderStateMessage = `${title} ${description ?? t('Hang on…')}`
     const actionInProgress: ActionInProgress | null =
       this.state.actionInProgress === null && this.isPullPushFetchProgress(kind)
         ? kind

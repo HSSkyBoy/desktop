@@ -5,7 +5,9 @@ import { clampProgress, ICheckoutProgress } from '../../models/progress'
 import {
   CheckoutProgressParser,
   executionOptionsWithProgress,
+  localizeGitProgress,
 } from '../progress'
+import { t } from '../i18n'
 import { AuthenticationErrors } from './authentication'
 import {
   envForRemoteOperation,
@@ -73,7 +75,7 @@ async function getCheckoutOpts(
     new CheckoutProgressParser(),
     progress => {
       if (progress.kind === 'progress') {
-        const description = progress.details.text
+        const description = localizeGitProgress(progress)
         const value = progress.percent
 
         progressCallback({
@@ -109,7 +111,7 @@ export async function checkoutBranch(
   progressCallback?: ProgressCallback,
   allowFileProtocol: boolean = false
 ): Promise<true> {
-  const title = `Checking out branch ${branch.name}`
+  const title = t('Checking out branch {{branch}}', { branch: branch.name })
   const opts = await getCheckoutOpts(
     repository,
     title,
@@ -118,7 +120,7 @@ export async function checkoutBranch(
     progressCallback
       ? clampProgress(0, CheckoutStepWeight, progressCallback)
       : undefined,
-    `Switching to ${__DARWIN__ ? 'Branch' : 'branch'}`
+    __DARWIN__ ? t('Switching to Branch') : t('Switching to branch')
   )
 
   const baseArgs = getCheckoutArgs(progressCallback)
@@ -170,7 +172,7 @@ export async function checkoutCommit(
   progressCallback?: ProgressCallback,
   allowFileProtocol: boolean = false
 ): Promise<true> {
-  const title = `Checking out ${__DARWIN__ ? 'Commit' : 'commit'}`
+  const title = __DARWIN__ ? t('Checking out Commit') : t('Checking out commit')
   const target = shortenSHA(commit.sha)
   const opts = await getCheckoutOpts(
     repository,

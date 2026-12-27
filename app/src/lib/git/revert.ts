@@ -6,6 +6,7 @@ import { IRevertProgress } from '../../models/progress'
 
 import { executionOptionsWithProgress } from '../progress/from-process'
 import { RevertProgressParser } from '../progress/revert'
+import { localizeGitProgress } from '../progress/localize'
 import {
   envForRemoteOperation,
   getFallbackUrlForProxyResolve,
@@ -41,8 +42,7 @@ export async function revertCommit(
       { env, trackLFSProgress: true },
       new RevertProgressParser(),
       progress => {
-        const description =
-          progress.kind === 'progress' ? progress.details.text : progress.text
+        const description = localizeGitProgress(progress)
         const title = progress.kind === 'progress' ? progress.details.title : ''
         const value = progress.percent
 

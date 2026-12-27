@@ -1,7 +1,11 @@
 import { git, HookCallbackOptions, IGitStringExecutionOptions } from './core'
 import { Repository } from '../../models/repository'
 import { IPushProgress } from '../../models/progress'
-import { PushProgressParser, executionOptionsWithProgress } from '../progress'
+import {
+  PushProgressParser,
+  executionOptionsWithProgress,
+  localizeGitProgress,
+} from '../progress'
 import { IRemote } from '../../models/remote'
 import { envForRemoteOperation } from './environment'
 import { Branch } from '../../models/branch'
@@ -84,8 +88,7 @@ export async function push(
       { ...opts, trackLFSProgress: true },
       new PushProgressParser(),
       progress => {
-        const description =
-          progress.kind === 'progress' ? progress.details.text : progress.text
+        const description = localizeGitProgress(progress)
         const value = progress.percent
 
         progressCallback({

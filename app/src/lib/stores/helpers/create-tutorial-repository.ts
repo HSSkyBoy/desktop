@@ -6,8 +6,10 @@ import { API } from '../../api'
 import { APIError } from '../../http'
 import {
   executionOptionsWithProgress,
+  localizeGitProgress,
   PushProgressParser,
 } from '../../progress'
+import { t } from '../../i18n'
 import { git } from '../../git'
 import { IRemote } from '../../../models/remote'
 import { getDefaultBranch } from '../../helpers/default-branch'
@@ -65,7 +67,9 @@ async function pushRepo(
   remoteBranchName: string,
   progressCb: (title: string, value: number, description?: string) => void
 ) {
-  const pushTitle = `Pushing repository to ${account.friendlyEndpoint}`
+  const pushTitle = t('Pushing repository to {{endpoint}}', {
+    endpoint: account.friendlyEndpoint,
+  })
   progressCb(pushTitle, 0)
 
   const pushOpts = await executionOptionsWithProgress(
@@ -78,7 +82,7 @@ async function pushRepo(
     new PushProgressParser(),
     progress => {
       if (progress.kind === 'progress') {
-        progressCb(pushTitle, progress.percent, progress.details.text)
+        progressCb(pushTitle, progress.percent, localizeGitProgress(progress))
       }
     }
   )
@@ -105,7 +109,12 @@ export async function createTutorialRepository(
   path: string,
   progressCb: (title: string, value: number, description?: string) => void
 ) {
-  progressCb(`Creating repository on ${account.friendlyEndpoint}`, 0)
+  progressCb(
+    t('Creating repository on {{endpoint}}', {
+      endpoint: account.friendlyEndpoint,
+    }),
+    0
+  )
 
   if (await pathExists(path)) {
     throw new Error(
@@ -116,7 +125,7 @@ export async function createTutorialRepository(
 
   const repo = await createAPIRepository(account, name)
   const branch = repo.default_branch ?? (await getDefaultBranch())
-  progressCb('Initializing local repository', 0.2)
+  progressCb(t('Initializing local repository'), 0.2)
 
   await mkdir(path, { recursive: true })
 
@@ -142,7 +151,7 @@ export async function createTutorialRepository(
     progressCb(title, 0.3 + value * 0.6, description)
   })
 
-  progressCb('Finalizing tutorial repository', 0.9)
+  progressCb(t('Finalizing tutorial repository'), 0.9)
 
   return repo
 }

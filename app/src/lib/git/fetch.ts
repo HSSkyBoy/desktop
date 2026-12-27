@@ -1,7 +1,11 @@
 import { git, IGitStringExecutionOptions } from './core'
 import { Repository } from '../../models/repository'
 import { IFetchProgress } from '../../models/progress'
-import { FetchProgressParser, executionOptionsWithProgress } from '../progress'
+import {
+  FetchProgressParser,
+  executionOptionsWithProgress,
+  localizeGitProgress,
+} from '../progress'
 import { IRemote } from '../../models/remote'
 import { ITrackingBranch } from '../../models/branch'
 import { envForRemoteOperation } from './environment'
@@ -67,8 +71,7 @@ export async function fetch(
           }
         }
 
-        const description =
-          progress.kind === 'progress' ? progress.details.text : progress.text
+        const description = localizeGitProgress(progress)
         const value = progress.percent
 
         progressCallback({
