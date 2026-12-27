@@ -31,6 +31,7 @@ import {
 import { revealInFileManager } from '../../../lib/app-shell'
 import { DialogPreferredFocusClassName } from '../../dialog'
 import { t } from '../../../lib/i18n'
+import { getEditorDisplayName } from '../../../lib/editors/shared'
 
 const defaultConflictsResolvedMessage = 'No conflicts remaining'
 
@@ -525,7 +526,9 @@ function calculateConflicts(conflictMarkers: number) {
 }
 
 function editorButtonString(editorName: string | null): string {
-  return t('Open in {{editor}}', { editor: editorName || t('editor') })
+  return t('Open in {{editor}}', {
+    editor: editorName ? getEditorDisplayName(editorName) : t('editor'),
+  })
 }
 
 function editorButtonTooltip(editorName: string | null): string | undefined {

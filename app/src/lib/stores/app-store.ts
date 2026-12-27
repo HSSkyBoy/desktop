@@ -382,7 +382,11 @@ import {
   setObject,
   getFloatNumber,
 } from '../local-storage'
-import { ExternalEditorError, suggestedExternalEditor } from '../editors/shared'
+import {
+  ExternalEditorError,
+  getEditorDisplayName,
+  suggestedExternalEditor,
+} from '../editors/shared'
 import {
   CopilotAppError,
   findCopilotApp,
@@ -12688,7 +12692,9 @@ export class AppStore extends TypedBaseStore<IAppState> {
       defaultBranch,
       imageDiffType,
       repository,
-      externalEditorLabel: selectedExternalEditor ?? undefined,
+      externalEditorLabel: selectedExternalEditor
+        ? getEditorDisplayName(selectedExternalEditor)
+        : undefined,
       nonLocalCommitSHA,
       showSideBySideDiff,
       currentBranchHasPullRequest: currentPullRequest !== null,

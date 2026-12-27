@@ -12,6 +12,7 @@ import {
 } from '../lib/app-state'
 import { Dispatcher } from './dispatcher'
 import { t } from '../lib/i18n'
+import { getEditorDisplayName } from '../lib/editors/shared'
 import { AppStore, GitHubUserStore, IssuesStore } from '../lib/stores'
 import { assertNever } from '../lib/fatal-error'
 import { shell } from '../lib/app-shell'
@@ -1413,9 +1414,11 @@ export class App extends React.Component<IAppProps, IAppState> {
    * `undefined` if the user has selected a custom editor.
    */
   private get externalEditorLabel() {
-    return this.state.useCustomEditor
-      ? undefined
-      : this.state.selectedExternalEditor ?? undefined
+    if (this.state.useCustomEditor || !this.state.selectedExternalEditor) {
+      return undefined
+    }
+
+    return getEditorDisplayName(this.state.selectedExternalEditor)
   }
 
   private openCurrentRepositoryInExternalEditor() {
