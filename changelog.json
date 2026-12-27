@@ -1,0 +1,10 @@
+[
+  {
+    "version": "4.0.1",
+    "name": "GitHub Desktop v4.0.1",
+    "pub_date": "2026-12-25T13:51:40Z",
+    "notes": [
+      "[Pretext] # GitHub Desktop 中文版 v4.0.1\n\n基於官方 [desktop/desktop](https://github.com/desktop/desktop) 4.0.1 及後續修復（合併自最新 `l10n` 分支 `2197968f3`）建置的全平台中文發行版。\n\n## 本版重點\n\n- **內建自建更新伺服器與新倉庫連結**：自動更新已指向本倉庫 `gh-pages`（[https://hsskyboy.github.io/desktop](https://hsskyboy.github.io/desktop)），「關於 / 回報問題 / 開源授權」皆指向 `HSSkyBoy/desktop`\n- **完整包含官方 4.0.1 及最新修復**：\n  - Copilot 輔助提交、多帳號管理與倉庫帳號分配、獨立帳號提交身份\n  - History 長提交訊息渲染加速、PowerShell Git hooks 保留 Windows `PATHEXT`、Copilot 生成提交訊息排除 lockfiles、打包體積最佳化、更清晰的 OAuth 登入錯誤提示\n- **完整保留漢化與增強特性**：\n  - 歷史提交記錄模糊搜尋（PR #16）\n  - Difftastic 語法差異引擎開關\n  - Copilot 自訂提交風格、參考最近提交歷史、讀取字數截斷限制\n\n## 安裝說明\n\n- **Windows (x64)**：下載 `GitHubDesktopSetup-x64.exe` 直接執行即可原地覆蓋升級（`.msi` 僅供企業批量靜默部署使用）。\n- **Windows (ARM64)**：下載 `GitHubDesktopSetup-arm64.exe`。\n- **macOS (Apple Silicon)**：下載 `GitHub Desktop-arm64.zip`。\n- **macOS (Intel)**：下載 `GitHub Desktop-x64.zip`。\n- macOS 若提示已損毀，請執行：`xattr -rd com.apple.quarantine \"GitHub Desktop.app\"`。\n- 產物來源：[CI run #51792584545](https://github.com/HSSkyBoy/desktop/actions/runs/51792584545)（未簽名建置）。"
+    ]
+  }
+]
