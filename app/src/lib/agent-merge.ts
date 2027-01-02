@@ -1,6 +1,7 @@
 import { IAPIAgentMergeEnrollment } from './api'
 import { APIError } from './http'
 import { HttpStatusCode } from './http-status-code'
+import { t } from './i18n'
 
 /** An action Copilot agent merge may take, as named by GitHub's REST API. */
 export type AgentMergeAction =
@@ -19,11 +20,11 @@ export const agentMergeActions: ReadonlyArray<AgentMergeAction> = [
 export function getAgentMergeActionLabel(action: AgentMergeAction): string {
   switch (action) {
     case 'fix_ci':
-      return 'Fix failed Actions workflows'
+      return t('Fix failed Actions workflows')
     case 'resolve_merge_conflicts':
-      return 'Resolve merge conflicts'
+      return t('Resolve merge conflicts')
     case 'respond_to_reviewers':
-      return 'Address review feedback'
+      return t('Address review feedback')
   }
 }
 
@@ -95,25 +96,37 @@ export function getAgentMergeErrorMessage(
 ): string {
   switch (kind) {
     case 'unauthenticated':
-      return 'Sign in to GitHub again to use Copilot agent merge.'
+      return t('Sign in to GitHub again to use Copilot agent merge.')
     case 'forbidden':
       switch (operation) {
         case 'read':
-          return "GitHub didn't allow you to view agent merge settings for this pull request."
+          return t(
+            "GitHub didn't allow you to view agent merge settings for this pull request."
+          )
         case 'update':
-          return "GitHub didn't allow you to change agent merge settings for this pull request."
+          return t(
+            "GitHub didn't allow you to change agent merge settings for this pull request."
+          )
         case 'disable':
-          return "GitHub didn't allow you to unassign Copilot from this pull request."
+          return t(
+            "GitHub didn't allow you to unassign Copilot from this pull request."
+          )
       }
     case 'not-found':
-      return 'This pull request may not be enrolled in agent merge, or you may not have access.'
+      return t(
+        'This pull request may not be enrolled in agent merge, or you may not have access.'
+      )
     case 'conflict':
-      return 'Agent merge settings conflict with the current state of this pull request. Refresh and try again.'
+      return t(
+        'Agent merge settings conflict with the current state of this pull request. Refresh and try again.'
+      )
     case 'invalid-request':
-      return "GitHub couldn't accept this agent merge request. Check the pull request on GitHub."
+      return t(
+        "GitHub couldn't accept this agent merge request. Check the pull request on GitHub."
+      )
     case 'unavailable':
-      return 'Copilot agent merge is unavailable. Try again later.'
+      return t('Copilot agent merge is unavailable. Try again later.')
     case 'unknown':
-      return 'Something went wrong with Copilot agent merge.'
+      return t('Something went wrong with Copilot agent merge.')
   }
 }

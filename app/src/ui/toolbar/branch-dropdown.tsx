@@ -456,7 +456,7 @@ export class BranchDropdown extends React.Component<IBranchDropdownProps> {
               focusable={false}
             />
             <span className="pr-kind">
-              {pr.draft ? 'Draft pull request' : 'Pull request'}
+              {pr.draft ? t('Draft pull request') : t('Pull request')}
             </span>
           </>
         }
@@ -467,7 +467,7 @@ export class BranchDropdown extends React.Component<IBranchDropdownProps> {
           </>
         }
         tooltip={title}
-        ariaLabel={`Show checks for pull request ${title}`}
+        ariaLabel={t('Show checks for pull request {{title}}', { title })}
         ariaExpanded={this.props.showCIStatusPopover}
         ariaHaspopup={true}
         onClick={this.onPullRequestClick}

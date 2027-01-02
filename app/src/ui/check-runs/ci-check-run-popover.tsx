@@ -266,7 +266,9 @@ export class CICheckRunPopover extends React.PureComponent<
     if (enablePullRequestActions()) {
       return (
         <div className="loading-check-runs">
-          <div className="title">Checks will appear here when available</div>
+          <div className="title">
+            {t('Checks will appear here when available')}
+          </div>
         </div>
       )
     }
